@@ -29,3 +29,5 @@ Patch v3: `scripts/unlock/build_manager_titles.py`. v1/v2 (decay kosong) SALAH: 
 `achievement_no_transfer_windows`) dengan pemetaan Steam/Game Center/Google Play/Netflix.
 Status buka kunci disimpan di profil/akun, cek di kode. Membuka item berbayar tanpa membeli = mem-bypass pembayaran → tidak dibuat.
 
+## player_impacts (VERIFIED dari kode `0x158c400`, log 101)
+Pemain terpengaruh kalau `kepribadian & personality != 0`, tidak kena `clashing_personalities`, umur masuk `age_groups` (1 < 23, 2 23-29, 3 >= 30), dan gaya ada di `styles` (kosong = semua). v4 membuat efek positif cocok untuk semua pemain.

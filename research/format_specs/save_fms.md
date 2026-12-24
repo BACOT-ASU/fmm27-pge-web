@@ -17,3 +17,9 @@ tanpa menambal kode. Perlu daftar isi APK (`unzip -l`).
 - Tabel indeks nama: 3 tabel berurutan `FF×8 + u32 N + N × 16 byte` = Surname (43.947), FirstName (32.999), CommonName (12.770); u32 pertama tiap entri = index daftar nama (tabel 0). people.second → Surname, people.first → FirstName, people.common → CommonName. Di file ini mulai offset 41.751.057. VERIFIED: Lionel Messi, Jordan Zamorano, Bayu Hardian, 25 pemain Gresik.
 - Save tidak memakai checksum: VERIFIED (uji Pace Jordan Zamorano 8 → 20 tampil di game; save dimasukkan lewat impor ulang sesudah save lain dihapus).
 - **Title manajer pengguna** (log 98, VERIFIED 4 save): `ff ff ff ff ff 00 00` + u16 n_terbuka + n × u8 nomor title + u16 n_aktif + n × u8 (satu per jenis; jenis 1 taktik, 2 spesialisasi, 3 man management, 4 squad building). Nomor = urutan manager_titles.json. ±70,8 MB (sebelum zstd). Skrip `scripts/save/titles_fms.py`. Menambah title terbuka menggeser isi file — DITERIMA game (uji log 99). Daftar ini = title yang boleh dipilih; ikon "diraih" & reaksi pemain disimpan di rekaman milestone sesudahnya (UNKNOWN).
+
+## Hubungan pemain & pengaruh ke tim (log 101)
+Kode: `findChemistry`, `setChemistry`, `findInfluence`, `syncInfluence` di `src/core/formats/save/saveFms.ts`; Python `scripts/save/relasi_fms.py`.
+- Hubungan (VERIFIED): `u32 N` + N x (`u32 orang A, u32 orang B, u16 nilai 0-100`). Pasangan yang tidak ada = belum punya nilai. Letaknya dicari (70.867.445 di save D).
+- Pengaruh, tepat sesudahnya: `u16 klub, u8 N`, N x 24 byte: `u32 orang, i16 skor (LIKELY), u16 ?, u32 tanda, u32 hierarki (LIKELY: 4 Influential, 8 Other), u32 grup sosial (HYPOTHESIS), u32 alasan (HYPOTHESIS)`.
+- Tanda (VERIFIED 60/60): bit 2 Professionalism, 3 Determination, 4 Work Rate, 13 Loyalty, menyala kalau atribut >= 16. Bit lain dibiarkan. Morale: UNKNOWN.

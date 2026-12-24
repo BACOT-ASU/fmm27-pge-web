@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24 — Hubungan pemain, pengaruh ke tim, title v4
+- Tab Save karier: edit hubungan antarpemain dan pengaruh ke tim, per pemain atau seluruh tim.
+- Patch title v4: semua pemain bereaksi positif.
+
 ## 2026-12-24 — Patch title manajer v3
 - Memperbaiki v2 yang mencabut semua title; aturan dibaca dari kode libgame.
 

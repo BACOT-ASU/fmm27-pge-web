@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { dayYearToIso, PLAYER_ATTRS, PLAYER_POSITIONS, PLAYER_SIGNED_ATTRS, readPlayer, writePlayer } from '../../core/formats/people/fixedRecords';
 import { PERSONALITY, withPerson } from '../../core/formats/people/peopleDat';
-import { parseSaveFms, savePersonName, savePlayerRecord, writeSavePerson, writeSavePlayerRecord, type SaveFms } from '../../core/formats/save/saveFms';
+import { CHEMISTRY_MAX, findChemistry, INFLUENCE_PERSONALITY, maxInfluence, parseSaveFms, readChemistry, savePersonName, savePlayerRecord, setChemistry, syncInfluence, writeSavePerson, writeSavePlayerRecord, type ChemistryPair, type SaveFms } from '../../core/formats/save/saveFms';
 import type { PickedFile } from '../../platform/types';
 import { webFileIO } from '../../platform/web/webFileIO';
 import { Btn, Card, errText, Msg, NumField, TextField } from '../common';
@@ -17,6 +17,8 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
   const [open, setOpen] = useState<number | null>(null);
   const [club, setClub] = useState<number | null>(null);
   const [q, setQ] = useState('');
+  const [chem, setChem] = useState(-1);
+  const [msg, setMsg] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -27,6 +29,7 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
         const s = parseSaveFms(bytes);
         if (!alive) return;
         setSave(s);
+        setChem(findChemistry(s));
         setClub(s.userManager >= 0 ? s.people[s.userManager]!.clubIndex : null);
       } catch (e) {
         if (alive) setErr(errText(e));
@@ -56,6 +59,19 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
   if (!save) return <Card title="Save karier"><p className="text-sm text-slate-400">Membaca save… (beberapa detik)</p></Card>;
 
   const mgr = save.userManager >= 0 ? savePersonName(save, save.userManager) : null;
+  const mates = mgr && club !== null ? save.people.flatMap((r, i) => (r.playerIndex >= 0 && r.clubIndex === save.people[save.userManager]!.clubIndex ? [i] : [])) : [];
+  function bondAll() {
+    const pairs: ChemistryPair[] = [];
+    mates.forEach((a, k) => mates.slice(k + 1).forEach((b) => pairs.push({ a, b, value: CHEMISTRY_MAX })));
+    setChemistry(save!, chem, pairs);
+    setEdits((n) => n + 1);
+    setMsg(`${pairs.length} pasangan pemain dibuat klop (${CHEMISTRY_MAX}).`);
+  }
+  function influenceAll() {
+    mates.forEach((i) => maxInfluence(save!, chem, i));
+    setEdits((n) => n + 1);
+    setMsg(`${mates.length} pemain: Professionalism, Work Rate, Determination, Loyalty jadi 20.`);
+  }
   async function download() {
     const name = file.name.toLowerCase().endsWith('.fms') ? file.name : `${file.name}.fms`;
     await webFileIO.saveFile(name, [save!.bytes]);
@@ -71,6 +87,18 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
           <div className="mt-2">
             <TextField label="Cari pemain (semua klub)" value={q} onChange={setQ} placeholder="mis. Zamorano" />
           </div>
+          {mates.length > 1 && (
+            <div className="mt-3 rounded-lg border border-slate-800 p-3">
+              <h4 className="text-xs font-semibold text-slate-400">Seluruh tim ({mates.length} pemain)</h4>
+              <p className="my-2 text-xs text-slate-500">Klop: hubungan semua pasangan pemain jadi {CHEMISTRY_MAX}. Pengaruh: Professionalism, Work Rate, Determination, dan Loyalty jadi 20 (Morale belum bisa). Untuk mengatur satu per satu, buka pemainnya.</p>
+              <div className="flex flex-wrap gap-2">
+                <Btn onClick={bondAll} disabled={chem < 0}>Buat semua pemain klop</Btn>
+                <Btn onClick={influenceAll}>Penuhi pengaruh ke tim</Btn>
+              </div>
+              {chem < 0 && <p className="mt-2 text-xs text-amber-300">Tabel hubungan pemain tidak ditemukan di save ini.</p>}
+              <Msg text={msg} kind="ok" />
+            </div>
+          )}
           {!q && <h4 className="mt-3 text-xs font-semibold text-slate-400">Pemain klubmu ({list.length})</h4>}
           <ul className="mt-1">
             {list.map((x) => (
@@ -85,10 +113,10 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
           {club === null && !q && <p className="text-xs text-amber-300">Manajer pengguna tidak ditemukan; pakai pencarian.</p>}
         </>
       ) : (
-        <SavePlayerEditor save={save} index={open} onBack={() => setOpen(null)} onSaved={() => setEdits((n) => n + 1)} />
+        <SavePlayerEditor save={save} index={open} chem={chem} mates={mates.includes(open) ? mates.filter((m) => m !== open) : []} onBack={() => setOpen(null)} onSaved={() => setEdits((n) => n + 1)} />
       )}
       <div className="mt-4 space-y-2 border-t border-slate-800 pt-3">
-        <p className={`text-sm ${edits ? 'text-amber-300' : 'text-slate-500'}`}>{edits ? `${edits} pemain diubah (belum diunduh)` : 'Belum ada perubahan'}</p>
+        <p className={`text-sm ${edits ? 'text-amber-300' : 'text-slate-500'}`}>{edits ? `${edits} perubahan (belum diunduh)` : 'Belum ada perubahan'}</p>
         <Btn kind="primary" full disabled={!edits} onClick={() => void download()}>Unduh save hasil edit (.fms)</Btn>
         <p className="text-xs text-slate-500">
           Cara pakai di game: cadangkan save asli → hapus save lain di game → impor save hasil unduhan → muat karier
@@ -99,10 +127,21 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
   );
 }
 
-function SavePlayerEditor({ save, index, onBack, onSaved }: { save: SaveFms; index: number; onBack: () => void; onSaved: () => void }) {
+function SavePlayerEditor({ save, index, chem, mates, onBack, onSaved }: { save: SaveFms; index: number; chem: number; mates: number[]; onBack: () => void; onSaved: () => void }) {
   const r = save.people[index]!;
   const pv = readPlayer(savePlayerRecord(save, index)!);
+  const bonds = () => {
+    const out: Record<number, string> = {};
+    if (chem < 0 || !mates.length) return out;
+    for (const m of mates) out[m] = '';
+    for (const p of readChemistry(save, chem)) {
+      const other = p.a === index ? p.b : p.b === index ? p.a : -1;
+      if (other in out) out[other] = String(p.value);
+    }
+    return out;
+  };
   const [f, setF] = useState(() => ({
+    bonds: bonds(),
     ca: String(pv.ca), pa: String(pv.pa),
     attrs: Object.fromEntries(PLAYER_ATTRS.map((k) => [k, String(pv.attrs[k])])) as Record<string, string>,
     positions: pv.positions.map(String),
@@ -133,6 +172,10 @@ function SavePlayerEditor({ save, index, onBack, onSaved }: { save: SaveFms; ind
       writeSavePlayerRecord(save, index, writePlayer(savePlayerRecord(save, index)!, patch));
       const pers = f.personality.map(num);
       if (pers.some((v, k) => v !== save.people[index]!.personality[k])) writeSavePerson(save, index, withPerson(save.people[index]!, { personality: pers }));
+      const before = bonds();
+      const changed = Object.entries(f.bonds).filter(([m, v]) => v.trim() !== '' && v !== before[Number(m)]).map(([m, v]) => ({ a: index, b: Number(m), value: num(v) }));
+      if (changed.length) setChemistry(save, chem, changed);
+      syncInfluence(save, chem, index);
       onSaved();
       setMsg({ t: 'Diterapkan ke save. Unduh di bawah.', k: 'ok' });
     } catch (e) {
@@ -148,6 +191,13 @@ function SavePlayerEditor({ save, index, onBack, onSaved }: { save: SaveFms; ind
         <span className="text-xs text-slate-500">UID {r.uid >>> 0} · lahir {dayYearToIso(r.dobDay, r.dobYear)}</span>
       </div>
       <h4 className="mt-3 text-sm font-semibold">{savePersonName(save, index)}</h4>
+      <h5 className="mt-2 text-xs font-semibold text-slate-400">Pengaruh ke tim (Influence on squad, 1–20; 16 ke atas = berpengaruh baik)</h5>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {Object.entries(INFLUENCE_PERSONALITY).map(([k, j]) => (
+          <NumField key={k} label={`Pengaruh ${k}`} value={f.personality[j] ?? ''} onChange={(v) => setF({ ...f, personality: f.personality.map((x, qq) => (qq === j ? v : x)) })} />
+        ))}
+        <NumField label="Pengaruh work_rate" value={f.attrs.work_rate ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, work_rate: v } })} />
+      </div>
       <div className={`mt-2 ${grid}`}>
         <NumField label="CA (1–200)" value={f.ca} onChange={(v) => setF({ ...f, ca: v })} />
         <NumField label="PA (1–200)" value={f.pa} onChange={(v) => setF({ ...f, pa: v })} />
@@ -169,6 +219,16 @@ function SavePlayerEditor({ save, index, onBack, onSaved }: { save: SaveFms; ind
           <NumField key={pos} label={pos} value={f.positions[k] ?? ''} onChange={(v) => setF({ ...f, positions: f.positions.map((x, j) => (j === k ? v : x)) })} />
         ))}
       </div>
+      {Object.keys(f.bonds).length > 0 && (
+        <>
+          <h5 className="mt-3 text-xs font-semibold text-slate-400">Hubungan di lapangan (0–100; sekitar 40 garis kuning, 83 ke atas hijau; kosong = belum ada)</h5>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {mates.map((m) => (
+              <NumField key={m} label={savePersonName(save, m)} value={f.bonds[m] ?? ''} onChange={(v) => setF({ ...f, bonds: { ...f.bonds, [m]: v } })} />
+            ))}
+          </div>
+        </>
+      )}
       <h5 className="mt-3 text-xs font-semibold text-slate-400">Kepribadian (1–20)</h5>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {PERSONALITY.map((k, j) => (

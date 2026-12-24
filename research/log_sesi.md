@@ -710,6 +710,13 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Ikon gembok The Professor (log 99): status dihitung dari milestone, bukan dari daftar title di save. Jadi mengubah daftar di save saja tidak cukup.
 - v3 `scripts/unlock/build_manager_titles.py`: unlock_milestones title positif kosong; decay_milestones tetap, milestone value_type 0 dibuat mustahil (≥ 32767). `patch_manager_titles_v3.zip`. Belum diuji di game.
 
+### 101. Title v3 berhasil terbuka; title v4, hubungan pemain & pengaruh ke tim (24 Des)
+- Bacad: v3 terpasang, The Professor terbuka tetapi "No players are affected"; Master of the Dark Arts 11 reaksi positif.
+- Sebab (VERIFIED, `0x158c400`): title hanya kena pemain yang kepribadian, umur, dan gayanya cocok dengan `player_impacts.json`. v4: efek positif cocok untuk semua kepribadian/umur/gaya, efek negatif tidak cocok untuk siapa pun. Belum diuji di game.
+- Hubungan di lapangan (VERIFIED 10/10 garis Tactics + daftar Positive Anam): tabel di save `u32 N + N x (u32 orang, u32 orang, u16 0-100)`; 36-39 kuning, >= 83 hijau.
+- "Influence on squad": tepat setelahnya `u16 klub, u8 N, N x 24 byte`. Tanda bit 2/3/4/13 = Professionalism/Determination/Work Rate/Loyalty >= 16 (VERIFIED 60/60 pemain di save B dan D). Bit 12 = Ambition tinggi, bit 10 = Temperament >= 16 (LIKELY). Letak Morale: UNKNOWN.
+- Permintaan Bacad: semua pemain Gresik (bukan hanya Anam) penuh + bisa diedit di aplikasi. Tab Save karier: tombol "Buat semua pemain klop", "Penuhi pengaruh ke tim", dan edit per pemain. Save uji `uji_save_full.zip` (dari save 15 Jun 2030: 25 pemain, 300 pasangan nilai 99). Belum diuji di game.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).

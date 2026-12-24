@@ -1,6 +1,6 @@
 import { FormatError } from '../../binary/cursor';
-import { PLAYER_LEN } from '../people/fixedRecords';
-import { parsePerson, type PersonRecord } from '../people/peopleDat';
+import { PLAYER_LEN, readPlayer, writePlayer } from '../people/fixedRecords';
+import { parsePerson, withPerson, type PersonRecord } from '../people/peopleDat';
 
 /**
  * File save karier FMM27 (`.fms`). Spesifikasi: research/format_specs/save_fms.md, acuan Python: scripts/save/riset_save_fms.py.
@@ -180,4 +180,139 @@ export function writeSavePerson(s: SaveFms, i: number, r: PersonRecord): void {
   if (r.uid !== old.uid) throw new Error('UID orang tidak boleh diubah');
   s.bytes.set(r.raw, old.offset);
   s.people[i] = { ...r, raw: s.bytes.subarray(old.offset, old.offset + r.raw.length), offset: old.offset };
+}
+
+// ---------------------------------------------------------------- hubungan di lapangan (kekompakan pasangan pemain)
+/**
+ * Tabel kekompakan: u32 N + N × (u32 orang A, u32 orang B, u16 nilai 0–100). Garis di layar Tactics: 36–39 kuning, ≥83 hijau
+ * (VERIFIED 10/10 garis, log 101). Dicari dari belakang tabel nama; harus tepat satu calon yang memuat pemain klub manajer.
+ */
+export const CHEMISTRY_MAX = 99;
+const CHEM_LEN = 10;
+export interface ChemistryPair { a: number; b: number; value: number }
+
+function chemistryAt(s: SaveFms, o: number): ChemistryPair[] | null {
+  const b = s.bytes;
+  const n = u32(b, o);
+  if (n < 3 || n > 20000 || o + 4 + n * CHEM_LEN > b.length) return null;
+  const out: ChemistryPair[] = [];
+  const seen = new Set<number>();
+  for (let k = 0; k < n; k++) {
+    const p = o + 4 + k * CHEM_LEN;
+    const x = u32(b, p);
+    const y = u32(b, p + 4);
+    const value = b[p + 8]! | (b[p + 9]! << 8);
+    if (x === y || value > 100 || x >= s.people.length || y >= s.people.length) return null;
+    if (s.people[x]!.playerIndex < 0 || s.people[y]!.playerIndex < 0) return null;
+    const key = Math.min(x, y) * 0x200000 + Math.max(x, y);
+    if (seen.has(key)) return null;
+    seen.add(key);
+    out.push({ a: x, b: y, value });
+  }
+  return out;
+}
+
+/** Offset tabel kekompakan, atau −1 kalau tidak ada / tidak unik. */
+export function findChemistry(s: SaveFms): number {
+  const club = s.userManager >= 0 ? s.people[s.userManager]!.clubIndex : -1;
+  if (club < 0) return -1;
+  const from = s.playerOffsets.length ? s.playerOffsets[s.playerOffsets.length - 1]! + PLAYER_LEN : 0;
+  let found = -1;
+  for (let o = from; o + 34 <= s.bytes.length; o++) {
+    if (s.bytes[o + 3] !== 0 || s.bytes[o + 2] !== 0) continue;
+    const pairs = chemistryAt(s, o);
+    if (!pairs || !pairs.some((p) => s.people[p.a]!.clubIndex === club && s.people[p.b]!.clubIndex === club)) continue;
+    if (found >= 0) return -1;
+    found = o;
+  }
+  return found;
+}
+
+export function readChemistry(s: SaveFms, offset: number): ChemistryPair[] {
+  const r = chemistryAt(s, offset);
+  if (!r) throw new FormatError('Tabel kekompakan tidak terbaca', offset);
+  return r;
+}
+
+/** Ubah/tambah nilai pasangan. Pasangan baru ditambah di ujung tabel (isi sesudahnya bergeser; `s.bytes` diganti). */
+export function setChemistry(s: SaveFms, offset: number, changes: ChemistryPair[]): void {
+  const pairs = readChemistry(s, offset);
+  const oldEnd = offset + 4 + pairs.length * CHEM_LEN;
+  const at = new Map(pairs.map((p) => [`${Math.min(p.a, p.b)}-${Math.max(p.a, p.b)}`, p]));
+  for (const c of changes) {
+    if (c.a === c.b || !(c.value >= 0 && c.value <= 100)) throw new Error('Nilai hubungan harus 0–100');
+    if (s.people[c.a]!.playerIndex < 0 || s.people[c.b]!.playerIndex < 0) throw new Error('Hubungan hanya untuk pemain');
+    const key = `${Math.min(c.a, c.b)}-${Math.max(c.a, c.b)}`;
+    const old = at.get(key);
+    if (old) old.value = c.value;
+    else {
+      const p = { ...c };
+      at.set(key, p);
+      pairs.push(p);
+    }
+  }
+  const block = new Uint8Array(4 + pairs.length * CHEM_LEN);
+  const dv = new DataView(block.buffer);
+  dv.setUint32(0, pairs.length, true);
+  pairs.forEach((p, k) => {
+    dv.setUint32(4 + k * CHEM_LEN, p.a, true);
+    dv.setUint32(8 + k * CHEM_LEN, p.b, true);
+    dv.setUint16(12 + k * CHEM_LEN, p.value, true);
+  });
+  if (offset + block.length === oldEnd) {
+    s.bytes.set(block, offset);
+    return;
+  }
+  const out = new Uint8Array(s.bytes.length - (oldEnd - offset) + block.length);
+  out.set(s.bytes.subarray(0, offset), 0);
+  out.set(block, offset);
+  out.set(s.bytes.subarray(oldEnd), offset + block.length);
+  s.bytes = out;
+}
+
+// ---------------------------------------------------------------- "Influence on squad"
+/**
+ * Tepat setelah tabel kekompakan: u16 klub, u8 N, N × 24 byte (u32 orang, i16 skor, u16 ?, u32 tanda, u32 hierarki, u32 grup, u32 alasan).
+ * Tanda menyala kalau atribut >= 16 (VERIFIED 60/60 pemain, log 101): bit 2 Professionalism, 3 Determination, 4 Work Rate, 13 Loyalty.
+ * Letak Morale di save: UNKNOWN.
+ */
+export const INFLUENCE_PERSONALITY = { professionalism: 5, determination: 2, loyalty: 3 } as const;
+const INFLUENCE_MIN = 16;
+
+/** Offset record pengaruh orang i, atau −1. `chem` = hasil findChemistry. */
+export function findInfluence(s: SaveFms, chem: number, i: number): number {
+  if (chem < 0) return -1;
+  const o = chem + 4 + u32(s.bytes, chem) * CHEM_LEN;
+  if ((s.bytes[o]! | (s.bytes[o + 1]! << 8)) !== s.people[s.userManager]?.clubIndex) return -1;
+  for (let k = 0; k < s.bytes[o + 2]!; k++) {
+    const p = o + 3 + k * 24;
+    if (u32(s.bytes, p) === i) return p;
+  }
+  return -1;
+}
+
+/** Samakan 4 tanda pengaruh dengan atribut pemain, seperti hitungan game. False kalau pemain tidak ada di tabel. */
+export function syncInfluence(s: SaveFms, chem: number, i: number): boolean {
+  const p = findInfluence(s, chem, i);
+  const rec = savePlayerRecord(s, i);
+  if (p < 0 || !rec) return false;
+  const pers = s.people[i]!.personality;
+  const on: [number, number][] = [[2, pers[5]!], [3, pers[2]!], [4, readPlayer(rec).attrs.work_rate!], [13, pers[3]!]];
+  for (const [bit, v] of on) {
+    const at = p + 8 + (bit >> 3);
+    const mask = 1 << (bit & 7);
+    s.bytes[at] = v >= INFLUENCE_MIN ? s.bytes[at]! | mask : s.bytes[at]! & ~mask;
+  }
+  return true;
+}
+
+/** Professionalism, Determination, Loyalty, Work Rate pemain → 20, beserta tanda pengaruhnya. */
+export function maxInfluence(s: SaveFms, chem: number, i: number): boolean {
+  const rec = savePlayerRecord(s, i);
+  if (!rec) throw new Error('Orang ini bukan pemain');
+  const personality = [...s.people[i]!.personality];
+  for (const k of Object.values(INFLUENCE_PERSONALITY)) personality[k] = 20;
+  writeSavePerson(s, i, withPerson(s.people[i]!, { personality }));
+  writeSavePlayerRecord(s, i, writePlayer(rec, { attrs: { work_rate: 20 } }));
+  return syncInfluence(s, chem, i);
 }
