@@ -692,6 +692,12 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Perbandingan berpenyelaras: 52.914 wilayah beda; hampir semua derau simpan-ulang (daftar `ffffffff` digeser, nilai cache → −1, blok 510 byte di header offset 294 = daftar 8 byte yang dibalik urutannya). Mulai ±27,4 MB penyelarasan lepas (padding FF panjang). Tidak ditemukan perubahan 0 → 2 (index MDA → Bus Driver di manager_titles.json) yang jelas. Kandidat lemah: u16 0x639C → 0x30D4 di dua tempat (9.955.097 & 11.300.419).
 - A bukan simpanan asli game (sudah kita edit) → derau besar. Diminta pasangan bersih: muat B → simpan (C, Bus Driver) → ganti title ke Master of the Dark Arts tanpa lanjut hari → simpan (D).
 
+### 98. Lokasi title manajer di save KETEMU (25 Des)
+- Save C (Bus Driver) & D (Master of the Dark Arts) diterima. Pencarian konteks 10 byte unik di 4 save (A/D = MDA, B/C = Bus Driver) → 1 lokasi: ±70,8 MB, sebelum bagian zstd.
+- Struktur (VERIFIED 4 save + layar game): `ff ff ff ff ff 00 00` + u16 n_terbuka + n × u8 nomor title + u16 n_aktif + n × u8 (satu per jenis). Nomor = urutan manager_titles.json (0 MDA, 1 Entertainer, 2 Bus Driver, 3 Professor, 4 Promotion Sp., 5 Survival Sp., 6 Jinxed, 7 Trophy Hoarder, 8 Hair Dryer, 9 Star Maker, 10 Developer, 11 Resolute, 12 Nurturer, 13 Penny Pincher, 14 Big Spender, 15 Money Maker). Save Gresik: terbuka Star Maker, Nurturer, Trophy Hoarder, Bus Driver, Hair Dryer, MDA; aktif Nurturer, Trophy Hoarder, Star Maker + MDA/Bus Driver.
+- Pola serupa (3–5 title) muncul di ±43 MB = kebetulan/data lain → pencarian memakai awalan `ff×5 00 00`.
+- `scripts/save/titles_fms.py` (tampilkan / buka-semua). Uji: `uji_title_semua.zip` = D + 15 title positif terbuka (geser +9 byte; tabel orang/pemain tetap terbaca). HYPOTHESIS: game menerima file yang bergeser.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
