@@ -27,13 +27,14 @@ class Bad(Exception):
 
 
 # ---------------------------------------------------------------- people.dat
-def parse_person(d, p):
-    """Baca satu record orang mulai offset p. Kembalikan (record, offset sesudahnya)."""
+def parse_person(d, p, seq=None):
+    """Baca satu record orang mulai offset p. Kembalikan (record, offset sesudahnya).
+    seq: di save karier .fms field pertama = nomor urut (bukan -1) — isi nomor urut yang diharapkan."""
     r = {}
     (r['pre'], r['uid'], r['first'], r['second'], r['common'],
      r['dob_day'], r['dob_year'], r['nation']) = struct.unpack_from('<iIIIiHHH', d, p); p += 26
-    if r['pre'] != -1:
-        raise Bad('awal record bukan -1 di offset %d' % p)
+    if r['pre'] != (-1 if seq is None else seq):
+        raise Bad('awal record %d (harusnya %s) di offset %d' % (r['pre'], -1 if seq is None else seq, p))
     n = struct.unpack_from('<H', d, p)[0]; p += 2
     if n > 8:
         raise Bad('jumlah negara lain %d di offset %d' % (n, p))

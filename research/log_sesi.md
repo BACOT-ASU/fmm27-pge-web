@@ -677,6 +677,16 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 
 - **Uji Pace BERHASIL (25 Des)**: Jordan Zamorano Pace 20 di game (15 Jun 2030), save termuat normal. Alur yang jalan: hapus save lain di game, impor ulang save hasil edit, muat karier. VERIFIED: save .fms bisa diedit langsung di tempat (tanpa checksum); tabel pemain di save = data hidup. Berikutnya: tab "Save karier" di aplikasi web (daftar pemain klub + edit atribut + unduh .fms).
 
+### 96. Tab "Save karier" di aplikasi web (25 Des)
+- Bacad minta tab Save karier sekarang. Dibuat:
+  - `src/core/formats/save/saveFms.ts` (murni): cari daftar nama otomatis (`findNameList`; posisi tidak tetap — editor FMM27 lain memakai 810, save Gresik 826), tabel orang (people.dat, nomor urut), pemain (82 + k×19), 3 tabel indeks nama; edit di tempat (`writeSavePlayerRecord` menjaga byte 0–7 & 78–81, `writeSavePerson` panjang sama).
+  - `src/ui/tabs/SaveCareerTab.tsx`: slot "Save karier" (.fms) → daftar pemain klub manajer pengguna (nama, nomor punggung, posisi, lahir, CA) + cari semua pemain → edit CA/PA, 34 atribut (termasuk injury_proneness), posisi, kaki, tinggi, berat, nomor, kepribadian → unduh .fms. Hanya kolom yang diubah yang ditulis.
+  - Tes `tests/saveFms.test.ts`: fixture sintetis `tests/fixtures/save/mini.fms` (dibuat `scripts/golden/make_save_fixture.py`), round-trip identik, edit 9 byte saja, golden vs `scripts/golden/save_json.py` (Python `scripts/save/riset_save_fms.py`), plus save asli kalau ada di `samples/save/`.
+  - Uji browser (Playwright) dengan save Gresik: Jordan Zamorano Pace 8 → 18, Injury Proneness 9 → 1 → file unduhan beda tepat 2 byte.
+- **Bug diperbaiki**: `writePlayer` memotong atribut bertanda ke −100..100 → atribut kiper pemain luar (−120) ikut berubah. Sekarang −128..127 (juga berlaku editor database).
+- `tests/people.test.ts`: badan describe membaca samples walau di-skip → gagal di container tanpa samples/v2710; diperbaiki.
+- Pertanyaan Bacad: title manajer bisa diedit? Status title tidak tersimpan sebagai teks di save (pencarian nama/ID milestone = 0) → kemungkinan angka; perlu pasangan save sebelum/sesudah ganti title aktif.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).

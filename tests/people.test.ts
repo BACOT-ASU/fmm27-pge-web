@@ -11,8 +11,9 @@ const has = (n: string) => !!dir && !!samplePath(join('v2710', n));
 const read = (n: string) => new Uint8Array(readFileSync(join(dir!, n)));
 
 describe.skipIf(!has('people.dat'))('people.dat 27.1.0 ori', () => {
-  const b = read('people.dat');
-  const m = parsePeopleDat(b);
+  // dibaca hanya kalau file ada (badan describe tetap dijalankan walau di-skip)
+  const b = has('people.dat') ? read('people.dat') : new Uint8Array(13);
+  const m = has('people.dat') ? parsePeopleDat(b) : { header: b, records: [] };
   it('round-trip identik byte demi byte', () => {
     expect(sha256(serializePeopleDat(m))).toBe(sha256(b));
   });

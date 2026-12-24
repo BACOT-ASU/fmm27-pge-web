@@ -38,10 +38,14 @@ export interface PeopleDat {
   records: PersonRecord[];
 }
 
-function parsePerson(b: Uint8Array, start: number): PersonRecord {
+/**
+ * Satu record orang mulai `start`. Di people.dat field pertama selalu −1; di file save karier (.fms) field itu = nomor urut
+ * record (research/format_specs/save_fms.md) → isi `seq` dengan nomor urut yang diharapkan.
+ */
+export function parsePerson(b: Uint8Array, start: number, seq: number | null = null): PersonRecord {
   const c = new Cursor(b, start);
   const pre = c.i32();
-  if (pre !== -1) throw new FormatError('Awal record orang bukan -1', start);
+  if (pre !== (seq ?? -1)) throw new FormatError(seq === null ? 'Awal record orang bukan -1' : `Nomor urut orang ${pre}, harusnya ${seq}`, start);
   const uid = c.u32();
   const first = c.u32();
   const second = c.u32();

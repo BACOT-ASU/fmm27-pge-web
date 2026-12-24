@@ -39,7 +39,7 @@ export const PLAYER_ATTRS = ['crossing', 'dribbling', 'tackling', 'finishing', '
   'unselfishness', 'pace', 'strength', 'stamina', 'technique', 'consistency', 'aggression', 'big_matches', 'injury_proneness', 'leadership',
   'versatility', 'set_pieces', 'penalties', 'creativity', 'movement', 'positioning', 'work_rate', 'flair', 'handling', 'kicking', 'agility',
   'aerial_ability', 'reflexes', 'communication', 'throwing'] as const;
-/** Atribut bertanda −100..100 (bukan 1–20); tampilan di game ≈ dasar + nilai/10 (UNKNOWN pasti). */
+/** Atribut bertanda (byte i8, umumnya −100..100, ada −120); tampilan di game ≈ dasar + nilai/10 (LIKELY). */
 export const PLAYER_SIGNED_ATTRS = new Set<string>(['crossing', 'dribbling', 'tackling', 'finishing', 'long_shots', 'passing', 'decisions',
   'creativity', 'movement', 'positioning', 'handling', 'kicking', 'aerial_ability', 'reflexes', 'communication', 'throwing']);
 export const PLAYER_POSITIONS = ['GK', 'LIB', 'DL', 'DC', 'DR', 'DM', 'ML', 'MC', 'MR', 'AML', 'AMC', 'AMR', 'ST', 'WBL', 'WBR'] as const;
@@ -83,7 +83,8 @@ export function writePlayer(r: Uint8Array, v: Partial<PlayerView>): Uint8Array {
     const x = v.attrs![k];
     if (x === undefined) return;
     const signed = PLAYER_SIGNED_ATTRS.has(k);
-    const c = signed ? Math.max(-100, Math.min(100, x)) : Math.max(1, Math.min(20, x));
+    // bertanda: data asli memakai −128..127 (mis. atribut kiper pemain luar −120); jangan dipotong ke −100 (bug 25 Des)
+    const c = signed ? Math.max(-128, Math.min(127, x)) : Math.max(1, Math.min(20, x));
     out[8 + i] = c & 0xff;
   });
   if (v.positions) v.positions.forEach((p, i) => { if (i < 15) out[42 + i] = Math.max(1, Math.min(20, p)); });

@@ -17,22 +17,24 @@ import { LogosTab } from './tabs/LogosTab';
 import { NationsTab } from './tabs/NationsTab';
 import { RivalriesTab } from './tabs/RivalriesTab';
 import { RulesTab } from './tabs/RulesTab';
+import { SaveCareerTab } from './tabs/SaveCareerTab';
 import { SaveTab } from './tabs/SaveTab';
 import { StadiumsTab } from './tabs/StadiumsTab';
 import { FacesTab } from './tabs/FacesTab';
 
-type Slot = 'db' | 'sc' | 'logos' | 'lib';
+type Slot = 'db' | 'sc' | 'logos' | 'lib' | 'save';
 const SLOTS: { id: Slot; label: string; hint: string; accept: string[] }[] = [
   { id: 'db', label: 'Database', hint: 'db_archive_2707.fmf / 2706 (assets/data/game)', accept: ['.fmf'] },
   { id: 'sc', label: 'Aturan & daftar muat', hint: 'sicomps.fmf (assets/shared/data)', accept: ['.fmf'] },
   { id: 'logos', label: 'Logo', hint: 'pictures_logos.fmf (assets/data/game)', accept: ['.fmf'] },
   { id: 'lib', label: 'Kode game (hanya dibaca)', hint: 'libgame.so (lib/arm64-v8a)', accept: ['.so'] },
+  { id: 'save', label: 'Save karier', hint: 'fmm_save_1.fms (save karier hasil ekspor game)', accept: ['.fms'] },
 ];
-type Tab = 'klub' | 'kompetisi' | 'stadion' | 'rivalitas' | 'negara' | 'daftar' | 'aturan' | 'logo' | 'wajah' | 'kode' | 'arsip' | 'simpan';
+type Tab = 'karier' | 'klub' | 'kompetisi' | 'stadion' | 'rivalitas' | 'negara' | 'daftar' | 'aturan' | 'logo' | 'wajah' | 'kode' | 'arsip' | 'simpan';
 
 export default function App() {
   const [ws, setWs] = useState(() => new Workspace());
-  const [files, setFiles] = useState<Record<Slot, PickedFile | null>>({ db: null, sc: null, logos: null, lib: null });
+  const [files, setFiles] = useState<Record<Slot, PickedFile | null>>({ db: null, sc: null, logos: null, lib: null, save: null });
   const [loading, setLoading] = useState<Slot | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [rev, setRev] = useState(0);
@@ -45,7 +47,7 @@ export default function App() {
     if (!f) return;
     setLoading(slot);
     try {
-      if (slot !== 'lib') {
+      if (slot !== 'lib' && slot !== 'save') {
         const arc = await openFmf(f.source);
         await new Promise((r) => setTimeout(r, 30));
         if (slot === 'db') {
@@ -65,13 +67,14 @@ export default function App() {
 
   function restart() {
     setWs(new Workspace());
-    setFiles({ db: null, sc: null, logos: null, lib: null });
+    setFiles({ db: null, sc: null, logos: null, lib: null, save: null });
     setTab('klub');
     bump();
   }
 
   const changes = files.db || files.sc || files.logos ? ws.changes().length : 0;
   const tabs: { id: Tab; label: string; need: Slot | null }[] = [
+    { id: 'karier', label: 'Save karier', need: 'save' },
     { id: 'klub', label: 'Klub', need: 'db' },
     { id: 'kompetisi', label: 'Kompetisi', need: 'db' },
     { id: 'stadion', label: 'Stadion', need: 'db' },
@@ -114,19 +117,21 @@ export default function App() {
         </ul>
         {loading === 'db' && <p className="mt-2 text-xs text-slate-400">Membaca klub, kompetisi, stadion… (beberapa detik)</p>}
         <Msg text={err} kind="err" />
-        {(files.db || files.sc || files.logos || files.lib) && (
+        {(files.db || files.sc || files.logos || files.lib || files.save) && (
           <div className="mt-3"><Btn onClick={restart}>Mulai ulang (buang perubahan, pilih file lain)</Btn></div>
         )}
       </Card>
 
-      {(files.db || files.sc || files.logos) && (
+      {(files.db || files.sc || files.logos || files.save) && (
         <div className="sticky top-0 z-10 -mx-4 border-b border-slate-800 bg-slate-950/95 px-4 py-2 backdrop-blur">
-          <div className="flex items-center gap-2 text-sm">
-            <span className={`flex-1 ${changes ? 'text-amber-300' : 'text-slate-500'}`}>{changes ? `${changes} perubahan (belum disimpan)` : 'Belum ada perubahan'}</span>
-            <Btn disabled={!ws.h.canUndo} onClick={() => { ws.h.undo(); bump(); }}>Urung</Btn>
-            <Btn disabled={!ws.h.canRedo} onClick={() => { ws.h.redo(); bump(); }}>Ulang</Btn>
-          </div>
-          <nav className="mt-2 flex gap-1 overflow-x-auto pb-1">
+          {(files.db || files.sc || files.logos) && (
+            <div className="mb-2 flex items-center gap-2 text-sm">
+              <span className={`flex-1 ${changes ? 'text-amber-300' : 'text-slate-500'}`}>{changes ? `${changes} perubahan (belum disimpan)` : 'Belum ada perubahan'}</span>
+              <Btn disabled={!ws.h.canUndo} onClick={() => { ws.h.undo(); bump(); }}>Urung</Btn>
+              <Btn disabled={!ws.h.canRedo} onClick={() => { ws.h.redo(); bump(); }}>Ulang</Btn>
+            </div>
+          )}
+          <nav className=" flex gap-1 overflow-x-auto pb-1">
             {available.map((t) => (
               <button key={t.id} type="button" onClick={() => setTab(t.id)} className={`min-h-10 shrink-0 rounded-full px-3 text-sm ${active === t.id ? 'bg-emerald-700 text-white' : 'bg-slate-800 text-slate-300'}`}>
                 {t.label}
@@ -136,6 +141,7 @@ export default function App() {
         </div>
       )}
 
+      {active === 'karier' && files.save && <SaveCareerTab key={files.save.name + files.save.size} file={files.save} />}
       {active === 'klub' && files.db && <ClubsTab key={`k${rev}`} ws={ws} onChange={bump} />}
       {active === 'kompetisi' && files.db && <CompetitionsTab ws={ws} onChange={bump} />}
       {active === 'stadion' && files.db && <StadiumsTab ws={ws} onChange={bump} />}
@@ -148,13 +154,13 @@ export default function App() {
       {active === 'kode' && <CodeTab ws={ws} file={files.lib} />}
       {active === 'arsip' && (
         <>
-          {(['db', 'sc', 'logos', 'lib'] as Slot[]).map((s) => files[s] && (
+          {(['db', 'sc', 'logos', 'lib', 'save'] as Slot[]).map((s) => files[s] && (
             <div key={s} className="space-y-3">
               <HashPanel key={`h-${s}`} file={files[s]!} />
-              {s !== 'lib' && <ArchiveInfo key={`a-${s}`} file={files[s]!} />}
+              {s !== 'lib' && s !== 'save' && <ArchiveInfo key={`a-${s}`} file={files[s]!} />}
             </div>
           ))}
-          {!files.db && !files.sc && !files.logos && !files.lib && <Card title="Arsip"><p className="text-sm text-slate-400">Pilih file di atas.</p></Card>}
+          {!files.db && !files.sc && !files.logos && !files.lib && !files.save && <Card title="Arsip"><p className="text-sm text-slate-400">Pilih file di atas.</p></Card>}
         </>
       )}
       {active === 'simpan' && <SaveTab ws={ws} files={{ db: files.db, sc: files.sc, logos: files.logos }} />}
