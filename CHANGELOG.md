@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-24 — Save karier: aksi satu klub
+- Sambungkan semua relasi satu klub (opsional dengan reserve/youth), penalti & free kick satu klub, kolom bola mati per pemain.
+
 ## 2026-12-24 — Hubungan pemain, pengaruh ke tim, title v4
 - Tab Save karier: edit hubungan antarpemain dan pengaruh ke tim, per pemain atau seluruh tim.
 - Patch title v4: semua pemain bereaksi positif.

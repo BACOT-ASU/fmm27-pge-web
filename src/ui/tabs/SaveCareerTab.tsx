@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { dayYearToIso, PLAYER_ATTRS, PLAYER_POSITIONS, PLAYER_SIGNED_ATTRS, readPlayer, writePlayer } from '../../core/formats/people/fixedRecords';
 import { PERSONALITY, withPerson } from '../../core/formats/people/peopleDat';
-import { CHEMISTRY_MAX, findChemistry, INFLUENCE_PERSONALITY, maxInfluence, parseSaveFms, readChemistry, savePersonName, savePlayerRecord, setChemistry, syncInfluence, writeSavePerson, writeSavePlayerRecord, type ChemistryPair, type SaveFms } from '../../core/formats/save/saveFms';
+import { bondAll, CHEMISTRY_MAX, clubMembers, findChemistry, INFLUENCE_PERSONALITY, maxInfluence, parseSaveFms, readChemistry, savePersonName, savePlayerRecord, setChemistry, syncInfluence, writeSavePerson, writeSavePlayerRecord, type SaveFms } from '../../core/formats/save/saveFms';
 import type { PickedFile } from '../../platform/types';
 import { webFileIO } from '../../platform/web/webFileIO';
 import { Btn, Card, errText, Msg, NumField, TextField } from '../common';
@@ -19,6 +19,7 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
   const [q, setQ] = useState('');
   const [chem, setChem] = useState(-1);
   const [msg, setMsg] = useState<string | null>(null);
+  const [withReserves, setWithReserves] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -60,17 +61,25 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
 
   const mgr = save.userManager >= 0 ? savePersonName(save, save.userManager) : null;
   const mates = mgr && club !== null ? save.people.flatMap((r, i) => (r.playerIndex >= 0 && r.clubIndex === save.people[save.userManager]!.clubIndex ? [i] : [])) : [];
-  function bondAll() {
-    const pairs: ChemistryPair[] = [];
-    mates.forEach((a, k) => mates.slice(k + 1).forEach((b) => pairs.push({ a, b, value: CHEMISTRY_MAX })));
-    setChemistry(save!, chem, pairs);
+  const everyone = [...new Set([...mates, ...clubMembers(save, chem).keys()])];
+  const team = withReserves ? everyone : mates;
+  const total = (team.length * (team.length - 1)) / 2;
+  const inTeam = new Set(team);
+  const linked = chem < 0 ? 0 : readChemistry(save, chem).filter((p) => p.value >= CHEMISTRY_MAX && inTeam.has(p.a) && inTeam.has(p.b)).length;
+  function done(text: string) {
     setEdits((n) => n + 1);
-    setMsg(`${pairs.length} pasangan pemain dibuat klop (${CHEMISTRY_MAX}).`);
+    setMsg(text);
   }
-  function influenceAll() {
-    mates.forEach((i) => maxInfluence(save!, chem, i));
-    setEdits((n) => n + 1);
-    setMsg(`${mates.length} pemain: Professionalism, Work Rate, Determination, Loyalty jadi 20.`);
+  function linkTeam() {
+    done(`${bondAll(save!, chem, team)} relasi disambungkan (nilai ${CHEMISTRY_MAX}).`);
+  }
+  function influenceTeam() {
+    team.forEach((i) => maxInfluence(save!, chem, i));
+    done(`${team.length} pemain: Professionalism, Work Rate, Determination, Loyalty jadi 20.`);
+  }
+  function setPieceTeam() {
+    team.forEach((i) => writeSavePlayerRecord(save!, i, writePlayer(savePlayerRecord(save!, i)!, { attrs: { penalties: 20, set_pieces: 20 } })));
+    done(`${team.length} pemain: penalties dan set_pieces jadi 20.`);
   }
   async function download() {
     const name = file.name.toLowerCase().endsWith('.fms') ? file.name : `${file.name}.fms`;
@@ -89,11 +98,18 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
           </div>
           {mates.length > 1 && (
             <div className="mt-3 rounded-lg border border-slate-800 p-3">
-              <h4 className="text-xs font-semibold text-slate-400">Seluruh tim ({mates.length} pemain)</h4>
-              <p className="my-2 text-xs text-slate-500">Klop: hubungan semua pasangan pemain jadi {CHEMISTRY_MAX}. Pengaruh: Professionalism, Work Rate, Determination, dan Loyalty jadi 20 (panah Morale ikut naik). Untuk mengatur satu per satu, buka pemainnya.</p>
+              <h4 className="text-xs font-semibold text-slate-400">Satu klub sekaligus ({team.length} pemain)</h4>
+              {everyone.length > mates.length && (
+                <label className="mt-2 flex min-h-10 items-center gap-2 text-sm">
+                  <input type="checkbox" checked={withReserves} onChange={(e) => setWithReserves(e.target.checked)} />
+                  Sertakan tim reserve/youth (+{everyone.length - mates.length} pemain)
+                </label>
+              )}
+              <p className="my-2 text-xs text-slate-500">Relasi bagus: {linked} dari {total}. Untuk mengatur satu per satu, buka pemainnya.</p>
               <div className="flex flex-wrap gap-2">
-                <Btn onClick={bondAll} disabled={chem < 0}>Buat semua pemain klop</Btn>
-                <Btn onClick={influenceAll}>Penuhi pengaruh ke tim</Btn>
+                <Btn kind="primary" onClick={linkTeam} disabled={chem < 0}>Sambungkan semua relasi</Btn>
+                <Btn onClick={influenceTeam}>Penuhi pengaruh ke tim</Btn>
+                <Btn onClick={setPieceTeam}>Penalti & free kick jadi 20</Btn>
               </div>
               {chem < 0 && <p className="mt-2 text-xs text-amber-300">Tabel hubungan pemain tidak ditemukan di save ini.</p>}
               <Msg text={msg} kind="ok" />
@@ -113,7 +129,7 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
           {club === null && !q && <p className="text-xs text-amber-300">Manajer pengguna tidak ditemukan; pakai pencarian.</p>}
         </>
       ) : (
-        <SavePlayerEditor save={save} index={open} chem={chem} mates={mates.includes(open) ? mates.filter((m) => m !== open) : []} onBack={() => setOpen(null)} onSaved={() => setEdits((n) => n + 1)} />
+        <SavePlayerEditor save={save} index={open} chem={chem} mates={everyone.includes(open) ? team.filter((m) => m !== open) : []} onBack={() => setOpen(null)} onSaved={() => setEdits((n) => n + 1)} />
       )}
       <div className="mt-4 space-y-2 border-t border-slate-800 pt-3">
         <p className={`text-sm ${edits ? 'text-amber-300' : 'text-slate-500'}`}>{edits ? `${edits} perubahan (belum diunduh)` : 'Belum ada perubahan'}</p>
@@ -198,6 +214,11 @@ function SavePlayerEditor({ save, index, chem, mates, onBack, onSaved }: { save:
         ))}
         <NumField label="Pengaruh work_rate" value={f.attrs.work_rate ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, work_rate: v } })} />
       </div>
+      <h5 className="mt-3 text-xs font-semibold text-slate-400">Bola mati (1–20). Penalti: bintang di game ≈ nilai / 4. Free kick & sudut: kemungkinan memakai set_pieces.</h5>
+      <div className="grid grid-cols-2 gap-2">
+        <NumField label="Penalti" value={f.attrs.penalties ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, penalties: v } })} />
+        <NumField label="Free kick / set piece" value={f.attrs.set_pieces ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, set_pieces: v } })} />
+      </div>
       <div className={`mt-2 ${grid}`}>
         <NumField label="CA (1–200)" value={f.ca} onChange={(v) => setF({ ...f, ca: v })} />
         <NumField label="PA (1–200)" value={f.pa} onChange={(v) => setF({ ...f, pa: v })} />
@@ -222,6 +243,7 @@ function SavePlayerEditor({ save, index, chem, mates, onBack, onSaved }: { save:
       {Object.keys(f.bonds).length > 0 && (
         <>
           <h5 className="mt-3 text-xs font-semibold text-slate-400">Hubungan di lapangan (0–100; sekitar 40 garis kuning, 83 ke atas hijau; kosong = belum ada)</h5>
+          <div className="my-2"><Btn onClick={() => setF({ ...f, bonds: Object.fromEntries(mates.map((m) => [m, String(CHEMISTRY_MAX)])) })}>Isi semua relasi pemain ini {CHEMISTRY_MAX}</Btn></div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {mates.map((m) => (
               <NumField key={m} label={savePersonName(save, m)} value={f.bonds[m] ?? ''} onChange={(v) => setF({ ...f, bonds: { ...f.bonds, [m]: v } })} />

@@ -734,6 +734,12 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Koreksi log 101: tanda bit bukan satu-satunya penentu panah; dengan 4 tanda menyala tingkat panah masih berbeda. Panah "Morale" ikut naik tanpa kita mengedit morale, jadi itu pengaruh ke morale tim, BUKAN morale pemain itu sendiri (di Squad, morale Anam tetap). Penentu tingkat: UNKNOWN; HYPOTHESIS hierarki.
 - Morale tiap pemain (kolom Squad) tetap belum ditemukan letaknya.
 
+### 105. Aplikasi: relasi satu klub, penalti, free kick (24 Des)
+- Permintaan Bacad: editor mencakup relasi, penalti, free kick, dan ada fungsi menyambungkan semua relasi satu klub.
+- Tab Save karier, bagian "Satu klub sekaligus": Sambungkan semua relasi (99) dengan hitungan "Relasi bagus x dari y", Penuhi pengaruh ke tim, Penalti & free kick jadi 20, pilihan sertakan reserve/youth. Per pemain: kolom Penalti dan Free kick / set piece di atas, tombol isi semua relasi pemain itu.
+- Anggota reserve/youth diambil dari tabel pengaruh (`clubMembers`, 60 orang di save uji). Relasi reserve dan set_pieces = free kick belum diuji di game.
+- Diuji di browser dengan save 17 Jun: 7 → 300 dari 300 (tim utama), 1770 dari 1770 (dengan reserve).
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).

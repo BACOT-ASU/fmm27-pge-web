@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readPlayer, writePlayer } from '../src/core/formats/people/fixedRecords';
 import { withPerson } from '../src/core/formats/people/peopleDat';
-import { findChemistry, findInfluence, maxInfluence, syncInfluence, readChemistry, setChemistry, parseSaveFms, savePersonName, savePlayerRecord, writeSavePerson, writeSavePlayerRecord } from '../src/core/formats/save/saveFms';
+import { bondAll, clubMembers, findChemistry, findInfluence, maxInfluence, syncInfluence, readChemistry, setChemistry, parseSaveFms, savePersonName, savePlayerRecord, writeSavePerson, writeSavePlayerRecord } from '../src/core/formats/save/saveFms';
 import { FIXTURES, pythonAvailable, runPythonJson, samplePath, sha256 } from './helpers';
 
 interface Golden { names: number; people: number; players: number; tables: number[]; sample: { i: number; uid: number; name: string; club: number; player: number; pers: number[]; pace?: number; number?: number; ca?: number }[] }
@@ -158,5 +158,23 @@ describe.skipIf(!sample)('pengaruh ke tim (save asli)', () => {
     expect(back.people[i]!.personality).toEqual([12, 11, 20, 20, 9, 20, 15, 12]);
     const at = findInfluence(back, chem, i) + 8;
     expect([...back.bytes.subarray(at, at + 4)]).toEqual([0x1c, 0x28, 0, 0]);
+  }, 60000);
+});
+
+describe.skipIf(!sample)('relasi satu klub penuh (save asli)', () => {
+  it('tim utama + reserve: semua pasangan 99, isi lain utuh', () => {
+    const orig = new Uint8Array(readFileSync(sample!));
+    const s = parseSaveFms(orig.slice());
+    const chem = findChemistry(s);
+    const oldEnd = chem + 4 + readChemistry(s, chem).length * 10;
+    const team = [...clubMembers(s, chem).keys()];
+    expect(team).toHaveLength(60);
+    expect(bondAll(s, chem, team)).toBe(1770);
+    const set = new Set(team);
+    const got = readChemistry(s, chem);
+    expect(got.filter((p) => set.has(p.a) && set.has(p.b) && p.value === 99)).toHaveLength(1770);
+    expect(sha256(s.bytes.subarray(chem + 4 + got.length * 10))).toBe(sha256(orig.subarray(oldEnd)));
+    expect(findChemistry(parseSaveFms(s.bytes.slice()))).toBe(chem);
+    expect([...clubMembers(s, chem).keys()]).toEqual(team);
   }, 60000);
 });

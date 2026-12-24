@@ -279,16 +279,31 @@ export function setChemistry(s: SaveFms, offset: number, changes: ChemistryPair[
 export const INFLUENCE_PERSONALITY = { professionalism: 5, determination: 2, loyalty: 3 } as const;
 const INFLUENCE_MIN = 16;
 
-/** Offset record pengaruh orang i, atau −1. `chem` = hasil findChemistry. */
-export function findInfluence(s: SaveFms, chem: number, i: number): number {
-  if (chem < 0) return -1;
+/** Isi tabel pengaruh: orang → offset record. Berisi tim utama + tim reserve/youth klub manajer. */
+export function clubMembers(s: SaveFms, chem: number): Map<number, number> {
+  const out = new Map<number, number>();
+  if (chem < 0) return out;
   const o = chem + 4 + u32(s.bytes, chem) * CHEM_LEN;
-  if ((s.bytes[o]! | (s.bytes[o + 1]! << 8)) !== s.people[s.userManager]?.clubIndex) return -1;
+  if ((s.bytes[o]! | (s.bytes[o + 1]! << 8)) !== s.people[s.userManager]?.clubIndex) return out;
   for (let k = 0; k < s.bytes[o + 2]!; k++) {
     const p = o + 3 + k * 24;
-    if (u32(s.bytes, p) === i) return p;
+    const i = u32(s.bytes, p);
+    if ((s.people[i]?.playerIndex ?? -1) >= 0) out.set(i, p);
   }
-  return -1;
+  return out;
+}
+
+/** Offset record pengaruh orang i, atau −1. `chem` = hasil findChemistry. */
+export function findInfluence(s: SaveFms, chem: number, i: number): number {
+  return clubMembers(s, chem).get(i) ?? -1;
+}
+
+/** Semua pasangan di antara `members` diberi nilai CHEMISTRY_MAX. Mengembalikan jumlah pasangan. */
+export function bondAll(s: SaveFms, chem: number, members: number[]): number {
+  const pairs: ChemistryPair[] = [];
+  members.forEach((a, k) => members.slice(k + 1).forEach((b) => pairs.push({ a, b, value: CHEMISTRY_MAX })));
+  setChemistry(s, chem, pairs);
+  return pairs.length;
 }
 
 /** Samakan 4 tanda pengaruh dengan atribut pemain, seperti hitungan game. False kalau pemain tidak ada di tabel. */
