@@ -669,6 +669,10 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 
 - Uji edit save (log 94): klub karier = club_index 7053 (manajer pengguna Bayu Hardian: UID 0xFFFFFFFF, Indonesia, lahir 2000, non_player). 25 pemain Gresik terbaca dengan nomor punggung (players offset 72) & tanggal lahir (dob_day = hari ke-n sejak 1 Jan, VERIFIED cocok data repo). Uji: no. 5 Jordan Zamorano (UID 2100001164, lahir 2001-02-07) Pace 8 → 20, 1 byte di offset 8.199.127 → `uji_save_pace.zip`. Menunggu hasil: game memuat? Pace berubah? (cek checksum).
 
+### 95. Uji Pace gagal tampil + cari editor save lain (24 Des)
+- Bacad: save termuat tanpa error tetapi Jordan Zamorano Pace tetap 8. Record yang diubah COCOK dengan layar (Strength 16, Stamina 15, Leadership 20, Aggression 10, Technique 12, Teamwork 10, Aerial 7) → tabel pemain = data hidup. Dugaan: game memuat save internal, bukan salinan di folder `export_career_1` (folder ekspor). Ditanyakan cara save dikembalikan (Import?).
+- Pencarian GitHub: `IrghyArven/FMM26-Save-Editor-2.0` (web, satu index.html, FMM26) — edit byte langsung di .fms tanpa memperbaiki checksum (CRC32 hanya untuk membungkus unduhan .zip), atribut ditandai "TERUJI" → bukti kuat save FMM tidak memakai checksum. Pola pencarian record: 5 byte 0 + u32 ID + atribut. `yoseptegar6-debug/fmm27-legend-editor` (Android, menyisipkan pemain ke save FMM27 .fms "zero-shift") — akses repo ditolak sesi ini, belum dibaca. `929505/FMMTOOLS` (2019, FM20). Desktop `fmsave` (FM26 PC, read-only).
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
