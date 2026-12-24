@@ -635,6 +635,11 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Risiko: B4b dulu (crgt+gptm) isi grup benar tapi semua tabel tampil sebagai grup 1. XSvC +5.
 - `patch_v20_sicomps.zip`: hanya sicomps v12 e9ca6da8…2d5. db tetap v16.
 
+### 90. Permintaan IGE sendiri (24 Des)
+- Bacad: ingin IGE buatan sendiri (bukan bawaan game) untuk karier yang sedang berjalan: edit semua stat pemain & pelatih yang tidak bisa diedit IGE bawaan (Injury Proneness, berat badan, semua detail), membuka fitur terkunci (manager/tactical title seperti Master of the Dark Arts, The Professor, Entertainer; Unlockables: Remove Loan Restrictions, Abolish Work Permits, Rich Benefactor, Become Unsackable).
+- Status bukti: aplikasi sudah bisa mengedit SEMUA field players.dat (27 atribut + 7 kiper, Injury Proneness, tinggi, berat, personality, posisi, kaki, CA/PA, reputasi) dan atribut staf/non_players di DATABASE — berlaku untuk karier BARU. Untuk karier yang sedang berjalan (file save) dan untuk unlockables/title (file profil/pengaturan) belum ada satu pun file contoh atau riset format (grep repo: nol). Tidak bisa dikerjakan tanpa bukti (aturan 8).
+- Dibutuhkan dari Bacad: isi folder data game di HP (daftar file + ukuran), 1 file save karier, dan pasangan sebelum/sesudah (1 perubahan saja per pasang): (a) satu atribut pemain diubah lewat IGE bawaan, (b) satu atribut pelatih, (c) title/unlockable berubah. Kalau file save terenkripsi/terkompresi dengan kunci di libgame, perlu riset tambahan; bisa juga tidak mungkin.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
