@@ -717,6 +717,12 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - "Influence on squad": tepat setelahnya `u16 klub, u8 N, N x 24 byte`. Tanda bit 2/3/4/13 = Professionalism/Determination/Work Rate/Loyalty >= 16 (VERIFIED 60/60 pemain di save B dan D). Bit 12 = Ambition tinggi, bit 10 = Temperament >= 16 (LIKELY). Letak Morale: UNKNOWN.
 - Permintaan Bacad: semua pemain Gresik (bukan hanya Anam) penuh + bisa diedit di aplikasi. Tab Save karier: tombol "Buat semua pemain klop", "Penuhi pengaruh ke tim", dan edit per pemain. Save uji `uji_save_full.zip` (dari save 15 Jun 2030: 25 pemain, 300 pasangan nilai 99). Belum diuji di game.
 
+### 102. Save ekspor sesudah patch v3: 15 title terbuka (24 Des)
+- Bacad mengirim save hasil patch title v3. Daftar title di save (offset 70.911.734): semua 15 title positif terbuka; aktif Nurturer, Trophy Hoarder, Star Maker, Master of the Dark Arts. Patch v3 VERIFIED membuka title.
+- Dari save itu dibuat `save_terbaru_full.zip`: 25 pemain Gresik, 300 pasangan nilai 99, 4 tanda pengaruh penuh. Belum diuji di game.
+- Morale: dicari lewat panah layar Tactics 17 Jun (10 pemain), belum ketemu. Jalan buntu: record pemain 82 byte, record orang, tabel berisi indeks orang/pemain, tabel 24 byte pengaruh, data per pertandingan (62,2 MB, isinya kondisi 0-10000), tabel jarak 16 byte (41,7/42,4/45,2 MB). `0x1a517fc` (i16/10) milik kelas klub/negara (reputasi), BUKAN morale pemain.
+- Eksperimen berikutnya: save A/B, satu pemain dipuji/dikritik tanpa menekan Continue.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
