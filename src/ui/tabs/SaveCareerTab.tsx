@@ -90,7 +90,7 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
           {mates.length > 1 && (
             <div className="mt-3 rounded-lg border border-slate-800 p-3">
               <h4 className="text-xs font-semibold text-slate-400">Seluruh tim ({mates.length} pemain)</h4>
-              <p className="my-2 text-xs text-slate-500">Klop: hubungan semua pasangan pemain jadi {CHEMISTRY_MAX}. Pengaruh: Professionalism, Work Rate, Determination, dan Loyalty jadi 20 (Morale belum bisa). Untuk mengatur satu per satu, buka pemainnya.</p>
+              <p className="my-2 text-xs text-slate-500">Klop: hubungan semua pasangan pemain jadi {CHEMISTRY_MAX}. Pengaruh: Professionalism, Work Rate, Determination, dan Loyalty jadi 20 (panah Morale ikut naik). Untuk mengatur satu per satu, buka pemainnya.</p>
               <div className="flex flex-wrap gap-2">
                 <Btn onClick={bondAll} disabled={chem < 0}>Buat semua pemain klop</Btn>
                 <Btn onClick={influenceAll}>Penuhi pengaruh ke tim</Btn>

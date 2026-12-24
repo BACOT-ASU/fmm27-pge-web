@@ -728,6 +728,12 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Bintang Penalties (Set Pieces → Takers) ≈ nilai penalties / 4: Feriawan 16 → 4; Alamsyah & Moreza 14 → 3,5; Gemilang 13 → 3; Eriono 1 → 0,5. Offset 29 = Penalties VERIFIED (5 pemain).
 - Morale Eriono 17 Jun: "Good" (acuan untuk pencarian Morale).
 
+### 104. Hubungan & pengaruh terbukti di game (24 Des)
+- Screenshot Tactics 17 Jun: semua garis hijau, Relationships 10 → 16; termasuk pasangan baru (Anam-Suharto, Suharto-Feriawan, Saihitua-Anam, Ayaramatan-Furqon, Ayaramatan-Anam, Furqon-Suharto) dan yang tadinya kuning (Yudo-Suharto, Ayaramatan-Herlian). Edit tabel hubungan VERIFIED di game. Pasangan tanpa garis walau 99 (mis. Eriono-Herlian) = LIKELY posisi terlalu jauh.
+- Pengaruh Anam (hierarki Influential), sebelum → sesudah: Professionalism hijau → hijau; Determination oranye → hijau; Morale oranye → hijau; Work Rate & Loyalty oranye → kuning-hijau. Kepribadian Professional → Dedicated.
+- Koreksi log 101: tanda bit bukan satu-satunya penentu panah; dengan 4 tanda menyala tingkat panah masih berbeda. Panah "Morale" ikut naik tanpa kita mengedit morale, jadi itu pengaruh ke morale tim, BUKAN morale pemain itu sendiri (di Squad, morale Anam tetap). Penentu tingkat: UNKNOWN; HYPOTHESIS hierarki.
+- Morale tiap pemain (kolom Squad) tetap belum ditemukan letaknya.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).

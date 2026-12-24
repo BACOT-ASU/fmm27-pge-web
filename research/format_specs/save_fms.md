@@ -23,3 +23,4 @@ Kode: `findChemistry`, `setChemistry`, `findInfluence`, `syncInfluence` di `src/
 - Hubungan (VERIFIED): `u32 N` + N x (`u32 orang A, u32 orang B, u16 nilai 0-100`). Pasangan yang tidak ada = belum punya nilai. Letaknya dicari (70.867.445 di save D).
 - Pengaruh, tepat sesudahnya: `u16 klub, u8 N`, N x 24 byte: `u32 orang, i16 skor (LIKELY), u16 ?, u32 tanda, u32 hierarki (LIKELY: 4 Influential, 8 Other), u32 grup sosial (HYPOTHESIS), u32 alasan (HYPOTHESIS)`.
 - Tanda (VERIFIED 60/60): bit 2 Professionalism, 3 Determination, 4 Work Rate, 13 Loyalty, menyala kalau atribut >= 16. Bit lain dibiarkan. Morale: UNKNOWN.
+- Hasil di game (log 104): edit hubungan VERIFIED (semua garis hijau). Tanda pengaruh menaikkan panah, tetapi tingkatnya juga ditentukan hal lain (UNKNOWN). Panah "Morale" di Influence on squad = pengaruh ke morale tim, bukan morale pemain.
