@@ -331,3 +331,102 @@ export function maxInfluence(s: SaveFms, chem: number, i: number): boolean {
   writeSavePlayerRecord(s, i, writePlayer(rec, { attrs: { work_rate: 20 } }));
   return syncInfluence(s, chem, i);
 }
+
+/*
+ * Morale semua pemain (semua klub). VERIFIED log 106: pembaca save di libgame + 11 pemain cocok dengan layar Squad.
+ * Tabel: u32 N (= jumlah pemain) + N record urut playerIndex, panjang tak tetap. Padanan Python: scripts/save/morale_fms.py.
+ */
+export const MORALE_MAX = 20;
+const ACT_HEAD = 36;
+const ACT_TAIL = 83;
+const ACT_MORALE = 20;
+const ACT_MAX_LISTS = 6000;
+const ACT_DATES = [19, 24, 55, 64, 73, 77];
+
+function activeHeadOk(b: Uint8Array, o: number): boolean {
+  const m = b[o + ACT_MORALE]!;
+  return o + ACT_HEAD + ACT_TAIL <= b.length && b[o + 2]! <= 1 && b[o + 3]! <= 1 && b[o + 4]! <= 1 && m >= 1 && m <= MORALE_MAX && b[o + 34]! <= 60;
+}
+
+function activeTailOk(b: Uint8Array, t: number): boolean {
+  if (t + ACT_TAIL > b.length) return false;
+  return ACT_DATES.every((k) => {
+    const day = (b[t + k]! | (b[t + k + 1]! << 8)) & 511;
+    const year = b[t + k + 2]! | (b[t + k + 3]! << 8);
+    return day <= 366 && year >= 1899 && year <= 2100;
+  });
+}
+
+/** Offset byte morale tiap pemain (indeks = playerIndex), atau null bila tabel tidak ditemukan / tidak pas. */
+export function findMorale(s: SaveFms): number[] | null {
+  const b = s.bytes;
+  const n = s.playerOffsets.length;
+  if (!n) return null;
+  let found: number[] | null = null;
+  for (let at = s.playerOffsets[n - 1]! + PLAYER_LEN; at + 4 < b.length; at++) {
+    if (b[at] !== (n & 255) || u32(b, at) !== n) continue;
+    const out: number[] = [];
+    let o = at + 4;
+    while (out.length < n && activeHeadOk(b, o)) {
+      let t = o + ACT_HEAD;
+      const last = t + (b[o + 34] || b[o + 35] ? ACT_MAX_LISTS : 0);
+      while (t <= last && !(activeTailOk(b, t) && (out.length === n - 1 || activeHeadOk(b, t + ACT_TAIL)))) t++;
+      if (t > last) break;
+      out.push(o + ACT_MORALE);
+      o = t + ACT_TAIL;
+    }
+    if (out.length < n) continue;
+    if (found) return null;
+    found = out;
+  }
+  return found;
+}
+
+/** Morale orang i (1–20) atau null. */
+export function readMorale(s: SaveFms, table: number[] | null, i: number): number | null {
+  const at = table?.[s.people[i]!.playerIndex];
+  return at === undefined ? null : s.bytes[at]!;
+}
+
+export function writeMorale(s: SaveFms, table: number[] | null, i: number, value: number): void {
+  const at = table?.[s.people[i]!.playerIndex];
+  if (at === undefined) throw new Error('Morale pemain ini tidak ditemukan di save');
+  if (!Number.isInteger(value) || value < 1 || value > MORALE_MAX) throw new Error(`Morale harus 1–${MORALE_MAX}`);
+  s.bytes[at] = value;
+}
+
+/** Hierarki di tabel pengaruh (record +12): 2 Team Leader, 4 Influential, 8 Other. */
+export const HIERARCHY = { 'Team Leader': 2, Influential: 4, Other: 8 } as const;
+
+export function setHierarchy(s: SaveFms, chem: number, i: number, value: number): boolean {
+  const p = findInfluence(s, chem, i);
+  if (p < 0) return false;
+  s.bytes.set([value, 0, 0, 0], p + 12);
+  return true;
+}
+
+/**
+ * Skuad timnas negara `nation`: daftar `u16 40` + 40 x u32 indeks orang (0xFFFFFFFF = kosong), semua pemain bernegara itu
+ * dan dari minimal 3 klub. Urut offset: senior dulu, lalu kelompok umur (log 106).
+ */
+export function findNationalSquads(s: SaveFms, nation: number): number[][] {
+  const b = s.bytes;
+  const out: number[][] = [];
+  const from = s.playerOffsets.length ? s.playerOffsets[s.playerOffsets.length - 1]! + PLAYER_LEN : 0;
+  for (let o = from; o + 162 <= b.length; o++) {
+    if (b[o] !== 40 || b[o + 1] !== 0) continue;
+    const ids: number[] = [];
+    let ok = true;
+    for (let k = 0; k < 40 && ok; k++) {
+      const i = u32(b, o + 2 + k * 4);
+      if (i === 0xffffffff) continue;
+      const r = s.people[i];
+      ok = r !== undefined && r.playerIndex >= 0 && r.nation === nation;
+      ids.push(i);
+    }
+    if (!ok || ids.length < 11 || new Set(ids).size !== ids.length) continue;
+    if (new Set(ids.map((i) => s.people[i]!.clubIndex)).size < 3) continue;
+    out.push(ids);
+  }
+  return out;
+}

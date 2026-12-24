@@ -740,6 +740,14 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Anggota reserve/youth diambil dari tabel pengaruh (`clubMembers`, 60 orang di save uji). Relasi reserve dan set_pieces = free kick belum diuji di game.
 - Diuji di browser dengan save 17 Jun: 7 → 300 dari 300 (tim utama), 1770 dari 1770 (dengan reserve).
 
+### 106. Morale semua pemain, relasi timnas, title v5 (24 Des)
+- Bintang free kick = `set_pieces` VERIFIED (9 pemain di layar Takers DFK, bintang ≈ nilai/4).
+- Tingkat panah pengaruh mengikuti hierarki (LIKELY): Yudo Team Leader paling tinggi, Anam Influential tengah, Zamorano Other paling rendah. Kode hierarki di tabel pengaruh +12: 2 Team Leader, 4 Influential, 8 Other (cocok 3 pemain). Tombol "Penuhi pengaruh" kini juga menulis 2; hasil di game belum diuji.
+- **Morale ketemu** (VERIFIED): tabel `u32 N` (= jumlah pemain) + N record urut player_index, morale u8 1-20 di byte 20. Dari pembaca save `0x1b42b10`/`0x1a62ef4`. 35.057 record pas di 3 save; 11 pemain cocok dengan layar Squad (18+ hijau atas, 15-17, 12-14, 8-11 oranye). Berlaku semua klub. Edit di game belum diuji.
+- Skuad timnas di save: `u16 40` + 40 x u32 orang. Indonesia: senior 26 (offset 8588642) dan muda 23 (13610280). Tabel relasi asli sudah memuat 21 pasangan yang melibatkan pemain luar Gresik. Bacad: pemain timnas yang sering main bersama bisa punya relasi; halaman Player Relationships tidak tampil untuk pemain luar klub.
+- **The Professor kosong walau v4 terpasang** (laporan Bacad): halaman title hanya menampilkan pemain yang punya teks alasan (`0x1b0fe88`); Entertainer/Bus Driver/The Professor butuh efek 9 yang tidak ada di berkas ORI. v5 menambahkan 9. Hasil di game belum diuji.
+- Koreksi: jejak skala 0-10000 di `0x13161d8` ternyata daftar rekrutmen, bukan morale.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).

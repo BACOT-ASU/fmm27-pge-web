@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readPlayer, writePlayer } from '../src/core/formats/people/fixedRecords';
 import { withPerson } from '../src/core/formats/people/peopleDat';
-import { bondAll, clubMembers, findChemistry, findInfluence, maxInfluence, syncInfluence, readChemistry, setChemistry, parseSaveFms, savePersonName, savePlayerRecord, writeSavePerson, writeSavePlayerRecord } from '../src/core/formats/save/saveFms';
+import { findNationalSquads, findMorale, readMorale, setHierarchy, writeMorale, bondAll, clubMembers, findChemistry, findInfluence, maxInfluence, syncInfluence, readChemistry, setChemistry, parseSaveFms, savePersonName, savePlayerRecord, writeSavePerson, writeSavePlayerRecord } from '../src/core/formats/save/saveFms';
 import { FIXTURES, pythonAvailable, runPythonJson, samplePath, sha256 } from './helpers';
 
 interface Golden { names: number; people: number; players: number; tables: number[]; sample: { i: number; uid: number; name: string; club: number; player: number; pers: number[]; pace?: number; number?: number; ca?: number }[] }
@@ -176,5 +176,64 @@ describe.skipIf(!sample)('relasi satu klub penuh (save asli)', () => {
     expect(sha256(s.bytes.subarray(chem + 4 + got.length * 10))).toBe(sha256(orig.subarray(oldEnd)));
     expect(findChemistry(parseSaveFms(s.bytes.slice()))).toBe(chem);
     expect([...clubMembers(s, chem).keys()]).toEqual(team);
+  }, 60000);
+});
+
+describe.skipIf(!sample)('morale semua pemain (save asli)', () => {
+  it.skipIf(!pythonAvailable)('sama dengan Python, dan edit hanya mengubah 1 byte', () => {
+    const orig = new Uint8Array(readFileSync(sample!));
+    const s = parseSaveFms(orig.slice());
+    const t = findMorale(s)!;
+    expect(t).toHaveLength(s.playerOffsets.length);
+    const g = runPythonJson<{ morale: number[] }>('../save/morale_fms.py', [sample!]);
+    expect(sha256(Uint8Array.from(t, (o) => s.bytes[o]!))).toBe(sha256(Uint8Array.from(g.morale)));
+    const i = s.people.findIndex((r) => r.playerIndex >= 0 && s.bytes[t[r.playerIndex]!] !== 20);
+    writeMorale(s, t, i, 20);
+    expect(readMorale(s, t, i)).toBe(20);
+    expect(() => writeMorale(s, t, i, 21)).toThrow();
+    let diff = 0;
+    for (let k = 0; k < orig.length; k++) if (orig[k] !== s.bytes[k]) diff++;
+    expect(diff).toBe(1);
+    const chem = findChemistry(s);
+    const m = [...clubMembers(s, chem)][0]!;
+    setHierarchy(s, chem, m[0], 2);
+    expect([...s.bytes.subarray(m[1] + 12, m[1] + 16)]).toEqual([2, 0, 0, 0]);
+  }, 60000);
+});
+
+describe('morale — sintetis', () => {
+  const rec = (morale: number, extra: number) => {
+    const b = new Uint8Array(36 + extra + 83);
+    b[20] = morale; b[34] = extra ? 1 : 0; b.fill(255, 36, 36 + extra);
+    for (const k of [19, 24, 55, 64, 73, 77]) b.set([204, 0, 0xb3, 7], 36 + extra + k);
+    return b;
+  };
+  const build = (parts: Uint8Array[]) => {
+    const b = new Uint8Array(500 + parts.reduce((a, p) => a + p.length, 0));
+    b.set([parts.length, 0, 0, 0], 200);
+    let o = 204;
+    for (const p of parts) { b.set(p, o); o += p.length; }
+    return { bytes: b, playerOffsets: parts.map((_, k) => k) } as unknown as Parameters<typeof findMorale>[0];
+  };
+  it('record berpanjang beda terbaca; tabel rusak → null', () => {
+    const s = build([rec(7, 0), rec(12, 33), rec(20, 0)]);
+    expect(findMorale(s)!.map((o) => s.bytes[o])).toEqual([7, 12, 20]);
+    expect(findMorale(build([rec(7, 0), rec(0, 0), rec(20, 0)]))).toBeNull();
+  });
+});
+
+describe.skipIf(!sample)('skuad timnas (save asli)', () => {
+  it('ditemukan, dan relasi antar pemain beda klub bisa ditulis', () => {
+    const s = parseSaveFms(new Uint8Array(readFileSync(sample!)));
+    const own = s.people[s.userManager]!.clubIndex;
+    const nation = s.people.find((r) => r.playerIndex >= 0 && r.clubIndex === own)!.nation;
+    const squad = findNationalSquads(s, nation)[0]!;
+    expect(squad.length).toBeGreaterThanOrEqual(20);
+    expect(squad.some((i) => s.people[i]!.clubIndex === own) && squad.some((i) => s.people[i]!.clubIndex !== own)).toBe(true);
+    const chem = findChemistry(s);
+    bondAll(s, chem, squad);
+    const set = new Set(squad);
+    expect(readChemistry(s, chem).filter((p) => set.has(p.a) && set.has(p.b) && p.value === 99)).toHaveLength((squad.length * (squad.length - 1)) / 2);
+    expect(findChemistry(s)).toBe(chem);
   }, 60000);
 });

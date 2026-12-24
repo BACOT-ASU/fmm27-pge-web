@@ -24,3 +24,13 @@ Kode: `findChemistry`, `setChemistry`, `findInfluence`, `syncInfluence` di `src/
 - Pengaruh, tepat sesudahnya: `u16 klub, u8 N`, N x 24 byte: `u32 orang, i16 skor (LIKELY), u16 ?, u32 tanda, u32 hierarki (LIKELY: 4 Influential, 8 Other), u32 grup sosial (HYPOTHESIS), u32 alasan (HYPOTHESIS)`.
 - Tanda (VERIFIED 60/60): bit 2 Professionalism, 3 Determination, 4 Work Rate, 13 Loyalty, menyala kalau atribut >= 16. Bit lain dibiarkan. Morale: UNKNOWN.
 - Hasil di game (log 104): edit hubungan VERIFIED (semua garis hijau). Tanda pengaruh menaikkan panah, tetapi tingkatnya juga ditentukan hal lain (UNKNOWN). Panah "Morale" di Influence on squad = pengaruh ke morale tim, bukan morale pemain.
+
+## Morale semua pemain (VERIFIED, log 106)
+`u32 N` (= jumlah pemain) lalu N record urut player_index, panjang tak tetap. Baca: `scripts/save/morale_fms.py`, `findMorale` di `saveFms.ts`.
+- Kepala 34 byte: u8, u8, 3 tanda u8 0/1, u8, 7 x u16, **morale u8 (1-20) di +20**, 5 x u8, u32, u32. Lalu u8 jumlah daftar A dan isinya, u8 jumlah daftar B dan isinya (opaque).
+- Ekor 83 byte berisi 6 tanggal (+19, +24, +55, +64, +73, +77; hari = 9 bit bawah). Dipakai untuk menemukan batas record bila daftar A/B berisi.
+- Panah: di bawah 4, 4-7, 8-11, 12-14, 15-17, 18-20.
+
+## Hierarki & skuad timnas (log 106)
+- Tabel pengaruh +12 (u32): 2 Team Leader, 4 Influential, 8 Other.
+- Skuad timnas: `u16 40` + 40 x u32 orang (0xFFFFFFFF kosong).

@@ -1,4 +1,4 @@
-"""manager_titles.fmf v4: semua title positif langsung terbuka, tidak bisa hilang, dan berefek positif ke semua pemain (log 100-101).
+"""manager_titles.fmf v5: semua title positif langsung terbuka, tidak bisa hilang, dan berefek positif ke semua pemain (log 100-106).
 
 Aturan dibaca dari kode libgame.so 27.1.0 (SHA 0e6ec00a…446f), VERIFIED:
   0x1570e38 title terbuka = SEMUA unlock_milestones tercapai (byte +0x60). Daftar kosong → true.
@@ -12,6 +12,8 @@ Daftar milestone, urutan, dan field tracking tidak diubah karena kemajuannya ter
 Efek ke pemain (0x158c400, VERIFIED): terpengaruh = (kepribadian pemain & personality) != 0, tidak kena clashing_personalities,
 umur masuk age_groups (1 <23, 2 23-29, 3 >=30), dan gaya bermain ada di styles (styles kosong = semua gaya).
 v4: efek positif title positif → semua bit kepribadian, semua gaya & umur; efek negatifnya → personality 0 (tidak pernah cocok).
+v5: halaman title hanya menampilkan pemain yang punya teks alasan (0x1b0fe88). Entertainer, Bus Driver, dan The Professor
+baru membuat alasan positif kalau efek positifnya memuat nomor 9, padahal berkas ORI tidak memuatnya → 9 ditambahkan.
 
 Pakai: python3 scripts/unlock/build_manager_titles.py <manager_titles.fmf ORI> <keluar.fmf>
 """
@@ -26,6 +28,7 @@ BOM = b'\xef\xbb\xbf'
 T, D = 'manager_titles/manager_titles.json', 'manager_titles/decay_milestones.json'
 I = 'manager_titles/player_impacts.json'
 ALL_PERSONALITIES = 0x7FFFFFFF
+NEEDS_EFFECT_9 = {'ENT_PositiveImpacts', 'BD_PositiveImpacts', 'TP_PositiveImpacts'}
 OPS = {0: lambda a, b: a == b, 1: lambda a, b: a > b, 2: lambda a, b: a >= b, 3: lambda a, b: a < b, 4: lambda a, b: a <= b}
 
 
@@ -64,6 +67,10 @@ def build(src, dst):
         x['personalities'] = [{'personality': ALL_PERSONALITIES if good else 0, 'clashing_personalities': []}]
         if good:
             x['styles'], x['age_groups'] = [], [1, 2, 3]
+        if x['id'] in NEEDS_EFFECT_9:
+            assert 9 not in x['effects']
+            x['effects'].append(9)
+    assert NEEDS_EFFECT_9 <= mine
     put(rows[I], impacts)
     put(rows[T], titles)
     put(rows[D], decay)

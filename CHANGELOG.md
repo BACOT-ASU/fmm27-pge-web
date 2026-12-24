@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24 — Morale, relasi timnas, title v5
+- Save karier: edit morale semua pemain (semua klub, per pemain atau satu klub), relasi timnas senior/muda, hierarki Team Leader.
+- manager_titles v5: The Professor, Entertainer, Bus Driver punya pemain yang bereaksi.
+
 ## 2026-12-24 — Save karier: aksi satu klub
 - Sambungkan semua relasi satu klub (opsional dengan reserve/youth), penalti & free kick satu klub, kolom bola mati per pemain.
 

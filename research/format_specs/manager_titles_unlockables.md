@@ -31,3 +31,8 @@ Status buka kunci disimpan di profil/akun, cek di kode. Membuka item berbayar ta
 
 ## player_impacts (VERIFIED dari kode `0x158c400`, log 101)
 Pemain terpengaruh kalau `kepribadian & personality != 0`, tidak kena `clashing_personalities`, umur masuk `age_groups` (1 < 23, 2 23-29, 3 >= 30), dan gaya ada di `styles` (kosong = semua). v4 membuat efek positif cocok untuk semua pemain.
+
+## Teks alasan di halaman title (VERIFIED dari kode `0x1571948` dan `0x1b0fe88`, log 106)
+Pemain yang terpengaruh hanya ditampilkan kalau game punya teks alasan. Alasan positif Entertainer, Bus Driver, dan The Professor mensyaratkan
+efek 9 pada player_impacts; berkas ORI tidak memuatnya. Efek positif: 1, 3, 5, 7, 9, 12, 13, 15, 17; negatif: 2, 4, 6, 8, 10, 11, 14, 16, 18.
+Pemain yang sedang tidak puas tidak ditampilkan; beberapa alasan juga bergantung pada hasil tim musim ini.
