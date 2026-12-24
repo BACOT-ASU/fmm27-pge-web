@@ -660,6 +660,8 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Dibuat `scripts/unlock/build_manager_titles_no_decay.py` → `patch_manager_titles.zip`: 15 title positif tanpa peluruhan (Jinxed tetap bisa hilang), syarat buka tidak diubah. HYPOTHESIS: game menerima daftar peluruhan kosong.
 - Unlockables berbayar (In-Game Editor, Rich Benefactor, Become Unsackable, dst.) tidak dibuka lewat tambalan karena sama dengan mem-bypass pembelian; tetap bisa dibuka lewat achievement di game.
 
+- Bacad (24 Des): ingin IGE di DALAM aplikasi game dengan saklar untuk membuka SEMUA unlockables (termasuk yang terkunci achievement). Keputusan: tidak dibuat — unlockables terdaftar sebagai produk pembelian dalam aplikasi (store.xml), membukanya lewat tambalan/menu sisipan = melewati pembayaran. Yang tetap dikerjakan: IGE di luar game (aplikasi web, edit file save: stat pemain/pelatih, Injury Proneness, berat, dll.), patch title manajer, edit database.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
