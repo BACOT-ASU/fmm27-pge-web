@@ -667,6 +667,8 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - `build_manager_titles_no_decay.py` diperluas: unlock_milestones title positif → actions_operator 0, actions 0, occurrence_operator 2, occurrences 1, unlocks_during_season true (arti operator LIKELY dari pola data: 0 tanpa syarat, 2 ≥, 3 ≤, 4 <). `patch_manager_titles_v2.zip` (manager_titles.fmf 3783f0a1…89a2). Jinxed tidak diubah.
 - Pace Bayu: indeks nama di save (people.first/second/common, maks 32.998/43.946/5.239) menunjuk file nama DATABASE (first/second/common_names.dat), bukan daftar nama di save (68.963 string) → nama pemain belum bisa dipetakan tanpa db_archive_2707 v16. Di data repo tidak ada pemain Gresik bernama Bayu (save tahun 2030, skuad sudah berubah). Ditanyakan ke Bacad: nama lengkap/umur/posisi/Pace sekarang.
 
+- Uji edit save (log 94): klub karier = club_index 7053 (manajer pengguna Bayu Hardian: UID 0xFFFFFFFF, Indonesia, lahir 2000, non_player). 25 pemain Gresik terbaca dengan nomor punggung (players offset 72) & tanggal lahir (dob_day = hari ke-n sejak 1 Jan, VERIFIED cocok data repo). Uji: no. 5 Jordan Zamorano (UID 2100001164, lahir 2001-02-07) Pace 8 → 20, 1 byte di offset 8.199.127 → `uji_save_pace.zip`. Menunggu hasil: game memuat? Pace berubah? (cek checksum).
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).

@@ -10,3 +10,4 @@ Dugaan: syarat buka kunci & ambang title dibaca dari file JSON di dalam aset APK
 tanpa menambal kode. Perlu daftar isi APK (`unzip -l`).
 
 - Log 94: people.first/second/common di save menunjuk file nama database (maks 32.998 / 43.946 / 5.239), bukan daftar nama di save. Untuk memetakan nama perlu first/second/common_names.dat dari db_archive_2707 yang terpasang.
+- Manajer pengguna: people UID 0xFFFFFFFF (non_player); club_index-nya = klub karier. Nomor punggung = players offset 72. dob_day = hari ke-n sejak 1 Jan (VERIFIED: Jordan Zamorano 2001-02-07).
