@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24 — Lima panah pengaruh + penahan morale
+- Save karier: kelima panah "Influence on squad" bisa dipenuhi per pemain atau satu tim, dengan perkiraan panah.
+- Tombol "Hapus keluhan & tekanan": keluhan, kepuasan, rasa tidak suka, dan tahan tekanan (semua klub dan timnas).
+
 ## 2026-12-24 — Morale, relasi timnas, title v5
 - Save karier: edit morale semua pemain (semua klub, per pemain atau satu klub), relasi timnas senior/muda, hierarki Team Leader.
 - manager_titles v5: The Professor, Entertainer, Bus Driver punya pemain yang bereaksi.

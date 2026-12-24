@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readPlayer, writePlayer } from '../src/core/formats/people/fixedRecords';
 import { withPerson } from '../src/core/formats/people/peopleDat';
-import { findNationalSquads, findMorale, readMorale, setHierarchy, writeMorale, bondAll, clubMembers, findChemistry, findInfluence, maxInfluence, syncInfluence, readChemistry, setChemistry, parseSaveFms, savePersonName, savePlayerRecord, writeSavePerson, writeSavePlayerRecord } from '../src/core/formats/save/saveFms';
+import { calmPlayers, readMood, findStatus, influenceArrow, influenceValues, likes, findNationalSquads, findMorale, readMorale, setHierarchy, writeMorale, bondAll, clubMembers, findChemistry, maxInfluence, syncInfluence, readChemistry, setChemistry, parseSaveFms, savePersonName, savePlayerRecord, writeSavePerson, writeSavePlayerRecord } from '../src/core/formats/save/saveFms';
 import { FIXTURES, pythonAvailable, runPythonJson, samplePath, sha256 } from './helpers';
 
 interface Golden { names: number; people: number; players: number; tables: number[]; sample: { i: number; uid: number; name: string; club: number; player: number; pers: number[]; pace?: number; number?: number; ca?: number }[] }
@@ -150,14 +150,22 @@ describe.skipIf(!sample)('pengaruh ke tim (save asli)', () => {
     expect(n).toBe(60);
     expect(sha256(s.bytes)).toBe(sha256(orig));
     const i = s.people.findIndex((r, k) => r.clubIndex === 7053 && r.playerIndex >= 0 && savePersonName(s, k) === 'Rionaldi Anam');
-    expect(maxInfluence(s, chem, i)).toBe(true);
-    const diff: number[] = [];
-    orig.forEach((v, k) => { if (v !== s.bytes[k]) diff.push(k); });
-    expect(diff).toHaveLength(6);
+    const mates = s.people.flatMap((r, k) => (r.clubIndex === 7053 && r.playerIndex >= 0 ? [k] : []));
+    const morale = findMorale(s)!;
+    const shift = maxInfluence(s, chem, [i], mates);
+    expect(shift).toBe(24); // 3 rekan x 8 byte
+    expect(s.bytes.length).toBe(orig.length + 24);
     const back = parseSaveFms(s.bytes.slice());
     expect(back.people[i]!.personality).toEqual([12, 11, 20, 20, 9, 20, 15, 12]);
-    const at = findInfluence(back, chem, i) + 8;
-    expect([...back.bytes.subarray(at, at + 4)]).toEqual([0x1c, 0x28, 0, 0]);
+    expect(mates.filter((m) => likes(back, m, i))).toHaveLength(3);
+    expect(findChemistry(back)).toBe(chem + shift);
+    expect(findMorale(back)).toEqual(morale.map((o) => o + shift));
+    // orang yang tidak terlibat: record tetap identik
+    const src = parseSaveFms(orig);
+    const changed = src.people.filter((r, k) => sha256(r.raw) !== sha256(back.people[k]!.raw)).length;
+    expect(changed).toBe(4);
+    const v = influenceValues(back, chem + shift, i)!;
+    expect(v.map(influenceArrow)).toEqual(['hijau penuh', 'hijau miring', 'hijau penuh', 'hijau penuh', 'hijau miring']);
   }, 60000);
 });
 
@@ -235,5 +243,37 @@ describe.skipIf(!sample)('skuad timnas (save asli)', () => {
     const set = new Set(squad);
     expect(readChemistry(s, chem).filter((p) => set.has(p.a) && set.has(p.b) && p.value === 99)).toHaveLength((squad.length * (squad.length - 1)) / 2);
     expect(findChemistry(s)).toBe(chem);
+  }, 60000);
+});
+
+describe.skipIf(!sample || !pythonAvailable)('panah pengaruh — golden Python', () => {
+  it('nilai, status, dan tanda sama dengan scripts/save/pengaruh_fms.py', () => {
+    const g = runPythonJson<{ status_base: number; members: Record<string, { flags: number; computed: number; values: number[] }>; mood: number[][] }>('pengaruh_json.py', [sample!]);
+    const s = parseSaveFms(new Uint8Array(readFileSync(sample!)));
+    const chem = findChemistry(s);
+    expect(findStatus(s)).toBe(g.status_base);
+    expect(Object.keys(g.members)).toHaveLength(60);
+    for (const [k, m] of Object.entries(g.members)) {
+      expect(m.computed).toBe(m.flags);
+      expect(influenceValues(s, chem, Number(k)), k).toEqual(m.values);
+    }
+    expect(g.mood.length).toBeGreaterThan(1000);
+    for (const [i, ...m] of g.mood) {
+      const v = readMood(s, g.status_base, i!);
+      if ([v.concerns, v.playing, v.level, v.happy, v.dislikes].join() !== m.join()) expect.fail(`orang ${i}`);
+    }
+    // hapus penahan morale: panjang tetap, hanya orang yang dipilih yang berubah
+    const pick = g.mood.filter((m) => m[5]! > 0).slice(0, 5).map((m) => m[0]!);
+    expect(pick.length).toBeGreaterThan(0);
+    const size = s.bytes.length;
+    calmPlayers(s, g.status_base, pick);
+    const back = parseSaveFms(s.bytes.slice());
+    expect(back.bytes.length).toBe(size);
+    for (const i of pick) {
+      expect(readMood(back, g.status_base, i)).toEqual({ concerns: 0, playing: 100, level: 0, happy: 100, dislikes: 0 });
+      expect(back.people[i]!.personality[4]).toBe(20);
+    }
+    const orig = parseSaveFms(new Uint8Array(readFileSync(sample!)));
+    expect(orig.people.filter((r, k) => sha256(r.raw) !== sha256(back.people[k]!.raw)).length).toBeLessThanOrEqual(pick.length);
   }, 60000);
 });

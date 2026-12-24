@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { dayYearToIso, PLAYER_ATTRS, PLAYER_POSITIONS, PLAYER_SIGNED_ATTRS, readPlayer, writePlayer } from '../../core/formats/people/fixedRecords';
 import { PERSONALITY, withPerson } from '../../core/formats/people/peopleDat';
-import { bondAll, CHEMISTRY_MAX, clubMembers, findChemistry, findMorale, findNationalSquads, HIERARCHY, INFLUENCE_PERSONALITY, maxInfluence, MORALE_MAX, parseSaveFms, readChemistry, readMorale, savePersonName, savePlayerRecord, setChemistry, setHierarchy, syncInfluence, writeMorale, writeSavePerson, writeSavePlayerRecord, type SaveFms } from '../../core/formats/save/saveFms';
+import { bondAll, CHEMISTRY_MAX, clubMembers, findChemistry, findMorale, addLikes, calmPlayers, findNationalSquads, findStatus, INFLUENCE_PERSONALITY, INFLUENCE_ROWS, influenceArrow, influenceValues, maxInfluence, MORALE_MAX, parseSaveFms, readChemistry, readMood, readMorale, savePersonName, savePlayerRecord, setChemistry, syncInfluence, writeMorale, writeSavePerson, writeSavePlayerRecord, type SaveFms } from '../../core/formats/save/saveFms';
 import type { PickedFile } from '../../platform/types';
 import { webFileIO } from '../../platform/web/webFileIO';
 import { Btn, Card, errText, Msg, NumField, TextField } from '../common';
@@ -94,12 +94,35 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
   function linkTeam() {
     done(`${bondAll(save!, chem, team)} relasi disambungkan (nilai ${CHEMISTRY_MAX}).`);
   }
+  /** Panah pengaruh setinggi mungkin. Isi save bisa bergeser → offset tabel lain ikut digeser. */
+  function influence(targets: number[]) {
+    moved(maxInfluence(save!, chem, targets, mates));
+  }
+  /** Keluhan, tekanan, dan rasa tidak suka hilang; pemain juga menyukai manajer. */
+  function calm(targets: number[]) {
+    calmPlayers(save!, findStatus(save!), targets);
+    moved(addLikes(save!, targets.map((i) => [i, save!.userManager] as [number, number]).filter(([, m]) => m >= 0 && isOwn)));
+  }
+  function calmTeam() {
+    try {
+      calm(team);
+      setMsg(`${team.length} pemain: semua keluhan dihapus, puas 100, tahan tekanan 20${isOwn ? ', dan menyukai pelatih' : ''}.`);
+    } catch (e) {
+      setMsg(errText(e));
+    }
+  }
+  function moved(shift: number) {
+    if (chem >= 0) setChem(chem + shift);
+    if (morale) setMorale(morale.map((o) => o + shift));
+    setEdits((n) => n + 1);
+  }
   function influenceTeam() {
-    team.forEach((i) => {
-      maxInfluence(save!, chem, i);
-      setHierarchy(save!, chem, i, HIERARCHY['Team Leader']);
-    });
-    done(`${team.length} pemain: Professionalism, Work Rate, Determination, Loyalty jadi 20 dan hierarki jadi Team Leader.`);
+    try {
+      influence(team);
+      setMsg(`${team.length} pemain: Professionalism, Work Rate, Determination, Loyalty, Leadership jadi 20, disukai minimal 3 rekan, dan jadi pemain penting (syarat Team Leader).`);
+    } catch (e) {
+      setMsg(errText(e));
+    }
   }
   function moraleTeam() {
     const v = Number(moraleValue);
@@ -149,7 +172,8 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
               {isOwn && <p className="my-2 text-xs text-slate-500">Relasi bagus: {linked} dari {total}. Untuk mengatur satu per satu, buka pemainnya.</p>}
               <div className="mt-2 flex flex-wrap gap-2">
                 {isOwn && <Btn kind="primary" onClick={linkTeam} disabled={chem < 0}>Sambungkan semua relasi</Btn>}
-                {isClub && <Btn onClick={influenceTeam}>Penuhi pengaruh ke tim</Btn>}
+                {isClub && group === 'club' && <Btn onClick={influenceTeam} disabled={chem < 0}>Penuhi pengaruh ke tim</Btn>}
+                <Btn kind="primary" onClick={calmTeam}>Hapus keluhan & tekanan</Btn>
                 <Btn onClick={setPieceTeam}>Penalti & free kick jadi 20</Btn>
               </div>
               {isOwn && chem < 0 && <p className="mt-2 text-xs text-amber-300">Tabel hubungan pemain tidak ditemukan di save ini.</p>}
@@ -170,7 +194,7 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
           {club === null && !q && <p className="text-xs text-amber-300">Manajer pengguna tidak ditemukan; pakai pencarian.</p>}
         </>
       ) : (
-        <SavePlayerEditor save={save} index={open} chem={chem} morale={morale} mates={matesOf(open)} onClub={() => { setClub(save.people[open]!.clubIndex); setQ(''); setMsg(null); setOpen(null); }} onBack={() => setOpen(null)} onSaved={() => setEdits((n) => n + 1)} />
+        <SavePlayerEditor save={save} index={open} chem={chem} morale={morale} mates={matesOf(open)} onInfluence={mates.includes(open) && chem >= 0 ? () => influence([open]) : null} onCalm={() => calm([open])} onClub={() => { setClub(save.people[open]!.clubIndex); setQ(''); setMsg(null); setOpen(null); }} onBack={() => setOpen(null)} onSaved={() => setEdits((n) => n + 1)} />
       )}
       <div className="mt-4 space-y-2 border-t border-slate-800 pt-3">
         <p className={`text-sm ${edits ? 'text-amber-300' : 'text-slate-500'}`}>{edits ? `${edits} perubahan (belum diunduh)` : 'Belum ada perubahan'}</p>
@@ -192,9 +216,8 @@ function ownNation(s: SaveFms): number {
   return [...count].sort((a, b) => b[1] - a[1])[0]?.[0] ?? -1;
 }
 
-function SavePlayerEditor({ save, index, chem, morale, mates, onClub, onBack, onSaved }: { save: SaveFms; index: number; chem: number; morale: number[] | null; mates: number[]; onClub: () => void; onBack: () => void; onSaved: () => void }) {
+function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCalm, onClub, onBack, onSaved }: { save: SaveFms; index: number; chem: number; morale: number[] | null; mates: number[]; onInfluence: (() => void) | null; onCalm: () => void; onClub: () => void; onBack: () => void; onSaved: () => void }) {
   const r = save.people[index]!;
-  const pv = readPlayer(savePlayerRecord(save, index)!);
   const bonds = () => {
     const out: Record<number, string> = {};
     if (chem < 0 || !mates.length) return out;
@@ -205,7 +228,7 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onClub, onBack, on
     }
     return out;
   };
-  const [f, setF] = useState(() => ({
+  const initial = () => { const pv = readPlayer(savePlayerRecord(save, index)!); return {
     bonds: bonds(),
     morale: String(readMorale(save, morale, index) ?? ''),
     ca: String(pv.ca), pa: String(pv.pa),
@@ -213,8 +236,9 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onClub, onBack, on
     positions: pv.positions.map(String),
     leftFoot: String(pv.leftFoot), rightFoot: String(pv.rightFoot), height: String(pv.height), weight: String(pv.weight),
     squadNumber: String(pv.squadNumber),
-    personality: r.personality.map(String),
-  }));
+    personality: save.people[index]!.personality.map(String),
+  }; };
+  const [f, setF] = useState(initial);
   const [msg, setMsg] = useState<{ t: string; k: 'ok' | 'err' } | null>(null);
   const num = (s: string) => {
     const n = Number(s);
@@ -250,6 +274,9 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onClub, onBack, on
     }
   }
 
+  const arrows = onInfluence ? influenceValues(save, chem, index) : null;
+  const status = useMemo(() => findStatus(save), [save, save.bytes]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mood = status >= 0 ? readMood(save, status, index) : null;
   const grid = 'grid grid-cols-2 gap-2 sm:grid-cols-3';
   return (
     <div className="mt-2 rounded-lg border border-emerald-800 p-3">
@@ -263,12 +290,36 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onClub, onBack, on
         {r.clubIndex >= 0 && <Btn onClick={onClub}>Buka satu klubnya</Btn>}
       </div>
       <p className="mt-1 text-xs text-slate-500">Morale: 18–20 hijau ke atas, 15–17 hijau, 12–14 kuning-hijau, 8–11 oranye, di bawah 8 merah. Akan berubah lagi sesudah pertandingan.</p>
-      <h5 className="mt-2 text-xs font-semibold text-slate-400">Pengaruh ke tim (Influence on squad, 1–20; 16 ke atas = berpengaruh baik)</h5>
+      {mood && (
+        <div className="my-2 rounded border border-slate-700 p-2 text-xs text-slate-300">
+          <p>Penahan morale: {mood.concerns} keluhan · puas di klub {mood.happy} · puas waktu bermain {mood.playing} · tidak suka {mood.dislikes} orang · tahan tekanan {r.personality[4]}/20</p>
+          <p className="my-1 text-slate-500">Selama masih ada keluhan, game memakai morale paling tinggi 12 walaupun nilainya 20.</p>
+          <Btn kind="primary" onClick={() => {
+            try { onCalm(); setF(initial()); setMsg({ t: 'Keluhan dan tekanan dihapus. Unduh di bawah.', k: 'ok' }); } catch (e) { setMsg({ t: errText(e), k: 'err' }); }
+          }}>Hapus keluhan & tekanan</Btn>
+        </div>
+      )}
+      <h5 className="mt-2 text-xs font-semibold text-slate-400">Influence on squad</h5>
+      {arrows && (
+        <ul className="my-1 text-xs text-slate-300">
+          {INFLUENCE_ROWS.map((n, k) => <li key={n} className="flex justify-between gap-2"><span>{n}</span><span>{influenceArrow(arrows[k]!)}</span></li>)}
+        </ul>
+      )}
+      {arrows && <p className="text-xs text-slate-500">Perkiraan panah di game dari rumusnya. Loyalty paling tinggi "hijau miring" di liga ini; Work Rate kiper dan bek tengah juga.</p>}
+      {onInfluence && (
+        <div className="my-2">
+          <Btn kind="primary" onClick={() => {
+            try { onInfluence(); setF(initial()); setMsg({ t: 'Kelima panah dibuat setinggi mungkin. Unduh di bawah.', k: 'ok' }); } catch (e) { setMsg({ t: errText(e), k: 'err' }); }
+          }}>Penuhi kelima panah pemain ini</Btn>
+        </div>
+      )}
+      <p className="mb-1 text-xs text-slate-500">Atau atur sendiri (1–20; 16 ke atas = pengaruh baik). Morale ikut Leadership, Loyalty, dan hierarki.</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {Object.entries(INFLUENCE_PERSONALITY).map(([k, j]) => (
           <NumField key={k} label={`Pengaruh ${k}`} value={f.personality[j] ?? ''} onChange={(v) => setF({ ...f, personality: f.personality.map((x, qq) => (qq === j ? v : x)) })} />
         ))}
         <NumField label="Pengaruh work_rate" value={f.attrs.work_rate ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, work_rate: v } })} />
+        <NumField label="Pengaruh leadership" value={f.attrs.leadership ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, leadership: v } })} />
       </div>
       <h5 className="mt-3 text-xs font-semibold text-slate-400">Bola mati (1–20). Penalti: bintang di game ≈ nilai / 4. Free kick: bintang memakai set_pieces.</h5>
       <div className="grid grid-cols-2 gap-2">

@@ -25,10 +25,9 @@ def at(d, people, o):
     return out
 
 
-if __name__ == '__main__':
-    d, _, people, players, _ = R.load(sys.argv[1]); d = bytes(d)
+def find_chemistry(d, people, start=0):
     club = next(r['club_index'] for r in people if r['uid'] == 0xFFFFFFFF)
-    hits = []; o = d.find(b'\0\0', players[-1] + 82)
+    hits = []; o = d.find(b'\0\0', start)
     while o != -1:
         p = o - 2
         r = at(d, people, p) if p + 34 <= len(d) else None
@@ -36,4 +35,10 @@ if __name__ == '__main__':
             hits.append((p, r))
         o = d.find(b'\0\0', o + 1)
     assert len(hits) == 1, [h[0] for h in hits]
-    print(json.dumps({'offset': hits[0][0], 'pairs': hits[0][1]}))
+    return hits[0]
+
+
+if __name__ == '__main__':
+    d, _, people, players, _ = R.load(sys.argv[1]); d = bytes(d)
+    offset, pairs = find_chemistry(d, people, players[-1] + 82)
+    print(json.dumps({'offset': offset, 'pairs': pairs}))

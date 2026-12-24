@@ -748,6 +748,15 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - **The Professor kosong walau v4 terpasang** (laporan Bacad): halaman title hanya menampilkan pemain yang punya teks alasan (`0x1b0fe88`); Entertainer/Bus Driver/The Professor butuh efek 9 yang tidak ada di berkas ORI. v5 menambahkan 9. Hasil di game belum diuji.
 - Koreksi: jejak skala 0-10000 di `0x13161d8` ternyata daftar rekrutmen, bukan morale.
 
+### 107. Lima panah "Influence on squad" + penahan morale bisa diedit (24 Des)
+- Permintaan Bacad: (a) semua panah pengaruh (Professionalism, Work Rate, Determination, Morale, Loyalty) bisa diubah; (b) morale yang diubah lewat IGE tidak berpengaruh saat ada tekanan (lawan besar, takut rekor tak terkalahkan berakhir); (c) semua hal yang mempengaruhi morale bisa diedit: cedera, tekanan di tim utama, tidak suka pelatih.
+- **Koreksi log 106** (dari kode): isi tabel pengaruh (tanda, hierarki, skor) dihitung ulang tiap halaman Player Relationships dibuka (`0x1271910` -> `0x1929650`). Menulis hierarki ke tabel saja tidak cukup; yang harus diubah adalah masukannya.
+- Rumus panah `0x193fa68`, hierarki `0x192cfa4`: ditiru di `scripts/save/pengaruh_fms.py` = `influenceValues`. Cocok dengan foto Yudo & Anam; tanda hitungan = tanda di save untuk 60/60 pemain. Team Leader perlu Leadership tinggi, Squad Status 1/2, usia >= 19, dan disukai minimal 3 rekan. Loyalty paling tinggi hijau miring di liga kita; Work Rate kiper/bek tengah juga, kecuali kapten.
+- **Penyebab morale IGE tidak berpengaruh (VERIFIED dari kode)**: pembaca morale `0x1abc5b0` mengembalikan paling tinggi 12 selama pemain punya keluhan (u64 di tabel status, byte 22). Statistik save: tanpa keluhan rata-rata morale 9,8; bit 2 rata-rata 4,6. Arti tiap bit UNKNOWN (perlu eng.lng). Catatan: di save 17 Jun 2030 tidak ada pemain Gresik yang punya keluhan, jadi panah merah atribut Eriono BUKAN dari sini; penyebabnya UNKNOWN.
+- Tekanan: Pressure ikut menahan turunnya morale (`0x1b44b14`, VERIFIED). big_matches & consistency: LIKELY. Efek di pertandingan belum diuji.
+- Dua daftar di record morale = larangan bermain (A) dan kartu per kompetisi (B), LIKELY; BUKAN cedera/alasan morale. Letak cedera: UNKNOWN; perlu save yang berisi pemain cedera + nama pemainnya.
+- Aplikasi: tombol "Penuhi pengaruh ke tim" (resep baru), "Penuhi kelima panah pemain ini", "Hapus keluhan & tekanan" (per pemain/klub/timnas). Save siap pakai dikirim ke Bacad; belum diuji di game.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).

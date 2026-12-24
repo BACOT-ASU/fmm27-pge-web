@@ -34,3 +34,14 @@ Kode: `findChemistry`, `setChemistry`, `findInfluence`, `syncInfluence` di `src/
 ## Hierarki & skuad timnas (log 106)
 - Tabel pengaruh +12 (u32): 2 Team Leader, 4 Influential, 8 Other.
 - Skuad timnas: `u16 40` + 40 x u32 orang (0xFFFFFFFF kosong).
+
+## Tabel status/kontrak (VERIFIED, log 107)
+N orang x 83 byte urut nomor orang, pembaca `0xcf7c0c`. TS `findStatus`, Python `pengaruh_fms.find_status`.
+- +0 i16 klub, +2 u32 orang, +15 tanggal akhir kontrak, **+22 u64 keluhan** (1 bit = 1 keluhan; arti bit UNKNOWN), +42 i8 puas waktu bermain (LIKELY), +43 u8 tingkat (> 2: morale dibatasi 15), +45 i8 puas di klub (LIKELY), +46 Squad Status. Sisanya opaque.
+- Keluhan tidak 0 -> morale yang dipakai game paling tinggi 12 (`0x1abc5b0`).
+
+## Relasi pribadi (VERIFIED susunan, log 107)
+Akhir record orang: u16 jumlah + n x 8 byte: u8 jenis (1 suka, 2 tidak suka), u8 sasaran (3 orang, 1 klub), u32 nomor, u8 alasan (114 = "fantastic mentor"), i8 tingkat. Menambah relasi menggeser isi file; hasil di game belum diuji.
+
+## Koreksi tabel pengaruh (log 107)
+Tanda, hierarki, dan skor dihitung ulang game tiap halaman dibuka. Ubah atribut, Squad Status, dan relasi, bukan hanya tabelnya. Rumus: `scripts/save/pengaruh_fms.py`.

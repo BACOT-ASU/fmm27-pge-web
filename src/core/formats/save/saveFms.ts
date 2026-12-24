@@ -274,7 +274,7 @@ export function setChemistry(s: SaveFms, offset: number, changes: ChemistryPair[
 /**
  * Tepat setelah tabel kekompakan: u16 klub, u8 N, N × 24 byte (u32 orang, i16 skor, u16 ?, u32 tanda, u32 hierarki, u32 grup, u32 alasan).
  * Tanda menyala kalau atribut >= 16 (VERIFIED 60/60 pemain, log 101): bit 2 Professionalism, 3 Determination, 4 Work Rate, 13 Loyalty.
- * Letak Morale di save: UNKNOWN.
+ * Isi tabel dihitung ulang game tiap halaman Player Relationships dibuka (log 107): mengubah tabelnya saja tidak cukup.
  */
 export const INFLUENCE_PERSONALITY = { professionalism: 5, determination: 2, loyalty: 3 } as const;
 const INFLUENCE_MIN = 16;
@@ -306,30 +306,271 @@ export function bondAll(s: SaveFms, chem: number, members: number[]): number {
   return pairs.length;
 }
 
-/** Samakan 4 tanda pengaruh dengan atribut pemain, seperti hitungan game. False kalau pemain tidak ada di tabel. */
+/**
+ * Samakan tanda pengaruh dengan atribut pemain, seperti hitungan game (0x192f204, log 107). False kalau pemain tidak ada di tabel.
+ * Tanda yang bergantung data lain (11 lama di klub, 16 kapten, 8, 9) dibiarkan.
+ */
 export function syncInfluence(s: SaveFms, chem: number, i: number): boolean {
   const p = findInfluence(s, chem, i);
   const rec = savePlayerRecord(s, i);
   if (p < 0 || !rec) return false;
   const pers = s.people[i]!.personality;
-  const on: [number, number][] = [[2, pers[5]!], [3, pers[2]!], [4, readPlayer(rec).attrs.work_rate!], [13, pers[3]!]];
-  for (const [bit, v] of on) {
-    const at = p + 8 + (bit >> 3);
-    const mask = 1 << (bit & 7);
-    s.bytes[at] = v >= INFLUENCE_MIN ? s.bytes[at]! | mask : s.bytes[at]! & ~mask;
-  }
+  const [ambition, determination, loyalty, professionalism, temperament] = [pers[1]!, pers[2]!, pers[3]!, pers[5]!, pers[7]!];
+  const wr = readPlayer(rec).attrs.work_rate!;
+  const hi = (v: number) => v >= INFLUENCE_MIN;
+  const on: [number, boolean][] = [
+    [1, professionalism <= 5], [2, hi(professionalism)], [3, hi(determination)], [4, hi(wr)],
+    [10, hi(loyalty) && hi(professionalism) && hi(temperament)], [12, hi(ambition)], [13, hi(loyalty)],
+    [14, professionalism >= 6 && professionalism <= 9], [15, hi(loyalty) && hi(professionalism) && hi(ambition)],
+  ];
+  if (!hi(ambition)) on.push([6, false]);
+  if (!hi(temperament)) on.push([5, false]);
+  if (hi(wr)) on.push([7, false]);
+  let f = u32(s.bytes, p + 8);
+  for (const [bit, v] of on) f = v ? f | (1 << bit) : f & ~(1 << bit);
+  new DataView(s.bytes.buffer, s.bytes.byteOffset).setUint32(p + 8, f >>> 0, true);
   return true;
 }
 
-/** Professionalism, Determination, Loyalty, Work Rate pemain → 20, beserta tanda pengaruhnya. */
-export function maxInfluence(s: SaveFms, chem: number, i: number): boolean {
+export const INFLUENCE_ROWS = ['Professionalism', 'Work Rate', 'Determination', 'Morale', 'Loyalty'] as const;
+
+/**
+ * Nilai 5 panah "Influence on squad" menurut rumus game (0x193fa68), dari tanda + hierarki di tabel + atribut.
+ * Berlaku untuk tim utama dan pemain yang tidak sedang bermasalah. Cocok dengan foto Yudo & Anam (log 107).
+ */
+export function influenceValues(s: SaveFms, chem: number, i: number): number[] | null {
+  const at = findInfluence(s, chem, i);
   const rec = savePlayerRecord(s, i);
-  if (!rec) throw new Error('Orang ini bukan pemain');
-  const personality = [...s.people[i]!.personality];
-  for (const k of Object.values(INFLUENCE_PERSONALITY)) personality[k] = 20;
-  writeSavePerson(s, i, withPerson(s.people[i]!, { personality }));
-  writeSavePlayerRecord(s, i, writePlayer(rec, { attrs: { work_rate: 20 } }));
-  return syncInfluence(s, chem, i);
+  if (at < 0 || !rec) return null;
+  const f = u32(s.bytes, at + 8);
+  const h = u32(s.bytes, at + 12);
+  const core = (u32(s.bytes, at + 16) & 16) !== 0;
+  const { attrs, positions } = readPlayer(rec);
+  const lead = attrs.leadership! >= 15;
+  const [P, N] = h & 2 ? [4, -8] : h & 4 ? [2, -4] : [0.5, -0.75];
+  const b = (k: number) => ((f >>> k) & 1) === 1;
+  const t = Math.trunc;
+  let prof = b(2) ? t(3 * P) : b(1) ? t(5 * N) : 0;
+  let wr = b(4) ? t((b(8) ? 2 : b(10) ? 3 : 5) * P) : 0;
+  if (b(7)) wr += t(3 * N);
+  const det = b(3) ? t(3 * P) : 0;
+  let mor = b(5) ? t(5 * P) : lead ? t(P) : 0;
+  if (core && (b(5) || lead)) mor += t(P);
+  mor += h & 2 ? t(P) : h & 4 ? t(P / 2) : 0;
+  if (b(6)) mor += t(3 * N);
+  if (b(9)) { mor += t(5 * N); prof += t(3 * N); }
+  if (b(8)) mor += t(N);
+  if (b(10)) mor += t(3 * N);
+  if (b(11)) mor += t(P);
+  if (b(15)) wr += t(P);
+  else if (b(11) && b(7)) wr += t(N);
+  const long = b(11) || b(15);
+  let loy = 0;
+  if (b(12)) {
+    if (b(13)) loy = t((long ? P : N) * 0.5);
+    else if (b(6)) loy = t(5 * N);
+    else if (long) loy = b(8) ? t(N * 0.5) : 0;
+    else loy = t(h === 8 ? N : 2 * N);
+  } else if (b(13)) {
+    if (h & 2) mor += t((long ? 5 : 3) * P);
+    else if (h & 4) mor += t((long ? 3 : 2) * P);
+    loy = t((long ? 2 : 1) * P) + (core ? t(P) : 0);
+  } else if (b(11)) loy = t(core ? P : P * 0.5);
+  let v = [prof, wr, det, mor, loy];
+  if (b(16)) v = v.map((x) => t(x * 1.25)); // kapten / tokoh klub
+  if (positions[0]! >= 15 || positions[3]! >= 15) v[1] = t(v[1]! * 0.35 + 1e-6); // GK & DC
+  for (const k of [3, 4]) if (v[k]! >= 1) v[k] = t(v[k]! / 2);
+  const cap = h & 2 ? 20 : h & 4 ? 15 : 10;
+  return v.map((x) => (x === 1 ? 0 : Math.max(-cap, Math.min(cap, x)) + 0));
+}
+
+/** Panah di layar untuk satu nilai. Pergeseran −2 = liga Gresik (VERIFIED 2 pemain); liga lain bisa beda 1–3. */
+export function influenceArrow(v: number): string {
+  if (v < -5) return 'merah';
+  if (v < 0) return 'merah miring';
+  if (v < 2) return 'oranye';
+  return v < 4 ? 'kuning-hijau' : v < 8 ? 'hijau miring' : 'hijau penuh';
+}
+
+// Status kontrak semua orang: N × 83 byte urut nomor orang (u16 klub, u32 orang, …); byte 46 = Squad Status (log 107).
+const STATUS_LEN = 83;
+const STATUS_SQUAD = 46;
+
+/** Awal tabel status, atau −1. */
+export function findStatus(s: SaveFms): number {
+  const b = s.bytes;
+  const n = s.people.length;
+  for (let o = 0; o + n * STATUS_LEN <= b.length; o++) {
+    if (b[o + 2] !== 0 || b[o + 2 + STATUS_LEN] !== 1 || u32(b, o + 2) !== 0) continue;
+    let k = 1;
+    while (k < n && u32(b, o + 2 + k * STATUS_LEN) === k) k++;
+    if (k === n) return o;
+  }
+  return -1;
+}
+
+const REL_LEN = 8;
+const LIKE_MIN = 25;
+const isLike = (b: Uint8Array, p: number, who: number) =>
+  b[p] === 1 && b[p + 1] === 3 && u32(b, p + 2) === who && (b[p + 7]! << 24) >> 24 >= LIKE_MIN;
+/** Offset relasi pertama di record orang (relasi = bagian terakhir record: u16 jumlah + n × 8 byte). */
+function relStart(raw: Uint8Array): number {
+  // Jumlah relasi dibaca dari belakang: satu-satunya n dengan u16 di depan n × 8 byte terakhir, dicocokkan dengan parsePerson.
+  return raw.length - REL_LEN * relCount(raw);
+}
+function relCount(raw: Uint8Array): number {
+  const q = 28 + 2 * (raw[26]! | (raw[27]! << 8));
+  let p = q + 34;
+  const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+  const staff = [4, 8, 12, 16].some((k) => dv.getInt32(p + k, true) >= 0);
+  p += 20 + (staff ? 2 : 0) + 4;
+  p += raw[p + 2] ? 6 : 3;
+  p += 1 + 3 * raw[p]!;
+  const n = dv.getUint16(p, true);
+  if (p + 2 + REL_LEN * n !== raw.length) throw new FormatError('Relasi orang tidak terbaca', p);
+  return n;
+}
+
+export function likes(s: SaveFms, from: number, to: number): boolean {
+  const { raw } = s.people[from]!;
+  for (let p = relStart(raw); p < raw.length; p += REL_LEN) if (isLike(raw, p, to)) return true;
+  return false;
+}
+
+/**
+ * Tambah relasi pribadi "menyukai" (jenis 1, sasaran orang, alasan 114 "fantastic mentor", nilai 50 = contoh asli di save).
+ * Record orang memanjang → isi file bergeser. Mengembalikan jumlah byte geseran untuk semua offset sesudah tabel orang.
+ */
+export function addLikes(s: SaveFms, pairs: [from: number, to: number][]): number {
+  const add = new Map<number, number[]>();
+  for (const [a, t] of pairs) {
+    if (a === t || likes(s, a, t) || add.get(a)?.includes(t)) continue;
+    add.set(a, [...(add.get(a) ?? []), t]);
+  }
+  const total = [...add.values()].reduce((n, x) => n + x.length * REL_LEN, 0);
+  if (!total) return 0;
+  const old = s.bytes;
+  const out = new Uint8Array(old.length + total);
+  const dv = new DataView(out.buffer);
+  let from = 0;
+  let shift = 0;
+  s.people = s.people.map((r, i) => {
+    const offset = r.offset + shift;
+    const targets = add.get(i);
+    if (!targets) return { ...r, offset, raw: out.subarray(offset, offset + r.raw.length) };
+    const n = relCount(r.raw);
+    const end = r.offset + r.raw.length;
+    out.set(old.subarray(from, end), from + shift);
+    dv.setUint16(offset + relStart(r.raw) - 2, n + targets.length, true);
+    targets.forEach((t, k) => {
+      const p = offset + r.raw.length + k * REL_LEN;
+      out.set([1, 3], p);
+      dv.setUint32(p + 2, t, true);
+      out.set([114, 50], p + 6);
+    });
+    from = end;
+    shift += targets.length * REL_LEN;
+    return { ...r, offset, raw: out.subarray(offset, offset + r.raw.length + targets.length * REL_LEN) };
+  });
+  out.set(old.subarray(from), from + shift);
+  s.bytes = out;
+  s.playerOffsets = s.playerOffsets.map((o) => o + shift);
+  return shift;
+}
+
+// Keluhan & kepuasan di tabel status (pembaca 0xcf7c0c, log 107).
+const STATUS_CONCERNS = 22; // u64: 1 bit = 1 keluhan. Tidak 0 → morale yang dipakai game paling tinggi 12 (0x1abc5b0)
+const STATUS_PLAYING = 42; // i8 −100..100 (LIKELY: puas dengan waktu bermain)
+const STATUS_LEVEL = 43; // u8; di atas 2 → morale dibatasi 15 (0x1b44b14)
+const STATUS_HAPPY = 45; // i8 −100..100 (LIKELY: puas di klub)
+
+export interface Mood { concerns: number; playing: number; level: number; happy: number; dislikes: number }
+
+const eachRel = (raw: Uint8Array, f: (p: number) => void) => {
+  for (let p = relStart(raw); p < raw.length; p += REL_LEN) f(p);
+};
+const isDislike = (b: Uint8Array, p: number) => b[p] === 2 && b[p + 1] === 3;
+
+/** Hal di luar nilai morale yang menahan morale satu orang. `status` = hasil findStatus. `dislikes` = orang yang tidak disukainya. */
+export function readMood(s: SaveFms, status: number, i: number): Mood {
+  const p = status + i * STATUS_LEN;
+  let concerns = 0;
+  for (let k = 0; k < 8; k++) for (let v = s.bytes[p + STATUS_CONCERNS + k]!; v; v &= v - 1) concerns++;
+  let dislikes = 0;
+  const { raw } = s.people[i]!;
+  eachRel(raw, (q) => { if (isDislike(raw, q)) dislikes++; });
+  const i8 = (o: number) => (s.bytes[p + o]! << 24) >> 24;
+  return { concerns, playing: i8(STATUS_PLAYING), level: s.bytes[p + STATUS_LEVEL]!, happy: i8(STATUS_HAPPY), dislikes };
+}
+
+/**
+ * Hilangkan penahan morale: semua keluhan, kepuasan jadi 100, rasa tidak suka ke orang lain (termasuk pelatih) jadi suka,
+ * dan tahan tekanan: Pressure, big_matches, consistency 20. Panjang save tidak berubah.
+ */
+export function calmPlayers(s: SaveFms, status: number, targets: number[]): void {
+  if (status < 0) throw new FormatError('Tabel status pemain tidak ditemukan', 0);
+  for (const i of targets) {
+    const p = status + i * STATUS_LEN;
+    s.bytes.fill(0, p + STATUS_CONCERNS, p + STATUS_CONCERNS + 8);
+    s.bytes[p + STATUS_PLAYING] = 100;
+    s.bytes[p + STATUS_LEVEL] = 0;
+    s.bytes[p + STATUS_HAPPY] = 100;
+    const personality = [...s.people[i]!.personality];
+    personality[4] = 20;
+    writeSavePerson(s, i, withPerson(s.people[i]!, { personality }));
+    const { raw, offset } = s.people[i]!;
+    eachRel(raw, (q) => {
+      if (!isDislike(raw, q)) return;
+      for (const b of [[raw, q], [s.bytes, offset + q]] as [Uint8Array, number][]) {
+        b[0][b[1]] = 1;
+        b[0].set([114, 50], b[1] + 6);
+      }
+    });
+    const rec = savePlayerRecord(s, i);
+    if (rec) writeSavePlayerRecord(s, i, writePlayer(rec, { attrs: { big_matches: 20, consistency: 20 } }));
+  }
+}
+
+const LEADER_LIKES = 3;
+const SQUAD_STATUS_KEY = 2;
+
+/**
+ * Panah pengaruh setinggi mungkin untuk `targets`. Game menghitung ulang tabel pengaruh tiap halaman dibuka (0x1929650), jadi yang
+ * diubah adalah masukannya: 4 atribut + Leadership 20; Ambition & Temperament paling tinggi 15 (di atas itu menurunkan Loyalty/Morale);
+ * Squad Status 2; dan minimal 3 rekan yang menyukai (syarat Team Leader). Mengembalikan geseran offset (lihat addLikes).
+ */
+export function maxInfluence(s: SaveFms, chem: number, targets: number[], mates: number[]): number {
+  const status = findStatus(s);
+  if (status < 0) throw new FormatError('Tabel status pemain tidak ditemukan', 0);
+  for (const i of targets) {
+    const rec = savePlayerRecord(s, i);
+    if (!rec) throw new Error('Orang ini bukan pemain');
+    const personality = [...s.people[i]!.personality];
+    for (const k of Object.values(INFLUENCE_PERSONALITY)) personality[k] = 20;
+    for (const k of [1, 7]) personality[k] = Math.min(personality[k]!, INFLUENCE_MIN - 1);
+    writeSavePerson(s, i, withPerson(s.people[i]!, { personality }));
+    writeSavePlayerRecord(s, i, writePlayer(rec, { attrs: { work_rate: 20, leadership: 20 } }));
+    const p = status + i * STATUS_LEN + STATUS_SQUAD;
+    if (s.bytes[p] !== 1) s.bytes[p] = SQUAD_STATUS_KEY;
+  }
+  const pairs: [number, number][] = [];
+  for (const i of targets) {
+    const at = mates.indexOf(i);
+    const order = [...mates.slice(at + 1), ...mates.slice(0, Math.max(at, 0))].filter((m) => m !== i);
+    let need = LEADER_LIKES - order.filter((m) => likes(s, m, i)).length;
+    for (const m of order) {
+      if (need <= 0) break;
+      if (likes(s, m, i)) continue;
+      pairs.push([m, i]);
+      need--;
+    }
+  }
+  const shift = addLikes(s, pairs);
+  for (const i of targets) {
+    syncInfluence(s, chem + shift, i);
+    setHierarchy(s, chem + shift, i, HIERARCHY['Team Leader']);
+  }
+  return shift;
 }
 
 /*
