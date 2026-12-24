@@ -15,4 +15,4 @@ tanpa menambal kode. Perlu daftar isi APK (`unzip -l`).
 ## Lokasi save & tabel indeks nama (25 Des; sumber: yoseptegar6-debug/fmm27-legend-editor, dicek ulang di file Bacad)
 - Save asli: `Android/data/com.netflix.NGP.FootballManagerMobile/files/` (folder karier). File di `export_career_1` adalah salinan ekspor; mengubahnya tidak mengubah karier (uji Pace log 95). Sesudah menaruh save: tutup game dari Recent Apps lalu Load Game.
 - Tabel indeks nama: 3 tabel berurutan `FF×8 + u32 N + N × 16 byte` = Surname (43.947), FirstName (32.999), CommonName (12.770); u32 pertama tiap entri = index daftar nama (tabel 0). people.second → Surname, people.first → FirstName, people.common → CommonName. Di file ini mulai offset 41.751.057. VERIFIED: Lionel Messi, Jordan Zamorano, Bayu Hardian, 25 pemain Gresik.
-- Editor FMM26 (IrghyArven) & FMM27 (yoseptegar6) menulis byte langsung tanpa memperbaiki checksum → save tidak memakai checksum (LIKELY).
+- Save tidak memakai checksum: VERIFIED (uji Pace Jordan Zamorano 8 → 20 tampil di game; save dimasukkan lewat impor ulang sesudah save lain dihapus).

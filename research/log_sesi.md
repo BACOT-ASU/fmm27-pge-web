@@ -675,6 +675,8 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 
 - `yoseptegar6-debug/fmm27-legend-editor` dibaca (izin Bacad): lokasi save asli `Android/data/com.netflix.NGP.FootballManagerMobile/files/`, tabel indeks nama 16 byte (Surname/FirstName/CommonName). Nama pemain kini terbaca (spesifikasi `save_fms.md`). Penyebab Pace tidak berubah: file diuji di folder ekspor, bukan folder save asli (LIKELY).
 
+- **Uji Pace BERHASIL (25 Des)**: Jordan Zamorano Pace 20 di game (15 Jun 2030), save termuat normal. Alur yang jalan: hapus save lain di game, impor ulang save hasil edit, muat karier. VERIFIED: save .fms bisa diedit langsung di tempat (tanpa checksum); tabel pemain di save = data hidup. Berikutnya: tab "Save karier" di aplikasi web (daftar pemain klub + edit atribut + unduh .fms).
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
