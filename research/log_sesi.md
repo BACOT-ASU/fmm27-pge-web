@@ -662,6 +662,11 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 
 - Bacad (24 Des): ingin IGE di DALAM aplikasi game dengan saklar untuk membuka SEMUA unlockables (termasuk yang terkunci achievement). Keputusan: tidak dibuat — unlockables terdaftar sebagai produk pembelian dalam aplikasi (store.xml), membukanya lewat tambalan/menu sisipan = melewati pembayaran. Yang tetap dikerjakan: IGE di luar game (aplikasi web, edit file save: stat pemain/pelatih, Injury Proneness, berat, dll.), patch title manajer, edit database.
 
+### 94. Title semua terbuka + Pace Bayu (24 Des)
+- Bacad: semua title terbuka & tidak hilang; Pace "Bayu" untuk uji edit save.
+- `build_manager_titles_no_decay.py` diperluas: unlock_milestones title positif → actions_operator 0, actions 0, occurrence_operator 2, occurrences 1, unlocks_during_season true (arti operator LIKELY dari pola data: 0 tanpa syarat, 2 ≥, 3 ≤, 4 <). `patch_manager_titles_v2.zip` (manager_titles.fmf 3783f0a1…89a2). Jinxed tidak diubah.
+- Pace Bayu: indeks nama di save (people.first/second/common, maks 32.998/43.946/5.239) menunjuk file nama DATABASE (first/second/common_names.dat), bukan daftar nama di save (68.963 string) → nama pemain belum bisa dipetakan tanpa db_archive_2707 v16. Di data repo tidak ada pemain Gresik bernama Bayu (save tahun 2030, skuad sudah berubah). Ditanyakan ke Bacad: nama lengkap/umur/posisi/Pace sekarang.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).

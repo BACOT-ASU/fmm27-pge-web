@@ -28,3 +28,5 @@ HYPOTHESIS sampai diuji: game menerima daftar kosong.
 `services/achievements.xml`: achievement terkait (mis. `achievement_no_work_permits_required`, `achievement_no_loan_restrictions`,
 `achievement_no_transfer_windows`) dengan pemetaan Steam/Game Center/Google Play/Netflix.
 Status buka kunci disimpan di profil/akun, cek di kode. Membuka item berbayar tanpa membeli = mem-bypass pembayaran → tidak dibuat.
+
+- Log 94: patch v2 juga melonggarkan syarat buka title positif (actions_operator 0, occurrences 1). Operator: 0 tanpa syarat, 2 ≥, 3 ≤ (NUR_SignYoungster umur ≤ 23), 4 < (BUS kebobolan < 20) — LIKELY.

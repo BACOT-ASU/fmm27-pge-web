@@ -8,3 +8,5 @@ achievement terkait: `achievement_no_work_permits_required`, `achievement_no_loa
 `achievement_bus_driver`, `achievement_trophy_hoarder`; kanal `ACHIEVEMENTS_NETFLIX_CHANNEL` (versi Netflix).
 Dugaan: syarat buka kunci & ambang title dibaca dari file JSON di dalam aset APK → kalau ketemu, cukup ubah data (ambang 0)
 tanpa menambal kode. Perlu daftar isi APK (`unzip -l`).
+
+- Log 94: people.first/second/common di save menunjuk file nama database (maks 32.998 / 43.946 / 5.239), bukan daftar nama di save. Untuk memetakan nama perlu first/second/common_names.dat dari db_archive_2707 yang terpasang.
