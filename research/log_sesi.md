@@ -687,6 +687,11 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - `tests/people.test.ts`: badan describe membaca samples walau di-skip → gagal di container tanpa samples/v2710; diperbaiki.
 - Pertanyaan Bacad: title manajer bisa diedit? Status title tidak tersimpan sebagai teks di save (pencarian nama/ID milestone = 0) → kemungkinan angka; perlu pasangan save sebelum/sesudah ganti title aktif.
 
+### 97. Cari lokasi title manajer di save (25 Des)
+- Bacad kirim save A (title aktif Master of the Dark Arts, = save hasil edit Pace kita) dan B (Bus Driver), 72.511.580 vs 72.498.467 byte.
+- Perbandingan berpenyelaras: 52.914 wilayah beda; hampir semua derau simpan-ulang (daftar `ffffffff` digeser, nilai cache → −1, blok 510 byte di header offset 294 = daftar 8 byte yang dibalik urutannya). Mulai ±27,4 MB penyelarasan lepas (padding FF panjang). Tidak ditemukan perubahan 0 → 2 (index MDA → Bus Driver di manager_titles.json) yang jelas. Kandidat lemah: u16 0x639C → 0x30D4 di dua tempat (9.955.097 & 11.300.419).
+- A bukan simpanan asli game (sudah kita edit) → derau besar. Diminta pasangan bersih: muat B → simpan (C, Bus Driver) → ganti title ke Master of the Dark Arts tanpa lanjut hari → simpan (D).
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
