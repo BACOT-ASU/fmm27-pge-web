@@ -655,6 +655,11 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 
 - Daftar isi APK v18_sign (4.710 file, 3,79 GB) diterima. Kandidat data unlock/title di `assets/data/game/`: `manager_titles.fmf` (39.282), `settings.fmf` (14.105), `services.fmf` (30.139; libgame: "services/achievements"), `config.fmf` (2.391.059), `achievements.fmf` (3.695.581). Diminta 5 file itu.
 
+### 93. Title manajer & Unlockables dibongkar (24 Des)
+- `data_unlock.zip` (manager_titles/settings/services/config/achievements.fmf) diterima. Title manajer diatur JSON di `manager_titles.fmf`; Unlockables = produk pembelian dalam aplikasi (`services/store.xml`) + achievement. Detail: `research/format_specs/manager_titles_unlockables.md`.
+- Dibuat `scripts/unlock/build_manager_titles_no_decay.py` → `patch_manager_titles.zip`: 15 title positif tanpa peluruhan (Jinxed tetap bisa hilang), syarat buka tidak diubah. HYPOTHESIS: game menerima daftar peluruhan kosong.
+- Unlockables berbayar (In-Game Editor, Rich Benefactor, Become Unsackable, dst.) tidak dibuka lewat tambalan karena sama dengan mem-bypass pembelian; tetap bisa dibuka lewat achievement di game.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).

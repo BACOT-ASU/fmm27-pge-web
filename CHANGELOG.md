@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-24 — Patch title manajer tanpa peluruhan
+- `scripts/unlock/build_manager_titles_no_decay.py`; riset save `.fms` (`scripts/save/riset_save_fms.py`).
+
 ## 2026-11-25 — v20: isi grup musim pertama (gptm) Championship & Liga Nusantara, urutan 7/8/8
 
 ## 2026-11-25 — v19: Liga Nusantara grup tidak sama besar (ngrt 7 + gpdt 8/8/7)

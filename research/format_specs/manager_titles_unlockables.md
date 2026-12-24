@@ -1,0 +1,30 @@
+# Title manajer & Unlockables FMM27 — dibongkar 24 Des 2026 (log 93)
+
+Sumber: APK v18_sign (Bacad), `assets/data/game/*.fmf` (fmf flag 0, dibaca `scripts/fmfio.py`).
+
+## manager_titles.fmf (39.282 byte, 5 entri) — VERIFIED isi
+| Entri | Isi |
+|---|---|
+| `manager_titles/manager_titles.json` | 16 title: `{id, type 1–4, is_hidden, is_negative, is_implemented, unlock_milestones[], decay_milestones[], player_impacts[], manager_impacts[]}` |
+| `manager_titles/unlock_milestones.json` | 40 milestone buka |
+| `manager_titles/decay_milestones.json` | 39 milestone peluruhan (title terkunci lagi) |
+| `manager_titles/player_impacts.json`, `manager_impacts.json` | efek title ke pemain/manajer |
+
+Title: type 1 taktik (Master of the Dark Arts, Entertainer, Bus Driver, The Professor), type 2 spesialisasi (Promotion
+Specialist, Survival Specialist, Jinxed [negatif], Trophy Hoarder), type 3 man management (Hair Dryer, Star Maker, Developer,
+Resolute), type 4 squad building (Nurturer, Penny Pincher, Big Spender, Money Maker).
+Milestone: `{id, action_types[], occurrence_type, value_type, actions, occurrences, action_type_evaluator, actions_operator,
+occurrence_operator, occurrence_tracking_type, occurrence_tracking_count, unlocks_during_season, clear_progress_period,
+clear_progress_period_type, game_value_type}`. Contoh: MDA_Unlock_RedCards = kartu merah (action 61) ≥ 4 kali
+(occurrence_operator 2); MDA_Decay_RedCards = operator 4, occurrences 3. Arti angka operator: LIKELY (2 ≥, 4 ≤/<), belum pasti.
+
+Patch: `scripts/unlock/build_manager_titles_no_decay.py` mengosongkan `decay_milestones` title positif (Jinxed tetap).
+HYPOTHESIS sampai diuji: game menerima daftar kosong.
+
+## Unlockables (Additional Options) — TIDAK dikerjakan
+`services/store.xml`: Unlockables adalah produk pembelian dalam aplikasi (Google Play / Game Center): `fm23_mobile_editor`
+(In-Game Editor), `…_unlockable_sugar_daddy` (Rich Benefactor), `…_avoid_sacking` (Become Unsackable), `…_place_on_board`,
+`…_expand_stadium`, `…_youth_academy`, `…_son_at_club`, `…_superstar_reputation`, `…_new_stadium`, `…_tutoring`.
+`services/achievements.xml`: achievement terkait (mis. `achievement_no_work_permits_required`, `achievement_no_loan_restrictions`,
+`achievement_no_transfer_windows`) dengan pemetaan Steam/Game Center/Google Play/Netflix.
+Status buka kunci disimpan di profil/akun, cek di kode. Membuka item berbayar tanpa membeli = mem-bypass pembayaran → tidak dibuat.
