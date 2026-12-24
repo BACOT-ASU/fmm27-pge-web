@@ -703,6 +703,13 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Kesimpulan: daftar u16+u8 = title yang BOLEH dipilih (VERIFIED). Status "diraih" (ikon) + reaksi pemain disimpan terpisah; sesudah blok title ada rekaman kemajuan milestone (float 1.0/3.0/48.0…, tanggal hari/tahun 2030, string formasi "4-1-2-2-1") — strukturnya belum dibongkar.
 - Saran: pakai `patch_manager_titles_v2.zip` (syarat buka paling ringan) supaya game membuka title secara normal (ikon + reaksi pemain); edit save hanya membuat title bisa dipilih.
 
+### 100. Patch title v2 mencabut semua title → v3 (24 Des)
+- Bacad: v2 terpasang, sesudah 1 pertandingan (16 Jun 2030) semua title tercabut ("Title State: Locked", "No manager titles have been unlocked").
+- Sebab (VERIFIED, disassembly libgame.so 0e6ec00a…446f): `0x1570e6c` dicabut = semua decay_milestones tercapai → daftar KOSONG = langsung dicabut. `0x1570e38` terbuka = semua unlock_milestones tercapai → daftar kosong = langsung terbuka. Tebakan v1/v2 salah.
+- Koreksi operator (log 94 salah): 0 =, 1 >, 2 ≥, 3 <, 4 ≤ (`0x1583a60`, `0x1583df4`). v2 memakai 0 sebagai "tanpa syarat" → keliru.
+- Ikon gembok The Professor (log 99): status dihitung dari milestone, bukan dari daftar title di save. Jadi mengubah daftar di save saja tidak cukup.
+- v3 `scripts/unlock/build_manager_titles.py`: unlock_milestones title positif kosong; decay_milestones tetap, milestone value_type 0 dibuat mustahil (≥ 32767). `patch_manager_titles_v3.zip`. Belum diuji di game.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).

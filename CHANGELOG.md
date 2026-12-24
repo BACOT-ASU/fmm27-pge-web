@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-24 — Patch title manajer v3
+- Memperbaiki v2 yang mencabut semua title; aturan dibaca dari kode libgame.
+
 ## 2026-12-25 — Tab Save karier (.fms)
 - Baca & edit save karier: pemain klub, atribut (termasuk Injury Proneness), posisi, tinggi/berat, kepribadian; unduh .fms.
 - Perbaikan: atribut bertanda tidak lagi dipotong ke −100..100 saat menulis pemain.

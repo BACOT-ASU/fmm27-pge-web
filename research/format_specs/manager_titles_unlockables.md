@@ -16,10 +16,10 @@ Resolute), type 4 squad building (Nurturer, Penny Pincher, Big Spender, Money Ma
 Milestone: `{id, action_types[], occurrence_type, value_type, actions, occurrences, action_type_evaluator, actions_operator,
 occurrence_operator, occurrence_tracking_type, occurrence_tracking_count, unlocks_during_season, clear_progress_period,
 clear_progress_period_type, game_value_type}`. Contoh: MDA_Unlock_RedCards = kartu merah (action 61) ≥ 4 kali
-(occurrence_operator 2); MDA_Decay_RedCards = operator 4, occurrences 3. Arti angka operator: LIKELY (2 ≥, 4 ≤/<), belum pasti.
+(occurrence_operator 2); MDA_Decay_RedCards = operator 4, occurrences 3. Operator VERIFIED dari kode: 0 =, 1 >, 2 ≥, 3 <, 4 ≤.
 
-Patch: `scripts/unlock/build_manager_titles_no_decay.py` mengosongkan `decay_milestones` title positif (Jinxed tetap).
-HYPOTHESIS sampai diuji: game menerima daftar kosong.
+Keputusan game (VERIFIED, log 100): terbuka = SEMUA unlock tercapai; dicabut = SEMUA decay tercapai; daftar kosong = tercapai.
+Patch v3: `scripts/unlock/build_manager_titles.py`. v1/v2 (decay kosong) SALAH: semua title tercabut.
 
 ## Unlockables (Additional Options) — TIDAK dikerjakan
 `services/store.xml`: Unlockables adalah produk pembelian dalam aplikasi (Google Play / Game Center): `fm23_mobile_editor`
@@ -29,4 +29,3 @@ HYPOTHESIS sampai diuji: game menerima daftar kosong.
 `achievement_no_transfer_windows`) dengan pemetaan Steam/Game Center/Google Play/Netflix.
 Status buka kunci disimpan di profil/akun, cek di kode. Membuka item berbayar tanpa membeli = mem-bypass pembayaran → tidak dibuat.
 
-- Log 94: patch v2 juga melonggarkan syarat buka title positif (actions_operator 0, occurrences 1). Operator: 0 tanpa syarat, 2 ≥, 3 ≤ (NUR_SignYoungster umur ≤ 23), 4 < (BUS kebobolan < 20) — LIKELY.
