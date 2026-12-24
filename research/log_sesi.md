@@ -653,6 +653,8 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 
 - libgame.so v20 diterima ulang (SHA 0e6ec00a…446f = libgame v2 kita). Ditemukan nama data `unlockables` & `manager_titles/*_milestones` (.json) → kemungkinan syarat unlock di file data aset APK. Diminta: daftar isi APK.
 
+- Daftar isi APK v18_sign (4.710 file, 3,79 GB) diterima. Kandidat data unlock/title di `assets/data/game/`: `manager_titles.fmf` (39.282), `settings.fmf` (14.105), `services.fmf` (30.139; libgame: "services/achievements"), `config.fmf` (2.391.059), `achievements.fmf` (3.695.581). Diminta 5 file itu.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
