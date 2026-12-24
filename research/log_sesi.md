@@ -698,6 +698,11 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Pola serupa (3–5 title) muncul di ±43 MB = kebetulan/data lain → pencarian memakai awalan `ff×5 00 00`.
 - `scripts/save/titles_fms.py` (tampilkan / buka-semua). Uji: `uji_title_semua.zip` = D + 15 title positif terbuka (geser +9 byte; tabel orang/pemain tetap terbaca). HYPOTHESIS: game menerima file yang bergeser.
 
+### 99. Uji title semua terbuka (25 Des)
+- Hasil Bacad (save E = D + 15 title di daftar terbuka): game memuat normal (geser +9 byte DITERIMA → save = aliran data tanpa tabel offset, VERIFIED). The Professor bisa dipilih & aktif (tampil di profil manajer), tetapi ikon tetap bergembok dan "0 positive / 0 negative reactions, no players affected".
+- Kesimpulan: daftar u16+u8 = title yang BOLEH dipilih (VERIFIED). Status "diraih" (ikon) + reaksi pemain disimpan terpisah; sesudah blok title ada rekaman kemajuan milestone (float 1.0/3.0/48.0…, tanggal hari/tahun 2030, string formasi "4-1-2-2-1") — strukturnya belum dibongkar.
+- Saran: pakai `patch_manager_titles_v2.zip` (syarat buka paling ringan) supaya game membuka title secara normal (ikon + reaksi pemain); edit save hanya membuat title bisa dipilih.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
