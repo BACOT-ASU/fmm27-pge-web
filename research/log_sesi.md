@@ -651,6 +651,8 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Bacad mengirim `fmm_save_1.fms` (72,5 MB; folder save `Football Manager 27 Mobile/games/export_career_1`, 4 file .fms). Tidak terenkripsi; tabel orang (42.094) & pemain (35.057) memakai format people.dat/players.dat. Detail: `research/format_specs/save_fms.md`, skrip `scripts/save/riset_save_fms.py`.
 - Bacad: HP belum root, enggan pakai MT Manager + Shizuku → profil/unlockables tidak bisa dibaca langsung; jalur unlock = tambal `libgame.so`. File libgame.so dari APK sudah pernah dikirim, tetapi container sesi diganti (samples/ hilang) → perlu dikirim ulang.
 
+- libgame.so v20 diterima ulang (SHA 0e6ec00a…446f = libgame v2 kita). Ditemukan nama data `unlockables` & `manager_titles/*_milestones` (.json) → kemungkinan syarat unlock di file data aset APK. Diminta: daftar isi APK.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
