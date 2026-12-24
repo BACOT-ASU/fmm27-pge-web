@@ -645,6 +645,8 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 
 - Uji Termux (24 Des): Node 26.3.1 + npm 11.17 terpasang; `@anthropic-ai/claude-code@2.1.358` → install.cjs: "Native binaries for linux-arm64-android are not available" (tersedia: darwin, linux-x64/arm64, linux musl, win32). Claude Code TIDAK jalan langsung di Termux. Sisa cara: Linux di dalam Termux (proot-distro, belum dicoba) atau kirim zip file save.
 
+- Lanjutan 24 Des: Claude Code 2.1.358 jalan di Ubuntu proot-distro di Termux (pemasang native linux-arm64), login berhasil, `claude remote-control` di `/sdcard/Download/fmm_save` → "Connected · localhost-soft-penguin". Folder save berisi `Football Manager 27 Mobile/`. Tetapi sesi cloud ini TIDAK melihat folder itu (list_computer_folders kosong; ListAgents kosong): Remote Control dari CLI belum tentu ditawarkan ke sesi cloud. Jalan keluar: (1) buka sesi di HP lewat tab Code aplikasi Claude (lingkungan localhost-soft-penguin) dengan catatan serah terima; (2) zip folder save dan kirim ke sesi ini (dipakai untuk riset format).
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
