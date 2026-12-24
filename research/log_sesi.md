@@ -640,6 +640,9 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Status bukti: aplikasi sudah bisa mengedit SEMUA field players.dat (27 atribut + 7 kiper, Injury Proneness, tinggi, berat, personality, posisi, kaki, CA/PA, reputasi) dan atribut staf/non_players di DATABASE — berlaku untuk karier BARU. Untuk karier yang sedang berjalan (file save) dan untuk unlockables/title (file profil/pengaturan) belum ada satu pun file contoh atau riset format (grep repo: nol). Tidak bisa dikerjakan tanpa bukti (aturan 8).
 - Dibutuhkan dari Bacad: isi folder data game di HP (daftar file + ukuran), 1 file save karier, dan pasangan sebelum/sesudah (1 perubahan saja per pasang): (a) satu atribut pemain diubah lewat IGE bawaan, (b) satu atribut pelatih, (c) title/unlockable berubah. Kalau file save terenkripsi/terkompresi dengan kunci di libgame, perlu riset tambahan; bisa juga tidak mungkin.
 
+### 91. Akses langsung ke HP lewat Termux? (24 Des)
+- Bacad ingin Claude mengedit file save langsung di HP (Termux). Sesi ini di cloud: hanya bisa memakai folder di perangkat Bacad yang dibagikan lewat Remote Control (`claude remote-control` / aplikasi Claude Desktop); saat ini belum ada folder terhubung. Claude Code di Termux (Android) belum tentu didukung — perlu dicoba. Batasan Android 11+: Termux tidak bisa membaca `Android/data/<paket>` tanpa root/Shizuku → file save disalin dulu ke folder bersama (mis. `Download/fmm_save`) dengan MT Manager, lalu disalin balik setelah diedit. Alternatif pasti jalan: kirim zip file save.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
