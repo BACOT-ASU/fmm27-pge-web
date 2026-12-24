@@ -673,6 +673,8 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Bacad: save termuat tanpa error tetapi Jordan Zamorano Pace tetap 8. Record yang diubah COCOK dengan layar (Strength 16, Stamina 15, Leadership 20, Aggression 10, Technique 12, Teamwork 10, Aerial 7) → tabel pemain = data hidup. Dugaan: game memuat save internal, bukan salinan di folder `export_career_1` (folder ekspor). Ditanyakan cara save dikembalikan (Import?).
 - Pencarian GitHub: `IrghyArven/FMM26-Save-Editor-2.0` (web, satu index.html, FMM26) — edit byte langsung di .fms tanpa memperbaiki checksum (CRC32 hanya untuk membungkus unduhan .zip), atribut ditandai "TERUJI" → bukti kuat save FMM tidak memakai checksum. Pola pencarian record: 5 byte 0 + u32 ID + atribut. `yoseptegar6-debug/fmm27-legend-editor` (Android, menyisipkan pemain ke save FMM27 .fms "zero-shift") — akses repo ditolak sesi ini, belum dibaca. `929505/FMMTOOLS` (2019, FM20). Desktop `fmsave` (FM26 PC, read-only).
 
+- `yoseptegar6-debug/fmm27-legend-editor` dibaca (izin Bacad): lokasi save asli `Android/data/com.netflix.NGP.FootballManagerMobile/files/`, tabel indeks nama 16 byte (Surname/FirstName/CommonName). Nama pemain kini terbaca (spesifikasi `save_fms.md`). Penyebab Pace tidak berubah: file diuji di folder ekspor, bukan folder save asli (LIKELY).
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).

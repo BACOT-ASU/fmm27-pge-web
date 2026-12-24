@@ -28,3 +28,28 @@ def name(names, r):
     s = names[r['second']] if 0 <= r['second'] < len(names) else ''
     c = names[r['common']] if 0 <= r['common'] < len(names) else ''
     return c or (f + ' ' + s).strip()
+
+def name_tables(d, start):
+    """3 tabel indeks nama 16 byte berurutan: Surname, FirstName, CommonName (FF*8 + u32 N + N*16).
+    Sumber pola: yoseptegar6-debug/fmm27-legend-editor FmsPatcher.java (dicek ulang di file ini)."""
+    n = len(d); i = d.find(b'\xff' * 8, start)
+    while i != -1 and i < n - 12:
+        c1 = struct.unpack_from('<I', d, i + 8)[0]
+        if 20000 < c1 < 120000:
+            n1 = i + 12 + c1 * 16
+            if d[n1:n1+8] == b'\xff' * 8:
+                c2 = struct.unpack_from('<I', d, n1 + 8)[0]
+                n2 = n1 + 12 + c2 * 16
+                if 10000 < c2 < 90000 and d[n2:n2+8] == b'\xff' * 8:
+                    c3 = struct.unpack_from('<I', d, n2 + 8)[0]
+                    if 3000 < c3 < 50000:
+                        rd = lambda s, c: [struct.unpack_from('<i', d, s + 16 * k)[0] for k in range(c)]
+                        return rd(i + 12, c1), rd(n1 + 12, c2), rd(n2 + 12, c3), i
+        i = d.find(b'\xff' * 8, i + 1)
+    raise ValueError('tabel nama tidak ditemukan')
+
+def full_name(names, tabs, r):
+    sn, fn, cn = tabs
+    g = lambda t, k: names[t[k]] if 0 <= k < len(t) and 0 <= t[k] < len(names) else ''
+    c = g(cn, r['common']) if r['common'] >= 0 else ''
+    return c or (g(fn, r['first']) + ' ' + g(sn, r['second'])).strip()

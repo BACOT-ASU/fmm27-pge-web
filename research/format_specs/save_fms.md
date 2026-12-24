@@ -11,3 +11,8 @@ tanpa menambal kode. Perlu daftar isi APK (`unzip -l`).
 
 - Log 94: people.first/second/common di save menunjuk file nama database (maks 32.998 / 43.946 / 5.239), bukan daftar nama di save. Untuk memetakan nama perlu first/second/common_names.dat dari db_archive_2707 yang terpasang.
 - Manajer pengguna: people UID 0xFFFFFFFF (non_player); club_index-nya = klub karier. Nomor punggung = players offset 72. dob_day = hari ke-n sejak 1 Jan (VERIFIED: Jordan Zamorano 2001-02-07).
+
+## Lokasi save & tabel indeks nama (25 Des; sumber: yoseptegar6-debug/fmm27-legend-editor, dicek ulang di file Bacad)
+- Save asli: `Android/data/com.netflix.NGP.FootballManagerMobile/files/` (folder karier). File di `export_career_1` adalah salinan ekspor; mengubahnya tidak mengubah karier (uji Pace log 95). Sesudah menaruh save: tutup game dari Recent Apps lalu Load Game.
+- Tabel indeks nama: 3 tabel berurutan `FF×8 + u32 N + N × 16 byte` = Surname (43.947), FirstName (32.999), CommonName (12.770); u32 pertama tiap entri = index daftar nama (tabel 0). people.second → Surname, people.first → FirstName, people.common → CommonName. Di file ini mulai offset 41.751.057. VERIFIED: Lionel Messi, Jordan Zamorano, Bayu Hardian, 25 pemain Gresik.
+- Editor FMM26 (IrghyArven) & FMM27 (yoseptegar6) menulis byte langsung tanpa memperbaiki checksum → save tidak memakai checksum (LIKELY).
