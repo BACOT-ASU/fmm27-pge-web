@@ -643,6 +643,8 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 ### 91. Akses langsung ke HP lewat Termux? (24 Des)
 - Bacad ingin Claude mengedit file save langsung di HP (Termux). Sesi ini di cloud: hanya bisa memakai folder di perangkat Bacad yang dibagikan lewat Remote Control (`claude remote-control` / aplikasi Claude Desktop); saat ini belum ada folder terhubung. Claude Code di Termux (Android) belum tentu didukung — perlu dicoba. Batasan Android 11+: Termux tidak bisa membaca `Android/data/<paket>` tanpa root/Shizuku → file save disalin dulu ke folder bersama (mis. `Download/fmm_save`) dengan MT Manager, lalu disalin balik setelah diedit. Alternatif pasti jalan: kirim zip file save.
 
+- Uji Termux (24 Des): Node 26.3.1 + npm 11.17 terpasang; `@anthropic-ai/claude-code@2.1.358` → install.cjs: "Native binaries for linux-arm64-android are not available" (tersedia: darwin, linux-x64/arm64, linux musl, win32). Claude Code TIDAK jalan langsung di Termux. Sisa cara: Linux di dalam Termux (proot-distro, belum dicoba) atau kirim zip file save.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
