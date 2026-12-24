@@ -1,8 +1,9 @@
 """Pembaca awal save FMM27 (.fms) — riset 24 Des. Tabel: nama (u32 jumlah + string u32-len),
 orang (FF*8 + u32 N + record format people.dat, field pertama = nomor urut), pemain (FF*8 + u32 N + 82 byte + n*19)."""
 import struct, sys
-sys.path.insert(0, '/tmp/claude-0/s/238875778605/scratchpad')
-import people_save as P
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import people as P  # noqa: E402  parse_person menolak pre != -1 → di save pre = nomor urut; perlu versi longgar
 
 def load(path):
     d = bytearray(open(path, 'rb').read())
