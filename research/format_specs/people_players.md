@@ -89,6 +89,7 @@ dicocokkan dengan data 27.1.0: panjang 82 byte sama persis, dan nilainya masuk a
   - Atribut bertanda: **angka layar ≈ dasar pemain + nilai/10**. Dasar sama untuk semua atribut satu pemain (Marc Klok: 8 atribut → dasar 9,2–9,3). Dasar berbeda antarpemain (±9 untuk pemain Indonesia CA 83–105, ±14–15 untuk bintang CA 180–192). Cara game menghitung dasar: UNKNOWN (dugaan dari CA/posisi). LIKELY (rumus +nilai/10), HYPOTHESIS (asal dasar).
   - Atribut gabungan di layar FMM: **Shooting ≈ max(Finishing, Long Shots)**, **Teamwork ≈ (Work Rate + Unselfishness)/2**, **Aerial (non-kiper) ≈ (Heading + Jumping)/2**. LIKELY.
 - Editor FMM26 menyimpan atribut sebagai byte mentah tanpa konversi.
+- Penalties (offset 29) VERIFIED lewat layar Set Pieces → Takers: bintang ≈ nilai/4 (5 pemain, log 103).
 
 ## non_players.dat — 39 byte per record (manajer, asisten manajer)
 | Offset | Tipe | Arti | Keyakinan |

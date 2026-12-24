@@ -723,6 +723,11 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Morale: dicari lewat panah layar Tactics 17 Jun (10 pemain), belum ketemu. Jalan buntu: record pemain 82 byte, record orang, tabel berisi indeks orang/pemain, tabel 24 byte pengaruh, data per pertandingan (62,2 MB, isinya kondisi 0-10000), tabel jarak 16 byte (41,7/42,4/45,2 MB). `0x1a517fc` (i16/10) milik kelas klub/negara (reputasi), BUKAN morale pemain.
 - Eksperimen berikutnya: save A/B, satu pemain dipuji/dikritik tanpa menekan Continue.
 
+### 103. Save terbaru dimuat di game (24 Des)
+- Screenshot Bacad 17 Jun 2030, belum mengubah apa pun: Teamwork Eriono 15 = (Work Rate 20 + Unselfishness 10)/2; sebelum edit Work Rate 10 → 10. Jadi edit pengaruh terbaca di game (VERIFIED untuk Work Rate). Garis Tactics dan panah pengaruh belum difoto.
+- Bintang Penalties (Set Pieces → Takers) ≈ nilai penalties / 4: Feriawan 16 → 4; Alamsyah & Moreza 14 → 3,5; Gemilang 13 → 3; Eriono 1 → 0,5. Offset 29 = Penalties VERIFIED (5 pemain).
+- Morale Eriono 17 Jun: "Good" (acuan untuk pencarian Morale).
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
