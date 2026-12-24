@@ -647,6 +647,10 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 
 - Lanjutan 24 Des: Claude Code 2.1.358 jalan di Ubuntu proot-distro di Termux (pemasang native linux-arm64), login berhasil, `claude remote-control` di `/sdcard/Download/fmm_save` → "Connected · localhost-soft-penguin". Folder save berisi `Football Manager 27 Mobile/`. Tetapi sesi cloud ini TIDAK melihat folder itu (list_computer_folders kosong; ListAgents kosong): Remote Control dari CLI belum tentu ditawarkan ke sesi cloud. Jalan keluar: (1) buka sesi di HP lewat tab Code aplikasi Claude (lingkungan localhost-soft-penguin) dengan catatan serah terima; (2) zip folder save dan kirim ke sesi ini (dipakai untuk riset format).
 
+### 92. Save karier .fms terbaca (24 Des)
+- Bacad mengirim `fmm_save_1.fms` (72,5 MB; folder save `Football Manager 27 Mobile/games/export_career_1`, 4 file .fms). Tidak terenkripsi; tabel orang (42.094) & pemain (35.057) memakai format people.dat/players.dat. Detail: `research/format_specs/save_fms.md`, skrip `scripts/save/riset_save_fms.py`.
+- Bacad: HP belum root, enggan pakai MT Manager + Shizuku → profil/unlockables tidak bisa dibaca langsung; jalur unlock = tambal `libgame.so`. File libgame.so dari APK sudah pernah dikirim, tetapi container sesi diganti (samples/ hilang) → perlu dikirim ulang.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
