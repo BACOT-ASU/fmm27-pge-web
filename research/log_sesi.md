@@ -774,6 +774,16 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Sebagian tanda diisi dari daftar achievement akun (`0xc1eff0`). Dugaan sebab terkunci lagi: data profil hilang / achievement akun tidak terbaca di APK yang ditandatangani ulang (HYPOTHESIS).
 - `scripts/unlock/patch_libgame_unlockables.py`: 38 instruksi pemeriksaan → selalu 1. Fungsi `0xb92d04`/`0xb92d0c` tidak diubah (dipakai kelas lain). Pencatatan achievement tidak diubah. libgame v3 SHA-256 faa98c3d…c88d (dari v2 0e6ec00a…446f). Emulasi: lima pilihan bisa dinyalakan/dimatikan. Belum diuji di game.
 
+### 111. Manager Profile karier baru: Coaching Badge, Style, Reputation, Titles dibuka; satu zip dengan title v5 (25 Des)
+- Bacad: di halaman Manager Profile (Create new profile) Coaching Style, Coaching Badge, Reputation, Manager Titles terkunci padahal semua achievement sudah diraih.
+- VERIFIED dari kode halaman (`0x11f55e8`/`0x11f6650`/`0x11f9c40`): Badge abu-abu kalau profil +0x55 = 0 (1 Bronze, 2 Silver, 3 Gold); Style abu-abu kalau badge terpilih = None;
+  Reputation penuh kalau +0x56 = 2; Titles abu-abu kalau daftar title yang pernah diraih kosong (`manager_title_cache.dat`, objek `0xc7f670` +8..+0x10, dimuat `0x158aa88`, ditambah `0x158aedc`).
+- LIKELY: data itu tersimpan di aplikasi, bukan di save karier; impor save tidak mengembalikannya. Sebab hilangnya di HP Bacad belum dipastikan.
+- Skrip `scripts/unlock/patch_libgame_unlockables.py` diperluas: libgame v4 = 38 instruksi v3 + 13 pembacaan badge/reputasi + pembungkus pemuat title (17 instruksi di kode mati `0x11f6b00`, dipanggil dari `0xc7f448`).
+  15 title positif/netral ditambahkan (id 0-15 tanpa 6 = Jinxed yang negatif). Default badge karier baru jadi Gold.
+- Diuji: 69 instruksi berubah, sesuai daftar; emulasi pembungkus title: daftar kosong/terisi 2/penuh → selalu 15 title. BELUM diuji di game.
+- Bacad belum memasang title v5 dan minta satu zip: `patch_karier_baru_libgame_v4_title_v5.zip` = `lib/arm64-v8a/libgame.so` v4 (3536e24d…2e2b) + `assets/data/game/manager_titles.fmf` v5 (622a8f4f…f419). Menggantikan zip libgame v3.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).

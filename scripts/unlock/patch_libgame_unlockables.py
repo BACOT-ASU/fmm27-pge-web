@@ -5,6 +5,8 @@ Pakai: patch_libgame_unlockables.py <libgame.so masuk> <libgame.so keluar>
 
 Tanda "terbuka" ada di objek profil 0x369e530: +0x35 Rich Benefactor, +0x36 Abolish Transfer Windows, +0x37 Become Unsackable,
 +0x38 Remove Loan Restrictions, +0x3a Abolish Work Permits (+0x3b In-Game Editor selalu terbuka di versi Netflix, 0x146ab60).
+Halaman Manager Profile saat mulai karier baru (log 111): +0x55 lisensi pelatih (3 = Gold; 0 mengunci Badge dan Coaching Style),
++0x56 pilihan reputasi (2 = semua), dan daftar title yang pernah diraih (manager_title_cache.dat; kosong = Manager Titles terkunci).
 Hanya titik pemeriksaan milik Unlockables yang diubah. Fungsi 0xb92d04 / 0xb92d0c TIDAK diubah: dipakai bersama kelas lain.
 Pencatatan achievement (0x19d2cb8) dan isi profil juga tidak diubah.
 """
@@ -35,10 +37,50 @@ CALLS = {
     0x1202FB0: RICH, 0x1203024: RICH, 0x1204514: RICH, 0x12EB31C: RICH, 0x12EDC84: RICH,
     0x12030F0: UNSACK, 0x1203180: UNSACK, 0x12044F4: UNSACK, 0x12EB440: UNSACK, 0x12EE0D8: UNSACK,
 }
+# lisensi pelatih dan pilihan reputasi: alamat → (register, offset, nilai); ldrb/ldrsb menjadi `mov wR, #nilai`
+VALUES = {
+    0x11F4338: (9, 0x55, 3), 0x11F68A4: (24, 0x55, 3), 0x11F69CC: (25, 0x55, 3), 0x11F9F00: (8, 0x55, 3),
+    0x168A76C: (8, 0x55, 3),  # penerapan lisensi saat karier dibuat
+    # halaman staf/manajer di dalam karier
+    0x10041C8: (21, 0x55, 3), 0x1006104: (21, 0x55, 3), 0x1012270: (21, 0x55, 3), 0x1013F18: (21, 0x55, 3),
+    0x1189258: (9, 0x55, 3), 0x118D190: (2, 0x55, 3),
+    0x11F64D8: (21, 0x56, 2), 0x11FA090: (8, 0x56, 2),
+}
+# Title: pemuat daftar title (0x158aa88) dibungkus fungsi kecil yang lalu menambahkan 15 title (id 0-15, tanpa 6 = Jinxed)
+# lewat fungsi tambah milik game (0x158aedc; title yang sudah ada dilewati). Tempatnya: sisa kode ikon toko di 0x11f6b00-0x11f6c1c
+# yang tidak pernah jalan, karena 0x11f6afc selalu melompatinya (0xb4db0c selalu 1).
+LOAD_TITLES, ADD_TITLE, INIT_CALL, CAVE = 0x158AA88, 0x158AEDC, 0xC7F448, 0x11F6B00
+CAVE_GUARD = {0xB4DB0C: 0x52800020, 0xB4DB10: 0xD65F03C0, 0x11F6AFC: 0x37000920, 0x11F6B00: 0xD10283A0}
 
 
 def mov1(reg):
     return 0x52800020 | reg
+
+
+def bl(at, target):
+    return 0x94000000 | ((target - at) // 4 & 0x3FFFFFF)
+
+
+def cave():
+    return [
+        0xA9BE7BFD,  # stp x29, x30, [sp, #-0x20]!
+        0xA90153F3,  # stp x19, x20, [sp, #0x10]
+        0x910003FD,  # mov x29, sp
+        0xAA0003F3,  # mov x19, x0
+        bl(CAVE + 16, LOAD_TITLES),
+        0x52800014,  # mov w20, #0
+        0x71001A9F,  # cmp w20, #6
+        0x54000080,  # b.eq +16
+        0xAA1303E0,  # mov x0, x19
+        0x2A1403E1,  # mov w1, w20
+        bl(CAVE + 40, ADD_TITLE),
+        0x11000694,  # add w20, w20, #1
+        0x7100429F,  # cmp w20, #16
+        0x54FFFF21,  # b.ne -28
+        0xA94153F3,  # ldp x19, x20, [sp, #0x10]
+        0xA8C27BFD,  # ldp x29, x30, [sp], #0x20
+        0xD65F03C0,  # ret
+    ]
 
 
 def patch(data):
@@ -53,9 +95,20 @@ def patch(data):
             struct.pack_into('<I', out, at, mov1(reg))
     for at, target in CALLS.items():
         w = struct.unpack_from('<I', data, at)[0]
-        if w != 0x94000000 | ((target - at) // 4 & 0x3FFFFFF):
+        if w != bl(at, target):
             raise SystemExit(f'{at:#x}: instruksi {w:#010x} tidak dikenal, batal')
         struct.pack_into('<I', out, at, mov1(0))
+    for at, (reg, off, value) in VALUES.items():
+        w = struct.unpack_from('<I', data, at)[0]
+        if w & 0xFFC00000 not in (0x39400000, 0x39C00000) or (w >> 10) & 0xFFF != off or w & 31 != reg:
+            raise SystemExit(f'{at:#x}: instruksi {w:#010x} tidak dikenal, batal')
+        struct.pack_into('<I', out, at, 0x52800000 | value << 5 | reg)
+    for at, word in {**CAVE_GUARD, INIT_CALL: bl(INIT_CALL, LOAD_TITLES)}.items():
+        w = struct.unpack_from('<I', data, at)[0]
+        if w != word:
+            raise SystemExit(f'{at:#x}: instruksi {w:#010x} tidak dikenal, batal')
+    struct.pack_into(f'<{len(cave())}I', out, CAVE, *cave())
+    struct.pack_into('<I', out, INIT_CALL, bl(INIT_CALL, CAVE))
     return bytes(out)
 
 
@@ -66,4 +119,5 @@ if __name__ == '__main__':
     dst = patch(src)
     open(sys.argv[2], 'wb').write(dst)
     print('masuk ', hashlib.sha256(src).hexdigest())
-    print('keluar', hashlib.sha256(dst).hexdigest(), len(READS) + len(READS_ABS) + len(CALLS), 'instruksi')
+    changed = sum(src[i:i + 4] != dst[i:i + 4] for i in range(0, len(src), 4))
+    print('keluar', hashlib.sha256(dst).hexdigest(), changed, 'instruksi berubah')

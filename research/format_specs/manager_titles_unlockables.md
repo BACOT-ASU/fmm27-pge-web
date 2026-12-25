@@ -21,10 +21,16 @@ clear_progress_period_type, game_value_type}`. Contoh: MDA_Unlock_RedCards = kar
 Keputusan game (VERIFIED, log 100): terbuka = SEMUA unlock tercapai; dicabut = SEMUA decay tercapai; daftar kosong = tercapai.
 Patch v3: `scripts/unlock/build_manager_titles.py`. v1/v2 (decay kosong) SALAH: semua title tercabut.
 
-## Unlockables (Additional Options) — dibuka lewat libgame.so v3 (log 110)
+## Unlockables (Additional Options) — dibuka lewat libgame.so v3 dan v4 (log 110, 111)
 Versi Netflix tidak punya pembelian; `services/store.xml` adalah sisa versi toko lain. Tanda terbuka ada di objek profil `0x369e530`
 (+0x35 Rich, +0x36 Transfer Windows, +0x37 Unsackable, +0x38 Loan, +0x3a Work Permits, +0x3b IGE), dinyalakan oleh `0x19d2cb8` dari
 kemajuan karier atau `0xc1eff0` dari achievement akun. Patch: `scripts/unlock/patch_libgame_unlockables.py` (belum diuji di game).
+
+## Halaman Manager Profile karier baru — dibuka lewat libgame.so v4 (log 111)
+- Coaching Badge: profil +0x55 (0 None, 1 Bronze, 2 Silver, 3 Gold); 0 = terkunci. Coaching Style terkunci kalau badge terpilih None.
+- Starting Reputation: profil +0x56 = 2 → semua pilihan.
+- Manager Titles: daftar title yang pernah diraih di `manager_title_cache.dat` (1 byte jumlah + id 1 byte); kosong = terkunci. Id 0-15 = urutan title di JSON (6 = Jinxed, LIKELY dari topeng `0xffbf` di `0xc20468`).
+Belum diuji di game.
 
 ## player_impacts (VERIFIED dari kode `0x158c400`, log 101)
 Pemain terpengaruh kalau `kepribadian & personality != 0`, tidak kena `clashing_personalities`, umur masuk `age_groups` (1 < 23, 2 23-29, 3 >= 30), dan gaya ada di `styles` (kosong = semua). v4 membuat efek positif cocok untuk semua pemain.
