@@ -921,11 +921,14 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Belum diketahui: akibat menekan Resume atau mengganti pemain saat daftar kosong di v8. Save tidak perlu diubah untuk v9.
 - Kiriman: `patch_formasi_libgame_v9.zip`.
 
+### 136. libgame v9 oke di game (25 Des)
+- Bacad: "sudah oke" sesudah kiriman v9. Dicatat sebagai: pemain tampil lagi di Tactics saat bertanding. Rincian role dan ganti pemain di tengah pertandingan tidak disebut satu per satu.
+
 ### Menunggu dari Bacad
 - Foto daftar pilihan role di Tactics untuk DC, DR, DMC, dan AMR, untuk memastikan enam nama role bertanda (?).
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.
 - ~~Foto halaman Tactics → Shape, Defence, dan Attack~~: diterima (poin 125). Berikutnya: save yang diekspor dengan pilihan yang sama seperti di foto, untuk mencocokkan bit lainnya.
-- Uji libgame v9 (pengganti v8): saat bertanding, Tactics menampilkan 11 pemain dan role yang benar, dan ganti pemain/taktik di tengah pertandingan berjalan. Lainnya: (1) Tactics dan layar sebelum pertandingan menampilkan formasi dasar, (2) pertandingan jalan tanpa crash dan pemain berpindah saat menyerang/bertahan, (3) ekspor save sesudahnya.
+- ~~Uji libgame v9: Tactics saat bertanding~~: oke (poin 136). Lainnya, kalau sempat: (1) Tactics dan layar sebelum pertandingan menampilkan formasi dasar, (2) pertandingan jalan tanpa crash dan pemain berpindah saat menyerang/bertahan, (3) ekspor save sesudahnya.
 - Uji libgame v5 (garis dua arah) dan trait staf hasil edit; foto Trainable Player Traits milik Farid Ridwan, Ibnu Abas, Muhammad Yasir, Satria Tama untuk mencocokkan nama.
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).

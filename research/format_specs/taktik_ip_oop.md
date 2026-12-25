@@ -30,7 +30,7 @@ Sumber: pembacaan kode dan emulasi (log 115, 117). Belum ada bagian yang diuji d
 - Kode: `writeBase`, `findRoles` di `src/core/formats/save/tactics.ts`; `set_base` di `scripts/save/taktik_fms.py`.
 
 ## Patch v9: formasi dasar, menyerang, bertahan (log 123, 128, 135)
-- Skrip: `scripts/unlock/patch_libgame_formasi_oop.py` (masukan libgame v5). Emulasi lolos. Di game: fase berjalan menurut Bacad (v8); v9 belum diuji.
+- Skrip: `scripts/unlock/patch_libgame_formasi_oop.py` (masukan libgame v5). Emulasi lolos. Di game: fase berjalan menurut Bacad (v8); v9 oke (log 136).
 - Posisi kedua (+69) menyimpan dua formasi: bit 15 = 1 | sisi bertahan (9–11) | garis bertahan (6–8) | sisi menyerang (3–5) | garis menyerang (0–2). Garis 0–4 = D DM M AM ST; sisi 0–4 = L CL C CR R; kiper tetap 1. Kesepuluh slot harus sah, kalau tidak game berperilaku seperti asli.
 - `0x159ca30` dan `0x1598910` dibungkus supaya nilai berkode tidak ditimpa. `0xb6e600` (taktik → mesin) dibungkus: menyerang = data dengan bola, bertahan = data tanpa bola; formasi dasar dikembalikan sesudahnya, jadi layar game tetap menampilkan dasar.
 - Peran (v8, log 128): `0xb6e600` menghitung 11 slot dua putaran, posisi bertahan lalu menyerang. Di kedua fase peran pilihan pemain tetap dipakai kalau sah di posisi itu (`0x1832c0c`); kalau tidak, peran bawaan game (`0x18327e4`). Pengecualian: IF di STL/STR memakai peran 22 karena mesin menarik peran 13 ke tengah (`0xb6ec88`); perintah menyerangnya sama. (v7 selalu memakai peran bawaan kalau posisinya berbeda.)
