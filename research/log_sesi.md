@@ -924,6 +924,13 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 ### 136. libgame v9 oke di game (25 Des)
 - Bacad: "sudah oke" sesudah kiriman v9. Dicatat sebagai: pemain tampil lagi di Tactics saat bertanding. Rincian role dan ganti pemain di tengah pertandingan tidak disebut satu per satu.
 
+### 137. Taktik in/out possession di dalam game, melengkapi IGE, overlap dan spam crossing (25 Des)
+- Permintaan Bacad: (a) taktik dan formasi in/out possession bisa diatur di dalam game; (b) IGE dilengkapi; (c) instruksi yang belum ada di game: **WB overlap** dan **spam crossing**. Bacad: early cross di game berbeda dengan overlap dan crossing.
+- Koreksi: **Look For Overlap sudah ada di game** (halaman Attack B, foto ff9dbe1f; teks `final_third/look_for_overlap` di libgame). Yang belum ada hanya spam crossing.
+- Status: riset, belum ada tambalan. Angka "seberapa sering crossing" di mesin pertandingan = UNKNOWN, sedang dicari.
+- IGE (dibaca dari kode libgame): tab atribut dibuat di `0x109d3d8`, tombol naik/turun di `0x10a0e3c`/`0x10a1044` (24 nomor atribut), simpan di `0x10a0d4c` -> `0x191c100`.
+- Letak data di memori dari urutan muat (pemain sekitar `0x1b16a00`-`0x1b17500`, orang sekitar `0x1a8a000`-`0x1a8a700`), dicocokkan dengan urutan kolom `people_players.md`: Consistency +0x63, Big Matches +0x60, Injury Proneness +0x61, Versatility +0x62; kepribadian 8 byte di orang +0x71 sampai +0x78. LIKELY, belum diuji.
+
 ### Menunggu dari Bacad
 - Foto daftar pilihan role di Tactics untuk DC, DR, DMC, dan AMR, untuk memastikan enam nama role bertanda (?).
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.
