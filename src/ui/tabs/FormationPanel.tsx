@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { readChemistry, savePersonName, type SaveFms } from '../../core/formats/save/saveFms';
 import { canLink, findLineup, findRoles, findUserTactics, formationError, LINE_ORDER, positionLabel, positionSpot, readTactic, SIDE_ORDER, writeFormations } from '../../core/formats/save/tactics';
 import { readRoles, roleOptions, validRoles, writeRoles } from '../../core/formats/save/tacticRoles';
@@ -67,6 +67,17 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
   const [swap, setSwap] = useState(false);
   const [pick, setPickSlot] = useState<{ phase: Shape; slot: number } | null>(null);
   const setPick = (p: { phase: Shape; slot: number } | null) => { setPickSlot(p); setSwap(false); };
+  const field = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  // halaman hanya digeser kalau lapangan tertutup panel role, dan hanya sebanyak yang perlu
+  useEffect(() => {
+    if (!pick || !field.current || !sheet.current) return;
+    const box = field.current.getBoundingClientRect();
+    const top = (document.querySelector('.sticky')?.getBoundingClientRect().bottom ?? 0) + 4;
+    const bottom = sheet.current.getBoundingClientRect().top - 4;
+    const move = box.bottom > bottom ? Math.min(box.bottom - bottom, box.top - top) : 0;
+    if (move > 0) window.scrollBy({ top: move, behavior: 'smooth' });
+  }, [pick]);
   const [msg, setMsg] = useState<{ t: string; k: 'ok' | 'err' } | null>(null);
   // isi save diubah di tempat; edit lain bisa menggesernya, jadi pencarian diulang kalau ukurannya berubah atau formasi disimpan
   const size = save.bytes.length;
@@ -116,33 +127,30 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
     change(phase, next);
   }
   const shortOf = (f: string[]) => f.map((p, i) => roleOptions(p).find((r) => r.id === roles?.[i])?.short ?? '');
-  function chooser(phase: Shape) {
-    if (pick?.phase !== phase) return null;
-    const i = pick.slot;
+  function chooser() {
+    if (!pick) return null;
+    const { phase, slot: i } = pick;
     const options = roleOptions(main[i]!);
+    const lost = roles && !options.some((r) => r.id === roles[i]);
     return (
-      <div ref={(el) => el?.scrollIntoView({ block: 'nearest' })} className="mt-2 rounded-lg border border-amber-500/60 bg-slate-950 p-3" role="dialog" aria-label={`Role ${names[i]}`}>
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-semibold text-slate-100">{names[i]} · {positionLabel(main[i]!)}</p>
-          <Btn onClick={() => setPick(null)}>Tutup</Btn>
+      <div ref={sheet} className="fixed inset-x-0 bottom-0 z-40 border-t border-amber-500/60 bg-slate-950 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]" role="dialog" aria-label={`Role ${names[i]}`}>
+        <div className="mx-auto max-w-md">
+          <div className="flex items-center gap-2">
+            <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-100">{names[i]} · {positionLabel(main[i]!)}</p>
+            {movable(phase, i) && <button type="button" aria-pressed={swap} onClick={() => setSwap(!swap)} className={`min-h-10 rounded-lg px-3 text-xs ${swap ? 'bg-amber-600 text-white' : 'bg-slate-800 text-slate-100'}`}>Tukar posisi</button>}
+            <button type="button" onClick={() => setPick(null)} className="min-h-10 rounded-lg bg-slate-800 px-3 text-xs text-slate-100">Tutup</button>
+          </div>
+          {roles ? (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {options.map((r) => (
+                <button key={r.id} type="button" aria-pressed={r.id === roles[i]} onClick={() => { setRoleDraft((d) => ({ ...d, [i]: r.id })); setPick(null); setMsg(null); }} className={`min-h-10 rounded-lg border px-2 text-xs ${r.id === roles[i] ? 'border-emerald-500 bg-emerald-700 text-white' : 'border-slate-700 bg-slate-800 text-slate-100'}`}>
+                  {r.name}{r.guess ? ' (?)' : ''}
+                </button>
+              ))}
+            </div>
+          ) : <p className="mt-1 text-xs text-slate-400">Role untuk taktik ini tidak ditemukan di save.</p>}
+          <p className="mt-1.5 text-xs text-slate-400">{swap ? 'Ketuk pemain yang mau ditukar.' : lost ? 'Role lamanya tidak ada di posisi ini, jadi dipakai role bawaan game.' : movable(phase, i) ? 'Pindah: ketuk tempat kosong di lapangan.' : 'Posisi pemain ini tidak bisa dipindah.'}</p>
         </div>
-        {roles ? (
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {options.map((r) => (
-              <button key={r.id} type="button" aria-pressed={r.id === roles[i]} onClick={() => { setRoleDraft((d) => ({ ...d, [i]: r.id })); setPick(null); setMsg(null); }} className={`min-h-11 rounded-lg border px-2 py-1 text-left text-sm ${r.id === roles[i] ? 'border-emerald-500 bg-emerald-700 text-white' : 'border-slate-700 bg-slate-800 text-slate-100'}`}>
-                {r.name}{r.guess ? ' (?)' : ''}
-              </button>
-            ))}
-          </div>
-        ) : <p className="mt-1 text-xs text-slate-400">Role untuk taktik ini tidak ditemukan di save.</p>}
-        {roles && !options.some((r) => r.id === roles[i]) && <p className="mt-2 text-xs text-amber-300">Role lamanya tidak ada di posisi ini, jadi dipakai role bawaan game. Pilih role baru kalau mau.</p>}
-        {movable(phase, i) && (
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <Btn kind={swap ? 'primary' : undefined} onClick={() => setSwap(!swap)}>Tukar posisi</Btn>
-            <p className="text-xs text-slate-400">{swap ? 'Ketuk pemain yang mau ditukar.' : 'Untuk memindah, ketuk tempat kosong di lapangan.'}</p>
-          </div>
-        )}
-        {options.some((r) => r.guess) && <p className="mt-2 text-xs text-slate-500">(?) = nama belum pasti, cek di game.</p>}
       </div>
     );
   }
@@ -185,8 +193,7 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
           return (
             <div key={k}>
               <p className="mb-1 text-xs font-semibold text-slate-300">{TITLE[k]}{lineup ? ` · ${lines.length} garis relasi` : ''}</p>
-              <Pitch label={TITLE[k]} shown={forms[k]} ghost={k === 'base' ? null : main} lines={lines} names={names} roles={shortOf(forms[k])} pick={pick?.phase === k ? pick.slot : null} onTap={k === 'base' && !baseEditable && !roles ? null : (p) => tap(k, p)} />
-              {chooser(k)}
+              <div ref={pick?.phase === k ? field : undefined}><Pitch label={TITLE[k]} shown={forms[k]} ghost={k === 'base' ? null : main} lines={lines} names={names} roles={shortOf(forms[k])} pick={pick?.phase === k ? pick.slot : null} onTap={k === 'base' && !baseEditable && !roles ? null : (p) => tap(k, p)} /></div>
               {k === 'base' && <p className="mt-1 text-xs text-slate-500">Tampil di Tactics dan sebelum pertandingan. {baseEditable ? 'Pemain ikut pindah ke posisi barunya. Role yang tidak ada di posisi baru diganti game dengan role bawaan.' : 'Tidak bisa diubah di sini karena susunan 11 pemain tidak ditemukan.'}</p>}
               {k !== 'base' && (
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -199,13 +206,14 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
         })}
       </div>
       {!lineup && <p className="mt-1 text-xs text-slate-400">Susunan 11 pemain tidak ditemukan, jadi garis relasi tidak digambar.</p>}
-      <p className="mt-2 text-xs text-slate-400">Ketuk pemain untuk mengganti role atau memindah posisinya. Tulisan kuning = role, sama untuk formasi dasar, menyerang, dan bertahan.</p>
+      <p className="mt-2 text-xs text-slate-400">Ketuk pemain untuk mengganti role atau memindah posisinya. Tulisan kuning = role, sama untuk formasi dasar, menyerang, dan bertahan. (?) = nama role belum pasti.</p>
       {view !== 'base' && <p className="mt-1 text-xs text-slate-500">Kuning = posisi di formasi dasar. Saat menyerang: supaya winger tetap melebar, taruh di ujung kiri/kanan baris paling depan; supaya inside forward masuk kotak penalti, taruh di sebelah kiri/kanan ST tengah. Role pemain tetap (misalnya DLP atau IF) selama role itu ada di posisi barunya; kalau tidak, dipakai role bawaan.</p>}
       <div className="mt-2 flex flex-wrap gap-2">
         <Btn onClick={() => { setDraft({}); setRoleDraft({}); setPick(null); setMsg(null); }} disabled={!dirty}>Batalkan</Btn>
         <Btn kind="primary" onClick={apply} disabled={!dirty || SHAPES.some((k) => formationError(forms[k]) !== null)}>Simpan taktik</Btn>
       </div>
       <Msg text={msg?.t ?? null} kind={msg?.k} />
+      {chooser()}
     </div>
   );
 }

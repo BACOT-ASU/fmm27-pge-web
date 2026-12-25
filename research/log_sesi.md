@@ -891,6 +891,7 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Berkas bahasa game tidak ada di sini, jadi nama role dicari lewat foto (8 role), atribut utama tiap nomor di kode game, dan daftar role FMM. Enam nama belum pasti dan bertanda (?) di aplikasi: Sweeper (7), Wide Centre Back (8), Inverted Winger (11), No-Nonsense Full Back (30), Defensive Midfielder (31), Anchor (32).
 - Uji: aplikasi = skrip Python; daftar role sah = emulasi untuk 26 posisi; edit lewat browser (geser + ganti role) tersimpan di slot yang benar. Belum diuji di game. Tidak butuh libgame v8.
 - Permintaan Bacad: ganti role dengan mengetuk pemain di lapangan, lalu memilih dari daftar yang muncul. Daftar 11 kotak pilihan dihapus. Mengetuk pemain lain sekarang memilih pemain itu; bertukar posisi lewat tombol Tukar posisi.
+- Laporan Bacad (foto HP): saat mengetuk pemain, halaman bergulir ke pilihan role dan lapangan tertutup. Pilihan role sekarang panel kecil di bawah layar; halaman hanya digeser kalau lapangan tertutup panel.
 
 ### Menunggu dari Bacad
 - Foto daftar pilihan role di Tactics untuk DC, DR, DMC, dan AMR, untuk memastikan enam nama role bertanda (?).
