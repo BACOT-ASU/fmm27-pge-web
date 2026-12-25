@@ -29,11 +29,12 @@ Sumber: pembacaan kode dan emulasi (log 115, 117). Belum ada bagian yang diuji d
 - Daftar peran (`0x182fc4c`): u8 jumlah + n × (11 × [peran, 2 byte lain] + nama 26 byte) untuk klub, lalu daftar yang sama untuk timnas. Peran sah per posisi: `0x1832c0c`.
 - Kode: `writeBase`, `findRoles` di `src/core/formats/save/tactics.ts`; `set_base` di `scripts/save/taktik_fms.py`.
 
-## Patch v7: formasi dasar, menyerang, bertahan (log 123)
+## Patch v8: formasi dasar, menyerang, bertahan (log 123 dan 128)
 - Skrip: `scripts/unlock/patch_libgame_formasi_oop.py` (masukan libgame v5). Emulasi lolos, di game BELUM diuji.
 - Posisi kedua (+69) menyimpan dua formasi: bit 15 = 1 | sisi bertahan (9–11) | garis bertahan (6–8) | sisi menyerang (3–5) | garis menyerang (0–2). Garis 0–4 = D DM M AM ST; sisi 0–4 = L CL C CR R; kiper tetap 1. Kesepuluh slot harus sah, kalau tidak game berperilaku seperti asli.
 - `0x159ca30` dan `0x1598910` dibungkus supaya nilai berkode tidak ditimpa. `0xb6e600` (taktik → mesin) dibungkus: menyerang = data dengan bola, bertahan = data tanpa bola; formasi dasar dikembalikan sesudahnya, jadi layar game tetap menampilkan dasar.
-- Peran: posisi menyerang sama dengan dasar = peran pilihan pemain; berbeda = peran bawaan game (`0x18327e4`); STL/STR memakai peran 22, bukan 13, karena mesin menarik peran 13 ke STCL/STCR (`0xb6ec88`). Posisi bertahan yang berbeda = peran bawaan mesin (`0x2f3fd8c`).
+- Peran (v8, log 128): `0xb6e600` menghitung 11 slot dua putaran, posisi bertahan lalu menyerang. Di kedua fase peran pilihan pemain tetap dipakai kalau sah di posisi itu (`0x1832c0c`); kalau tidak, peran bawaan game (`0x18327e4`). Pengecualian: IF di STL/STR memakai peran 22 karena mesin menarik peran 13 ke tengah (`0xb6ec88`); perintah menyerangnya sama. (v7 selalu memakai peran bawaan kalau posisinya berbeda.)
+- Nomor peran (cocok dengan foto Tactics klub, VERIFIED): 1 SK, 4 WB, 6 BPD, 13 IF, 15 DLP, 18 AP, 22 AF, 34 RP. DLP sah di DM tengah dan M tengah; IF sah di AML/AMR dan STL/STR.
 
 ## Instruksi tim: bit taktik → nomor instruksi mesin (emulasi `0xb6d638`, VERIFIED; namanya UNKNOWN)
 - A: 1→3, 2→2, 3→1, 5→73, 6→72, 7→63+67, 8→62, 9→61+66, 10→77, 11→76, 19→21, 20→23, 21→22, 22→24.

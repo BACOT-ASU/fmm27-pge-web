@@ -123,7 +123,7 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
   return (
     <div className="mt-3 rounded-lg border border-slate-800 p-3">
       <h4 className="text-xs font-semibold text-slate-400">Formasi dasar, menyerang, dan bertahan</h4>
-      <p className="mt-1 text-xs text-amber-300">Percobaan, belum diuji di game: simpan dulu save aslinya. Menyerang dan bertahan butuh libgame v7; formasi dasar tidak.</p>
+      <p className="mt-1 text-xs text-amber-300">Percobaan, belum diuji di game: simpan dulu save aslinya. Menyerang dan bertahan butuh libgame v8; formasi dasar tidak.</p>
       <p className="mt-1 text-xs text-slate-400">Klub dan timnas punya taktik sendiri. Atur dan simpan masing-masing.</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <Btn kind={side === 0 ? 'primary' : undefined} onClick={() => choose(0)}>Taktik klub</Btn>
@@ -154,7 +154,7 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
       </div>
       {!lineup && <p className="mt-1 text-xs text-slate-400">Susunan 11 pemain tidak ditemukan, jadi garis relasi tidak digambar.</p>}
       {(view !== 'base' || baseEditable) && <p className="mt-2 text-xs text-slate-400">{pick === null ? 'Ketuk pemain, lalu ketuk tempat barunya. Ketuk pemain lain untuk bertukar.' : `${names[pick.slot]} dipilih. Ketuk tempat barunya.`}</p>}
-      {view !== 'base' && <p className="mt-1 text-xs text-slate-500">Kuning = posisi di formasi dasar. Saat menyerang: supaya winger tetap melebar, taruh di ujung kiri/kanan baris paling depan; supaya inside forward masuk kotak penalti, taruh di sebelah kiri/kanan ST tengah. Pemain yang pindah dari posisi dasar memakai peran bawaan posisi barunya.</p>}
+      {view !== 'base' && <p className="mt-1 text-xs text-slate-500">Kuning = posisi di formasi dasar. Saat menyerang: supaya winger tetap melebar, taruh di ujung kiri/kanan baris paling depan; supaya inside forward masuk kotak penalti, taruh di sebelah kiri/kanan ST tengah. Peran pemain tetap (misalnya DLP atau IF) selama peran itu tersedia di posisi barunya; kalau tidak, dipakai peran bawaan.</p>}
       <div className="mt-2 flex flex-wrap gap-2">
         <Btn onClick={() => { setDraft({}); setPick(null); setMsg(null); }} disabled={!dirty}>Batalkan</Btn>
         <Btn kind="primary" onClick={apply} disabled={!dirty || SHAPES.some((k) => formationError(forms[k]) !== null)}>Simpan formasi</Btn>

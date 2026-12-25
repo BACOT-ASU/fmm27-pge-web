@@ -5,7 +5,7 @@ import { POSITION_GRID } from './tacticGrid';
 /**
  * Taktik di save .fms (log 118, 123). Tiap taktik: penanda 0x07f4b976, nama 32 byte, 11 × u16 posisi dasar (+36),
  * 11 byte tanda (+58), 11 × u16 posisi kedua (+69), lalu data lain (opaque). Ditulis oleh 0x159f2c4 di libgame.
- * Game asli selalu menyamakan posisi kedua dengan yang dasar. Dengan `patch_libgame_formasi_oop.py` (libgame v7),
+ * Game asli selalu menyamakan posisi kedua dengan yang dasar. Dengan `patch_libgame_formasi_oop.py` (libgame v8),
  * posisi kedua menyimpan posisi menyerang dan bertahan sekaligus:
  * bit 15 = 1 | sisi bertahan (9–11) | garis bertahan (6–8) | sisi menyerang (3–5) | garis menyerang (0–2). Kiper tetap 1.
  */

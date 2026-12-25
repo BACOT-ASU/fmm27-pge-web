@@ -881,10 +881,15 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Emulasi pemuat dengan libgame v7: DMC → MC memindah urutan slot, tetapi pasangan posisi dasar + menyerang + bertahan tetap; 12 formasi acak, 0 gagal. Belum diuji di game.
 - Formasi bawaan: seluruh taktik ditimpa salinan taktik bawaan (`0x1598808`), jadi fase hilang (LIKELY, dari kode).
 
+### 128. Peran tetap di formasi menyerang/bertahan: libgame v8 (25 Des)
+- Maksud Bacad: DMC ber-peran DLP dimajukan tetapi tetap DLP; IF dilebarkan dan dimajukan tetapi tetap IF.
+- Temuan: DLP sah di DM dan M tengah, IF sah di AML/AMR dan STL/STR. v7 mengganti peran dengan bawaan kalau posisi menyerang berbeda dari dasar. Geser di layar Tactics juga memasang peran bawaan (`0x1833014`, dari kode, belum dilihat di game), jadi peran perlu dipilih ulang di sana.
+- libgame v8 (dari v5) SHA-256 `377d4349252a8a73e1d54f0443a21083158bfe92149fa41be2857f38d3b258a4`, 157 instruksi: peran pilihan tetap selama sah. Emulasi: 198 slot pertandingan, 60 pindah posisi, 12 taktik asli, 5 formasi berkode; 0 gagal. Tanpa fase, hasilnya sama persis dengan v5. Belum diuji di game. v8 menggantikan v7; save tidak perlu diubah.
+
 ### Menunggu dari Bacad
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.
 - ~~Foto halaman Tactics → Shape, Defence, dan Attack~~: diterima (poin 125). Berikutnya: save yang diekspor dengan pilihan yang sama seperti di foto, untuk mencocokkan bit lainnya.
-- Uji libgame v7 dengan save yang formasinya diatur di aplikasi: (1) Tactics dan layar sebelum pertandingan menampilkan formasi dasar, (2) pertandingan jalan tanpa crash dan pemain berpindah saat menyerang/bertahan, (3) ekspor save sesudahnya.
+- Uji libgame v8 (pengganti v7) dengan save yang formasinya diatur di aplikasi: (1) Tactics dan layar sebelum pertandingan menampilkan formasi dasar, (2) pertandingan jalan tanpa crash dan pemain berpindah saat menyerang/bertahan, (3) ekspor save sesudahnya.
 - Uji libgame v5 (garis dua arah) dan trait staf hasil edit; foto Trainable Player Traits milik Farid Ridwan, Ibnu Abas, Muhammad Yasir, Satria Tama untuk mencocokkan nama.
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).

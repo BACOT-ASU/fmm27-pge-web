@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-25 — libgame v8: peran tetap
+- `patch_libgame_formasi_oop.py`: di formasi menyerang dan bertahan, peran pilihan pemain tetap dipakai selama sah di posisi barunya.
+
 ## 2026-12-25 — Istilah posisi seperti di game
 - Editor formasi memakai label game (DC, DMC, MC, AMC, ST), bukan kode dalam (DCL, STCR).
 

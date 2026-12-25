@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tiga formasi: dasar, menyerang (dengan bola), bertahan (tanpa bola). Untuk libgame.so 27.1.0 versi Netflix (log 123, v7).
+"""Tiga formasi: dasar, menyerang (dengan bola), bertahan (tanpa bola). Untuk libgame.so 27.1.0 versi Netflix (log 123 dan 128, v8).
 
 Pakai: patch_libgame_formasi_oop.py <libgame.so hasil patch_libgame_garis.py (v5)> <libgame.so keluar>
 
@@ -10,9 +10,10 @@ memakai daftar kedua untuk menyimpan dua posisi sekaligus per slot:
 Tiga perubahan:
   1. 0x159ca30 (hitung ulang posisi dari titik lapangan, jalan setiap save dimuat) tidak lagi menghapus nilai berkode itu.
   2. 0x1598910 (geser pemain di game) hanya mengubah formasi dasar kalau slotnya berkode.
-  3. 0xb6e600 (taktik -> mesin pertandingan): selama fungsi ini jalan, daftar dasar diisi posisi menyerang lalu dikembalikan.
-     Slot yang posisi menyerangnya berbeda dari dasar memakai role bawaan game untuk posisi itu (0x18327e4; STL/STR role 22 supaya tetap melebar); posisi bertahan yang
-     berbeda dari menyerang memakai role bawaan mesin (0x2f3fd8c). Kalau tidak semua 10 slot berkode sah: seperti asli.
+  3. 0xb6e600 (taktik -> mesin pertandingan): 11 slot dihitung dua putaran, dengan posisi bertahan lalu posisi menyerang; data
+     tanpa bola diambil dari putaran pertama, data dengan bola dari putaran kedua. Daftar dasar dikembalikan sesudahnya.
+     Peran pilihan pemain tetap dipakai kalau sah di posisi itu (0x1832c0c), kalau tidak peran bawaan game (0x18327e4).
+     IF di STL/STR memakai peran 22 supaya tetap melebar. Kalau tidak semua 10 slot berkode sah: seperti asli.
 Kode ditaruh di 0x243bb2c-0x243bef4 yang tidak pernah jalan (0x243bb28 selalu melompatinya karena 0xb4db0c selalu 1).
 """
 import hashlib
@@ -23,14 +24,15 @@ from patch_libgame_garis import CALLS as LINE_CALLS, WRAP
 from patch_libgame_unlockables import SIZE, bl
 
 CAVE, LIMIT = 0x243BB2C, 0x243BEF4
-CONVERT, ROLE_CALL, POS_CALL = 0xB6E600, 0xB6E690, 0xB6EADC
-GET_ROLE, DEFAULT_ROLE, ENGINE_POS, TO_ENGINE_POS = 0x1832FF4, 0x18327E4, 0xB6EC88, 0x1A74320
+CONVERT, ROLE_CALL = 0xB6E600, 0xB6E690
+LOOP, LOOP_END, DEFEND_CALL = 0xB6E67C, 0xB6EB90, 0xB6EB08  # awal satu slot, sesudah slot ke-11, simpan data tanpa bola
+GET_ROLE, DEFAULT_ROLE, VALID_ROLE, SET_DEFEND = 0x1832FF4, 0x18327E4, 0x1832C0C, 0x2F4779C
 KEEP = {0x159CA30: 0xD103C3FF, 0x1598910: 0xD102C3FF}  # fungsi -> instruksi pertamanya (sub sp, sp, #n)
 CONVERT_FIRST = 0xD104C3FF
 GUARD = {0xB4DB0C: 0x52800020, 0xB4DB10: 0xD65F03C0, 0x243BB24: bl(0x243BB24, 0xB4DB0C), 0x243BB28: 0x37001E60}
 # register di 0xb6e600: x19 taktik, x22 slot, w23 tanda konteks, x28 data slot tanpa bola (role di +0x40), x29 = sp + 0xd0
-CONTEXT = {0xB6E604: 0xA90D7BFD, 0xB6E61C: 0x910343FD, 0xB6E68C: 0x2A1603E1, 0xB6E698: 0x2A0003F9, 0xB6EAA8: 0xAA1303E0,
-           0xB6EAAC: 0x2A1603E1, 0xB6EABC: 0x381D43B7, 0xB6EAE8: 0xB9005BE8, 0xB6EA9C: 0x910163E0}
+CONTEXT = {0xB6E604: 0xA90D7BFD, 0xB6E61C: 0x910343FD, 0xB6E628: 0xAA0103F3, 0xB6E670: 0x910006D6, 0xB6E674: 0xF1002EDF, 0xB6E67C: 0xD10083A8,
+           0xB6E68C: 0x2A1603E1, 0xB6E698: 0x2A0003F9, 0xB6EAFC: 0x910163E2}
 
 
 def b(at, to):
@@ -91,8 +93,23 @@ def keep(at, func, first, is_valid):
     ]
 
 
-def convert(at, is_valid, to_pos):
-    """Pembungkus 0xb6e600. Bingkainya: +0x10 taktik, +0x18 tanda formasi berkode, +0x20 salinan 11 posisi dasar."""
+def apply(at, to_pos):
+    """Isi daftar dasar x13 dengan posisi dari daftar kedua x8; w14 = 0 menyerang, 6 bertahan. Merusak x9-x12, x15."""
+    return [
+        0xAA1E03EF,  # 0 mov x15, x30
+        0xD2800149,  # 1 mov x9, #10
+        0x7869790A,  # 2 ldrh w10, [x8, x9, lsl #1]
+        0x1ACE254A,  # 3 lsr w10, w10, w14
+        bl(at + 16, to_pos),
+        0x782979AA,  # 5 strh w10, [x13, x9, lsl #1]
+        0xF1000529,  # 6 subs x9, x9, #1
+        0x54FFFF61,  # 7 b.ne 2
+        0xD65F01E0,  # 8 ret x15
+    ]
+
+
+def convert(at, is_valid, fill):
+    """Pembungkus 0xb6e600. Bingkainya: +0x10 taktik, +0x18 putaran (0 asli, 1 bertahan, 2 menyerang), +0x20 salinan 11 posisi dasar."""
     return [
         0xA9BC7BFD,  # 0  stp x29, x30, [sp, #-0x40]!
         0x910003FD,  # 1  mov x29, sp
@@ -106,102 +123,106 @@ def convert(at, is_valid, to_pos):
         0xD2800149,  # 9  mov x9, #10
         0x7869790A,  # 10 ldrh w10, [x8, x9, lsl #1]
         bl(at + 44, is_valid),
-        0x54000161,  # 12 b.ne 23
+        0x540000E1,  # 12 b.ne 19
         0xF1000529,  # 13 subs x9, x9, #1
         0x54FFFF81,  # 14 b.ne 10
-        0xD2800149,  # 15 mov x9, #10
-        0x7869790A,  # 16 ldrh w10, [x8, x9, lsl #1]
-        bl(at + 68, to_pos),
-        0x782979AA,  # 18 strh w10, [x13, x9, lsl #1]
-        0xF1000529,  # 19 subs x9, x9, #1
-        0x54FFFF81,  # 20 b.ne 16
-        0x5280002A,  # 21 mov w10, #1
-        0xB9001BEA,  # 22 str w10, [sp, #0x18]
-        bl(at + 92, at + 140),
-        0xB9401BEA,  # 24 ldr w10, [sp, #0x18]
-        0x340000EA,  # 25 cbz w10, 32
-        0xF9400BE9,  # 26 ldr x9, [sp, #0x10]
-        0xF9400529,  # 27 ldr x9, [x9, #8]
-        0x3DC00BE0,  # 28 ldr q0, [sp, #0x20]
-        0xF842E3EA,  # 29 ldur x10, [sp, #0x2e]
-        0x3D800120,  # 30 str q0, [x9]
-        0xF800E12A,  # 31 stur x10, [x9, #0xe]
-        0xA8C47BFD,  # 32 ldp x29, x30, [sp], #0x40
-        0xD65F03C0,  # 33 ret
-        0xD503201F,  # 34 nop
-        CONVERT_FIRST,  # 35 instruksi asli
-        b(at + 144, CONVERT + 4),
+        0x528000CE,  # 15 mov w14, #6
+        bl(at + 64, fill),
+        0x5280002A,  # 17 mov w10, #1
+        0xB9001BEA,  # 18 str w10, [sp, #0x18]
+        bl(at + 76, at + 124),
+        0xB9401BEA,  # 20 ldr w10, [sp, #0x18]
+        0x340000EA,  # 21 cbz w10, 28
+        0xF9400BE9,  # 22 ldr x9, [sp, #0x10]
+        0xF9400529,  # 23 ldr x9, [x9, #8]
+        0x3DC00BE0,  # 24 ldr q0, [sp, #0x20]
+        0xF842E3EA,  # 25 ldur x10, [sp, #0x2e]
+        0x3D800120,  # 26 str q0, [x9]
+        0xF800E12A,  # 27 stur x10, [x9, #0xe]
+        0xA8C47BFD,  # 28 ldp x29, x30, [sp], #0x40
+        0xD65F03C0,  # 29 ret
+        0xD503201F,  # 30 nop
+        CONVERT_FIRST,  # 31 instruksi asli
+        b(at + 128, CONVERT + 4),
+    ]
+
+
+def second_round(at, fill):
+    """Di akhir putaran 11 slot: sesudah putaran bertahan, ulangi sekali lagi dengan posisi menyerang."""
+    return [
+        0xF94003A9,  # 0  ldr x9, [x29]              ; bingkai convert()
+        0xB940192A,  # 1  ldr w10, [x9, #0x18]
+        0x7100055F,  # 2  cmp w10, #1
+        0x54000121,  # 3  b.ne 12
+        0x5280004A,  # 4  mov w10, #2
+        0xB900192A,  # 5  str w10, [x9, #0x18]
+        0xF940066D,  # 6  ldr x13, [x19, #8]
+        0xF9401A68,  # 7  ldr x8, [x19, #0x30]
+        0x2A1F03EE,  # 8  mov w14, wzr
+        bl(at + 36, fill),
+        0xAA1F03F6,  # 10 mov x22, xzr
+        b(at + 44, LOOP),
+        0xAA1303E0,  # 12 mov x0, x19                ; instruksi asli
+        b(at + 52, LOOP_END + 4),
+    ]
+
+
+def set_defend(at):
+    """Data tanpa bola hanya ditulis di putaran bertahan (atau di putaran asli)."""
+    return [
+        0xF94003A9,  # 0  ldr x9, [x29]
+        0xB940192A,  # 1  ldr w10, [x9, #0x18]
+        0x7100095F,  # 2  cmp w10, #2
+        0x54000040,  # 3  b.eq 5
+        b(at + 16, SET_DEFEND),
+        0xD65F03C0,  # 5  ret
     ]
 
 
 def role(at):
-    """Pengganti pengambilan role: posisi menyerang yang berbeda dari dasar memakai role bawaan posisi itu."""
+    """Posisi yang berbeda dari dasar tetap memakai peran pilihan pemain kalau sah di sana; kalau tidak, peran bawaan game."""
     return [
-        0xA9BF7BFD,  # 0  stp x29, x30, [sp, #-0x10]!
+        0xA9BE7BFD,  # 0  stp x29, x30, [sp, #-0x20]!
         0x910003FD,  # 1  mov x29, sp
         bl(at + 8, GET_ROLE),
-        0xF94003A9,  # 3  ldr x9, [x29]              ; bingkai 0xb6e600
-        0xF9400129,  # 4  ldr x9, [x9]               ; bingkai convert()
-        0xB940192A,  # 5  ldr w10, [x9, #0x18]
-        0x3400020A,  # 6  cbz w10, 22
-        0x8B160529,  # 7  add x9, x9, x22, lsl #1
-        0x79404129,  # 8  ldrh w9, [x9, #0x20]
-        0xF9400668,  # 9  ldr x8, [x19, #8]
-        0x78767901,  # 10 ldrh w1, [x8, x22, lsl #1]
-        0x6B09003F,  # 11 cmp w1, w9
-        0x54000140,  # 12 b.eq 22
-        0xAA1F03E2,  # 13 mov x2, xzr
-        0xAA1303E3,  # 14 mov x3, x19
-        bl(at + 60, DEFAULT_ROLE),
-        0x7100341F,  # 16 cmp w0, #13
-        0x540000A1,  # 17 b.ne 22
-        0xF9400668,  # 18 ldr x8, [x19, #8]
-        0x78767908,  # 19 ldrh w8, [x8, x22, lsl #1]
-        0x36300048,  # 20 tbz w8, #6, 22
-        0x528002C0,  # 21 mov w0, #22                ; di STL/STR role 13 ditarik ke STCL/STCR; 22 = perintah sama, tetap melebar
-        0xA8C17BFD,  # 22 ldp x29, x30, [sp], #0x10
-        0xD65F03C0,  # 23 ret
-    ]
-
-
-def out_of_possession(at, to_pos):
-    return [
-        0xA9BD7BFD,  # 0  stp x29, x30, [sp, #-0x30]!
-        0x910003FD,  # 1  mov x29, sp
-        bl(at + 8, ENGINE_POS),
-        0xF9000BE0,  # 3  str x0, [sp, #0x10]        ; bawah = dengan bola, atas = tanpa bola
-        0xF94003A9,  # 4  ldr x9, [x29]
-        0xF9400129,  # 5  ldr x9, [x9]
+        0xB90013E0,  # 3  str w0, [sp, #0x10]
+        0xF94003A9,  # 4  ldr x9, [x29]              ; bingkai 0xb6e600
+        0xF9400129,  # 5  ldr x9, [x9]               ; bingkai convert()
         0xB940192A,  # 6  ldr w10, [x9, #0x18]
-        0x3400026A,  # 7  cbz w10, 26
-        0x34000256,  # 8  cbz w22, 26                ; kiper
-        0xF9401A68,  # 9  ldr x8, [x19, #0x30]
-        0x7876790A,  # 10 ldrh w10, [x8, x22, lsl #1]
-        0x53067D4A,  # 11 lsr w10, w10, #6
-        bl(at + 48, to_pos),
-        0xF9400668,  # 13 ldr x8, [x19, #8]
-        0x78767909,  # 14 ldrh w9, [x8, x22, lsl #1]
-        0x6B09015F,  # 15 cmp w10, w9
-        0x54000140,  # 16 b.eq 26                    ; sama dengan posisi menyerang
-        0xF900239F,  # 17 str xzr, [x28, #0x40]
-        0x910063E0,  # 18 add x0, sp, #0x18
-        0x390073F7,  # 19 strb w23, [sp, #0x1c]
-        0x2A0A03E1,  # 20 mov w1, w10
-        bl(at + 84, TO_ENGINE_POS),
-        0xB9401BE8,  # 22 ldr w8, [sp, #0x18]
-        0xB90017E8,  # 23 str w8, [sp, #0x14]
+        0x3400032A,  # 7  cbz w10, 32
+        0x8B160529,  # 8  add x9, x9, x22, lsl #1
+        0x79404129,  # 9  ldrh w9, [x9, #0x20]
+        0xF9400668,  # 10 ldr x8, [x19, #8]
+        0x78767901,  # 11 ldrh w1, [x8, x22, lsl #1]
+        0x6B09003F,  # 12 cmp w1, w9
+        0x54000260,  # 13 b.eq 32
+        0xAA1303E0,  # 14 mov x0, x19
+        0xB94013E2,  # 15 ldr w2, [sp, #0x10]
+        bl(at + 64, VALID_ROLE),
+        0x37000100,  # 17 tbnz w0, #0, 25
+        0xF9400668,  # 18 ldr x8, [x19, #8]
+        0x78767901,  # 19 ldrh w1, [x8, x22, lsl #1]
+        0xAA1F03E2,  # 20 mov x2, xzr
+        0xAA1303E3,  # 21 mov x3, x19
+        bl(at + 88, DEFAULT_ROLE),
+        b(at + 92, at + 104),
         0xD503201F,  # 24 nop
-        0xD503201F,  # 25 nop
-        0xF9400BE0,  # 26 ldr x0, [sp, #0x10]
-        0xA8C37BFD,  # 27 ldp x29, x30, [sp], #0x30
-        0xD65F03C0,  # 28 ret
+        0xB94013E0,  # 25 ldr w0, [sp, #0x10]
+        0x7100341F,  # 26 cmp w0, #13
+        0x540000A1,  # 27 b.ne 32
+        0xF9400668,  # 28 ldr x8, [x19, #8]
+        0x78767908,  # 29 ldrh w8, [x8, x22, lsl #1]
+        0x36300048,  # 30 tbz w8, #6, 32
+        0x528002C0,  # 31 mov w0, #22                ; IF di STL/STR ditarik mesin ke tengah; 22 = perintah menyerang sama, tetap melebar
+        0xA8C27BFD,  # 32 ldp x29, x30, [sp], #0x20
+        0xD65F03C0,  # 33 ret
     ]
 
 
 def patch(data):
     if len(data) != SIZE:
         raise SystemExit(f'ukuran {len(data)} bukan libgame.so 27.1.0 ({SIZE})')
-    need = {ROLE_CALL: bl(ROLE_CALL, GET_ROLE), POS_CALL: bl(POS_CALL, ENGINE_POS), CONVERT: CONVERT_FIRST, **CONTEXT, **GUARD, **KEEP,
+    need = {ROLE_CALL: bl(ROLE_CALL, GET_ROLE), DEFEND_CALL: bl(DEFEND_CALL, SET_DEFEND), LOOP_END: 0xAA1303E0, CONVERT: CONVERT_FIRST, **CONTEXT, **GUARD, **KEEP,
             **{at: bl(at, WRAP) for at in LINE_CALLS}}
     for at, word in need.items():
         w = struct.unpack_from('<I', data, at)[0]
@@ -218,11 +239,13 @@ def patch(data):
         return start
 
     is_valid, to_pos = put(valid(at)), put(decode(at))
+    fill = put(apply(at, to_pos))
     for func, first in KEEP.items():
         struct.pack_into('<I', out, func, b(func, put(keep(at, func, first, is_valid))))
-    struct.pack_into('<I', out, CONVERT, b(CONVERT, put(convert(at, is_valid, to_pos))))
+    struct.pack_into('<I', out, CONVERT, b(CONVERT, put(convert(at, is_valid, fill))))
     struct.pack_into('<I', out, ROLE_CALL, bl(ROLE_CALL, put(role(at))))
-    struct.pack_into('<I', out, POS_CALL, bl(POS_CALL, put(out_of_possession(at, to_pos))))
+    struct.pack_into('<I', out, LOOP_END, b(LOOP_END, put(second_round(at, fill))))
+    struct.pack_into('<I', out, DEFEND_CALL, bl(DEFEND_CALL, put(set_defend(at))))
     return bytes(out)
 
 
