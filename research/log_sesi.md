@@ -792,6 +792,12 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Ditanya soal title setelah bermain (termasuk The Professor) dan efek opsi di dalam karier, Bacad menjawab "sudah semua". Dianggap oke; tanpa foto atau rincian.
 - Sisa uji: impor save hasil edit (`save_hierarki_tetap.zip`, log 108).
 
+### 114. Isi timnas di `save_hierarki_tetap.zip` (25 Des)
+- Bacad bertanya apakah save terakhir mencakup pemain timnas. Dicek dari file (dibandingkan dengan save asli):
+  - Timnas senior: 26 pemain (13 di luar klub Bacad). Relasi 99 di 325/325 pasangan, morale 20 semua, keluhan 0 (asli 1), Pressure/big_matches/consistency 20.
+  - Timnas muda: 23 pemain (11 dari klub Bacad). TIDAK diedit sebagai kelompok: relasi 16/253 pasangan, 12 pemain luar klub tetap seperti asli.
+  - Panah pengaruh (Professionalism, Determination, Loyalty, Work Rate) hanya untuk klub Bacad, tidak untuk 13 pemain senior dari klub lain.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
