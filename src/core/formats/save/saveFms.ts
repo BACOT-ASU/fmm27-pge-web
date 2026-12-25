@@ -1,3 +1,4 @@
+import type { Arrow } from './arrows';
 import { FormatError } from '../../binary/cursor';
 import { dayYearToIso, isoToDayYear, PLAYER_LEN, readPlayer, writePlayer } from '../people/fixedRecords';
 import { parsePerson, withPerson, type PersonRecord } from '../people/peopleDat';
@@ -366,9 +367,13 @@ export function syncInfluence(s: SaveFms, chem: number, i: number): boolean {
   const p = findInfluence(s, chem, i);
   const rec = savePlayerRecord(s, i);
   if (p < 0 || !rec) return false;
-  const pers = s.people[i]!.personality;
+  const f = influenceFlags(u32(s.bytes, p + 8), s.people[i]!.personality, readPlayer(rec).attrs.work_rate!);
+  new DataView(s.bytes.buffer, s.bytes.byteOffset).setUint32(p + 8, f, true);
+  return true;
+}
+
+function influenceFlags(f: number, pers: ArrayLike<number>, wr: number): number {
   const [ambition, determination, loyalty, professionalism, temperament] = [pers[1]!, pers[2]!, pers[3]!, pers[5]!, pers[7]!];
-  const wr = readPlayer(rec).attrs.work_rate!;
   const hi = (v: number) => v >= INFLUENCE_MIN;
   const on: [number, boolean][] = [
     [1, professionalism <= 5], [2, hi(professionalism)], [3, hi(determination)], [4, hi(wr)],
@@ -378,27 +383,29 @@ export function syncInfluence(s: SaveFms, chem: number, i: number): boolean {
   if (!hi(ambition)) on.push([6, false]);
   if (!hi(temperament)) on.push([5, false]);
   if (hi(wr)) on.push([7, false]);
-  let f = u32(s.bytes, p + 8);
   for (const [bit, v] of on) f = v ? f | (1 << bit) : f & ~(1 << bit);
-  new DataView(s.bytes.buffer, s.bytes.byteOffset).setUint32(p + 8, f >>> 0, true);
-  return true;
+  return f >>> 0;
 }
 
 export const INFLUENCE_ROWS = ['Professionalism', 'Work Rate', 'Determination', 'Morale', 'Loyalty'] as const;
+
+/** Isian editor yang belum disimpan; panahnya dihitung seolah sudah diterapkan. */
+export interface InfluenceDraft { personality: number[]; workRate: number; leadership: number; positions: number[] }
 
 /**
  * Nilai 5 panah "Influence on squad" menurut rumus game (0x193fa68), dari tanda + hierarki di tabel + atribut.
  * Berlaku untuk tim utama dan pemain yang tidak sedang bermasalah. Cocok dengan foto Yudo & Anam (log 107).
  */
-export function influenceValues(s: SaveFms, chem: number, i: number): number[] | null {
+export function influenceValues(s: SaveFms, chem: number, i: number, draft?: InfluenceDraft): number[] | null {
   const at = findInfluence(s, chem, i);
   const rec = savePlayerRecord(s, i);
   if (at < 0 || !rec) return null;
-  const f = u32(s.bytes, at + 8);
+  const saved = readPlayer(rec);
+  const positions = draft?.positions ?? saved.positions;
+  const lead = (draft?.leadership ?? saved.attrs.leadership!) >= 15;
+  const f = draft ? influenceFlags(u32(s.bytes, at + 8), draft.personality, draft.workRate) : u32(s.bytes, at + 8);
   const h = u32(s.bytes, at + 12);
   const core = (u32(s.bytes, at + 16) & 16) !== 0;
-  const { attrs, positions } = readPlayer(rec);
-  const lead = attrs.leadership! >= 15;
   const [P, N] = h & 2 ? [4, -8] : h & 4 ? [2, -4] : [0.5, -0.75];
   const b = (k: number) => ((f >>> k) & 1) === 1;
   const t = Math.trunc;
@@ -437,7 +444,7 @@ export function influenceValues(s: SaveFms, chem: number, i: number): number[] |
 }
 
 /** Panah di layar untuk satu nilai. Pergeseran −2 = liga Gresik (VERIFIED 2 pemain); liga lain bisa beda 1–3. */
-export function influenceArrow(v: number): string {
+export function influenceArrow(v: number): Arrow {
   if (v < -5) return 'merah';
   if (v < 0) return 'merah miring';
   if (v < 2) return 'oranye';

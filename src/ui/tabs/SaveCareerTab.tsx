@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { gameAge, rawForShown, shownAttr, type AttrContext } from '../../core/formats/save/shownAttr';
+import { ARROWS, moraleArrow, stepMorale, stepStars, stepToArrow } from '../../core/formats/save/arrows';
+import { ArrowIcon, BondLine, Dot, scoreColor, Stars } from '../icons';
 import { dayYearToIso, PLAYER_ATTRS, PLAYER_POSITIONS, PLAYER_SIGNED_ATTRS, readPlayer, writePlayer } from '../../core/formats/people/fixedRecords';
 import { PERSONALITY, withPerson } from '../../core/formats/people/peopleDat';
 import { bondAll, CHEMISTRY_MAX, clubMembers, findChemistry, findMorale, addLikes, calmPlayers, findNationalSquads, findStatus, INFLUENCE_PERSONALITY, INFLUENCE_ROWS, influenceArrow, influenceValues, maxInfluence, MORALE_MAX, orderPair, parseSaveFms, readChemistry, readMood, readMorale, savePersonName, savePlayerRecord, setChemistry, syncInfluence, writeMorale, ageOn, readGameDate, writeSaveBirthday, writeSavePerson, writeSavePlayerRecord, type SaveFms } from '../../core/formats/save/saveFms';
@@ -7,7 +9,7 @@ import type { PickedFile } from '../../platform/types';
 import { webFileIO } from '../../platform/web/webFileIO';
 import { FormationPanel } from './FormationPanel';
 import { StaffTraitsPanel } from './StaffTraitsPanel';
-import { Btn, Card, errText, Msg, NumField, TextField } from '../common';
+import { Btn, Card, errText, Msg, NumField, TextField, Stepper } from '../common';
 
 /**
  * Tab "Save karier": baca file save .fms, daftar pemain klub, edit atribut, unduh save baru.
@@ -195,7 +197,7 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
               <li key={x.i}>
                 <button type="button" onClick={() => setOpen(x.i)} className="flex min-h-10 w-full items-center justify-between gap-2 rounded px-2 text-left text-sm hover:bg-slate-800">
                   <span>{x.no ? `${x.no}. ` : ''}{x.name}</span>
-                  <span className="shrink-0 whitespace-nowrap text-xs text-slate-500">{x.pos}{today ? ` · ${ageOn(dayYearToIso(save.people[x.i]!.dobDay, save.people[x.i]!.dobYear), today)} th` : ''} · CA {x.ca}{x.mor === null ? '' : ` · morale ${x.mor}`}</span>
+                  <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs text-slate-500">{x.pos}{today ? ` · ${ageOn(dayYearToIso(save.people[x.i]!.dobDay, save.people[x.i]!.dobYear), today)} th` : ''} <Stars value={x.ca} max={200} size={11} />{x.mor !== null && <ArrowIcon arrow={moraleArrow(x.mor)} size={16} />}</span>
                 </button>
               </li>
             ))}
@@ -311,7 +313,27 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
   const today = useMemo(() => readGameDate(save.bytes), [save.bytes]);
   const age = today && /^\d{4}-\d{2}-\d{2}$/.test(f.dob) ? ageOn(f.dob, today) : -1;
   const ctxNow = context();
-  const arrows = onInfluence ? influenceValues(save, chem, index) : null;
+  const row = onInfluence ? (personality: string[], attrs: Record<string, string>) => influenceValues(save, chem, index, { personality: personality.map(Number), workRate: Number(attrs.work_rate), leadership: Number(attrs.leadership), positions: f.positions.map(Number) }) : null;
+  const arrows = row?.(f.personality, f.attrs) ?? null;
+  // Panah ke-k dan atribut yang menggerakkannya; Morale: Leadership dulu, lalu Loyalty.
+  const setTrait = (key: string | number, v: string) => (typeof key === 'number'
+    ? { personality: f.personality.map((x, j) => (j === key ? v : x)), attrs: f.attrs }
+    : { personality: f.personality, attrs: { ...f.attrs, [key]: v } });
+  const TRAITS: (string | number)[][] = [[INFLUENCE_PERSONALITY.professionalism], ['work_rate'], [INFLUENCE_PERSONALITY.determination], ['leadership', INFLUENCE_PERSONALITY.loyalty], [INFLUENCE_PERSONALITY.loyalty]];
+  const trait = (key: string | number) => (typeof key === 'number' ? f.personality[key] : f.attrs[key]) ?? '';
+  const stepRow = (k: number, dir: 1 | -1): (() => void) | null => {
+    for (const key of TRAITS[k]!) {
+      const v = stepToArrow(Number(trait(key)), dir, (x) => { const t = setTrait(key, String(x)); return influenceArrow(row!(t.personality, t.attrs)![k]!); });
+      if (v !== null) return () => setF({ ...f, ...setTrait(key, String(v)) });
+    }
+    return null;
+  };
+  const starField = (label: string, value: string, max: number, set: (v: string) => void) => (
+    <div className="text-xs text-slate-400">
+      <span className="mb-1 flex flex-wrap items-center justify-between gap-x-2">{label}<Stars value={Number(value)} max={max} /></span>
+      <Stepper label={label} value={value} onChange={set} minus={Number(value) > 1 ? () => set(String(stepStars(Number(value), -1, max))) : null} plus={Number(value) < max ? () => set(String(stepStars(Number(value), 1, max))) : null} />
+    </div>
+  );
   const status = useMemo(() => findStatus(save), [save, save.bytes]); // eslint-disable-line react-hooks/exhaustive-deps
   const mood = status >= 0 ? readMood(save, status, index) : null;
   return (
@@ -322,13 +344,23 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
       </div>
       <h4 className="mt-3 text-sm font-semibold">{savePersonName(save, index)}</h4>
       <div className="mt-2 flex flex-wrap items-end gap-2">
-        {morale && <NumField label="Morale (1–20)" value={f.morale} onChange={(v) => setF({ ...f, morale: v })} />}
+        {morale && (
+          <div className="w-44 text-xs text-slate-400">
+            <span className="mb-1 flex items-center gap-2">Morale <ArrowIcon arrow={moraleArrow(Number(f.morale))} /></span>
+            <Stepper label="Morale" value={f.morale} onChange={(v) => setF({ ...f, morale: v })} minus={moraleArrow(Number(f.morale)) !== ARROWS[0] ? () => setF({ ...f, morale: String(stepMorale(Number(f.morale), -1)) }) : null} plus={Number(f.morale) < MORALE_MAX ? () => setF({ ...f, morale: String(stepMorale(Number(f.morale), 1)) }) : null} />
+          </div>
+        )}
         {r.clubIndex >= 0 && <Btn onClick={onClub}>Buka satu klubnya</Btn>}
       </div>
-      <p className="mt-1 text-xs text-slate-500">Morale: 18–20 hijau ke atas, 15–17 hijau, 12–14 kuning-hijau, 8–11 oranye, di bawah 8 merah. Akan berubah lagi sesudah pertandingan.</p>
+      <p className="mt-1 text-xs text-slate-500">Morale akan berubah lagi sesudah pertandingan.</p>
       {mood && (
         <div className="my-2 rounded border border-slate-700 p-2 text-xs text-slate-300">
-          <p>Penahan morale: {mood.concerns} keluhan · puas di klub {mood.happy} · puas waktu bermain {mood.playing} · tidak suka {mood.dislikes} orang · tahan tekanan {r.personality[4]}/20</p>
+          <p className="mb-1 font-semibold">Penahan morale</p>
+          <ul className="flex flex-wrap gap-1.5">
+            {([['💬', 'keluhan', mood.concerns, mood.concerns === 0], ['🏠', 'puas di klub', mood.happy, mood.happy >= 50], ['⏱️', 'puas waktu bermain', mood.playing, mood.playing >= 50], ['👎', 'tidak suka', mood.dislikes, mood.dislikes === 0], ['🛡️', 'tahan tekanan', r.personality[4]!, r.personality[4]! >= 10]] as const).map(([icon, name, v, ok]) => (
+              <li key={name} className={`rounded-full border px-2 py-1 ${ok ? 'border-emerald-700' : 'border-red-600'}`}><span aria-hidden="true">{icon}</span> {name} {v}</li>
+            ))}
+          </ul>
           <p className="my-1 text-slate-500">Selama masih ada keluhan, game memakai morale paling tinggi 12 walaupun nilainya 20.</p>
           <Btn kind="primary" onClick={() => {
             try { onCalm(); setF(initial()); setMsg({ t: 'Keluhan dan tekanan dihapus. Unduh di bawah.', k: 'ok' }); } catch (e) { setMsg({ t: errText(e), k: 'err' }); }
@@ -337,11 +369,17 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
       )}
       <h5 className="mt-2 text-xs font-semibold text-slate-400">Influence on squad</h5>
       {arrows && (
-        <ul className="my-1 text-xs text-slate-300">
-          {INFLUENCE_ROWS.map((n, k) => <li key={n} className="flex justify-between gap-2"><span>{n}</span><span>{influenceArrow(arrows[k]!)}</span></li>)}
+        <ul className="my-1 space-y-1.5 text-sm text-slate-200">
+          {INFLUENCE_ROWS.map((n, k) => (
+            <li key={n} className="flex items-center gap-3">
+              <span className="min-w-0 flex-1">{n}</span>
+              <ArrowIcon arrow={influenceArrow(arrows[k]!)} size={26} />
+              <span className="w-36 shrink-0"><Stepper label={k === 3 ? 'Leadership' : n} value={String(trait(TRAITS[k]![0]!))} onChange={(v) => setF({ ...f, ...setTrait(TRAITS[k]![0]!, v) })} minus={stepRow(k, -1)} plus={stepRow(k, 1)} /></span>
+            </li>
+          ))}
         </ul>
       )}
-      {arrows && <p className="text-xs text-slate-500">Perkiraan panah di game dari rumusnya; batasnya ikut hierarki, dan hierarki tidak diubah. Loyalty paling tinggi "hijau miring" di liga ini; Work Rate kiper dan bek tengah juga.</p>}
+      {arrows && <p className="text-xs text-slate-500">Ketuk − atau + untuk mengganti panah. Angka = nilai atributnya; baris Morale memakai Leadership, lalu Loyalty. Tombol mati = sudah batas untuk hierarki pemain ini.</p>}
       {onInfluence && (
         <div className="my-2">
           <Btn kind="primary" onClick={() => {
@@ -349,26 +387,18 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
           }}>Penuhi kelima panah pemain ini</Btn>
         </div>
       )}
-      <p className="mb-1 text-xs text-slate-500">Atau atur sendiri (1–20; 16 ke atas = pengaruh baik). Morale ikut Leadership, Loyalty, dan hierarki.</p>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {Object.entries(INFLUENCE_PERSONALITY).map(([k, j]) => (
-          <NumField key={k} label={`Pengaruh ${k}`} value={f.personality[j] ?? ''} onChange={(v) => setF({ ...f, personality: f.personality.map((x, qq) => (qq === j ? v : x)) })} />
-        ))}
-        <NumField label="Pengaruh work_rate" value={f.attrs.work_rate ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, work_rate: v } })} />
-        <NumField label="Pengaruh leadership" value={f.attrs.leadership ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, leadership: v } })} />
-      </div>
-      <h5 className="mt-3 text-xs font-semibold text-slate-400">Bola mati (1–20). Penalti: bintang di game ≈ nilai / 4. Free kick: bintang memakai set_pieces.</h5>
+      <h5 className="mb-1 mt-3 text-xs font-semibold text-slate-400">Bola mati</h5>
       <div className="grid grid-cols-2 gap-2">
-        <NumField label="Penalti" value={f.attrs.penalties ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, penalties: v } })} />
-        <NumField label="Free kick / set piece" value={f.attrs.set_pieces ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, set_pieces: v } })} />
+        {starField('Penalti', f.attrs.penalties ?? '', 20, (v) => setF({ ...f, attrs: { ...f.attrs, penalties: v } }))}
+        {starField('Free kick', f.attrs.set_pieces ?? '', 20, (v) => setF({ ...f, attrs: { ...f.attrs, set_pieces: v } }))}
       </div>
       <div className="mt-2 grid grid-cols-2 items-end gap-2">
         <TextField type="date" label={`Tanggal lahir${age >= 0 ? ` · ${age} tahun` : ''}`} value={f.dob} onChange={(v) => setF({ ...f, dob: v })} />
         <NumField label="Nomor punggung" value={f.squadNumber} onChange={(v) => setF({ ...f, squadNumber: v })} />
-        <NumField label="CA (1–200)" value={f.ca} onChange={(v) => setF({ ...f, ca: v })} />
-        <NumField label="PA (1–200)" value={f.pa} onChange={(v) => setF({ ...f, pa: v })} />
-        <NumField label="Kaki kiri (1–20)" value={f.leftFoot} onChange={(v) => setF({ ...f, leftFoot: v })} />
-        <NumField label="Kaki kanan (1–20)" value={f.rightFoot} onChange={(v) => setF({ ...f, rightFoot: v })} />
+        {starField('CA', f.ca, 200, (v) => setF({ ...f, ca: v }))}
+        {starField('PA', f.pa, 200, (v) => setF({ ...f, pa: v }))}
+        <NumField icon={<Dot value={Number(f.leftFoot)} />} label="Kaki kiri (1–20)" value={f.leftFoot} onChange={(v) => setF({ ...f, leftFoot: v })} />
+        <NumField icon={<Dot value={Number(f.rightFoot)} />} label="Kaki kanan (1–20)" value={f.rightFoot} onChange={(v) => setF({ ...f, rightFoot: v })} />
         <NumField label="Tinggi (cm)" value={f.height} onChange={(v) => setF({ ...f, height: v })} />
         <NumField label="Berat (kg)" value={f.weight} onChange={(v) => setF({ ...f, weight: v })} />
       </div>
@@ -376,23 +406,23 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {PLAYER_ATTRS.map((k) => (
           PLAYER_SIGNED_ATTRS.has(k)
-            ? <NumField key={k} label={k} value={f.shown[k] ?? String(shownAttr(k, Number(f.attrs[k]), ctxNow))} onChange={(v) => setF({ ...f, shown: { ...f.shown, [k]: v } })} />
-            : <NumField key={k} label={k} value={f.attrs[k] ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, [k]: v } })} />
+            ? <NumField key={k} label={k} color={scoreColor(Number(f.shown[k] ?? shownAttr(k, Number(f.attrs[k]), ctxNow)))} value={f.shown[k] ?? String(shownAttr(k, Number(f.attrs[k]), ctxNow))} onChange={(v) => setF({ ...f, shown: { ...f.shown, [k]: v } })} />
+            : <NumField key={k} label={k} color={scoreColor(Number(f.attrs[k]), k === 'injury_proneness')} value={f.attrs[k] ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, [k]: v } })} />
         ))}
       </div>
       <h5 className="mt-3 text-xs font-semibold text-slate-400">Posisi (1–20)</h5>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {PLAYER_POSITIONS.map((pos, k) => (
-          <NumField key={pos} label={pos} value={f.positions[k] ?? ''} onChange={(v) => setF({ ...f, positions: f.positions.map((x, j) => (j === k ? v : x)) })} />
+          <NumField key={pos} icon={<Dot value={Number(f.positions[k])} />} label={pos} value={f.positions[k] ?? ''} onChange={(v) => setF({ ...f, positions: f.positions.map((x, j) => (j === k ? v : x)) })} />
         ))}
       </div>
       {Object.keys(f.bonds).length > 0 && (
         <>
-          <h5 className="mt-3 text-xs font-semibold text-slate-400">Hubungan di lapangan (0–100; sekitar 40 garis kuning, 83 ke atas hijau; kosong = belum ada)</h5>
+          <h5 className="mt-3 text-xs font-semibold text-slate-400">Hubungan di lapangan (0–100; kosong = belum ada)</h5>
           <div className="my-2"><Btn onClick={() => setF({ ...f, bonds: Object.fromEntries(mates.map((m) => [m, String(CHEMISTRY_MAX)])) })}>Isi semua relasi pemain ini {CHEMISTRY_MAX}</Btn></div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {mates.map((m) => (
-              <NumField key={m} label={savePersonName(save, m)} value={f.bonds[m] ?? ''} onChange={(v) => setF({ ...f, bonds: { ...f.bonds, [m]: v } })} />
+              <NumField key={m} icon={<BondLine value={Number(f.bonds[m])} />} label={savePersonName(save, m)} value={f.bonds[m] ?? ''} onChange={(v) => setF({ ...f, bonds: { ...f.bonds, [m]: v } })} />
             ))}
           </div>
         </>
@@ -400,7 +430,7 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
       <h5 className="mt-3 text-xs font-semibold text-slate-400">Kepribadian (1–20)</h5>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {PERSONALITY.map((k, j) => (
-          <NumField key={k} label={k} value={f.personality[j] ?? ''} onChange={(v) => setF({ ...f, personality: f.personality.map((x, qq) => (qq === j ? v : x)) })} />
+          <NumField key={k} label={k} color={scoreColor(Number(f.personality[j]))} value={f.personality[j] ?? ''} onChange={(v) => setF({ ...f, personality: f.personality.map((x, qq) => (qq === j ? v : x)) })} />
         ))}
       </div>
       <div className="mt-3 flex gap-2">

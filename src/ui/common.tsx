@@ -28,12 +28,24 @@ export function TextField({ label, value, onChange, placeholder, type = 'text' }
   );
 }
 
-export function NumField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+export function NumField({ label, value, onChange, icon, color }: { label: string; value: string; onChange: (v: string) => void; icon?: ReactNode; color?: string }) {
   return (
     <label className="block text-xs text-slate-400">
-      {label}
-      <input inputMode="numeric" value={value} onChange={(e) => onChange(e.target.value.replace(/[^\d-]/g, ''))} className="mt-1 min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100" />
+      {icon ? <span className="flex items-center gap-1.5">{icon}<span className="min-w-0 truncate">{label}</span></span> : label}
+      <input inputMode="numeric" value={value} onChange={(e) => onChange(e.target.value.replace(/[^\d-]/g, ''))} style={color ? { borderLeft: `6px solid ${color}` } : undefined} className="mt-1 min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100" />
     </label>
+  );
+}
+
+/** Angka dengan tombol − dan + di kiri-kanannya. `minus`/`plus` null = tombol mati. */
+export function Stepper({ label, value, onChange, minus, plus }: { label: string; value: string; onChange: (v: string) => void; minus: (() => void) | null; plus: (() => void) | null }) {
+  const b = 'h-11 w-10 shrink-0 bg-slate-800 text-xl text-slate-100 active:bg-slate-700 disabled:opacity-30';
+  return (
+    <span className="flex w-full items-center overflow-hidden rounded-lg border border-slate-700 bg-slate-950">
+      <button type="button" aria-label={`Kurangi ${label}`} disabled={!minus} onClick={() => minus?.()} className={b}>−</button>
+      <input aria-label={label} inputMode="numeric" value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))} className="h-11 w-full min-w-0 bg-transparent text-center text-sm text-slate-100" />
+      <button type="button" aria-label={`Tambah ${label}`} disabled={!plus} onClick={() => plus?.()} className={b}>+</button>
+    </span>
   );
 }
 

@@ -902,6 +902,11 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - "+10 = naik 1 angka" hanya benar sampai nilai 25; di atas itu pemain muda (≤ 23) dan tua (≥ 32) naik lebih lambat.
 - Angka layar tidak selalu bisa 20: CA rendah membatasi. Aplikasi memakai nilai terdekat dan memberi tahu.
 
+### 132. Ikon di editor pemain (25 Des)
+- Permintaan Bacad: panah jadi ikon dan diubah dengan − / +, CA/PA memakai bintang (200 = 5 bintang), hal lain yang bisa diganti ikon juga.
+- − / + mengubah atribut penggerak sampai panah berganti tingkat (`stepToArrow`), dihitung dengan rumus game (`influenceValues` + isian yang belum disimpan). Baris Morale memakai Leadership, lalu Loyalty.
+- Bintang CA di aplikasi = CA/40. Bintang di game relatif terhadap klub, jadi bisa berbeda (Eriono CA 180 = 5 bintang di game). Batas panah morale di bawah 8 = perkiraan.
+
 ### Menunggu dari Bacad
 - Foto daftar pilihan role di Tactics untuk DC, DR, DMC, dan AMR, untuk memastikan enam nama role bertanda (?).
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.
