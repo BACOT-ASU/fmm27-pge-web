@@ -446,3 +446,26 @@ void staff_rating_label(void *label, str *text, u8 *page, int is_pa) {
     g_append(text, " (", -1); append_number(text, *(s16 *)(page + (is_pa & 1 ? 0x704 : 0x702))); g_append(text, ")", -1);
     g_rating_label(label, text);
 }
+
+// ---- halaman Tactics → Attack: tombol ketiga di baris Early Crosses / Look For Overlap ----
+enum { EARLY = 0x100, OVERLAP = 0x200, OVERLAP_CROSS = EARLY | OVERLAP };  // tombol baru = dua bit sekaligus, di game asli tidak pernah terjadi
+extern void *g_choice(u8 *page, u8 *table, int col, int row, str *, u64 id, u64 value, int kind, u8 on, u16 width, u8, void *);
+static u32 attack_choice(u8 *page) { return *(u32 *)(page + 0x670) & OVERLAP_CROSS; }
+static u16 attack_widths[4]; static int attack_columns;
+
+void *attack_early(u8 *page, u8 *table, int col, int row, str *text, u64 id, u64 value, int kind, u8 on, u16 width, u8 a, void *b) {
+    attack_columns = *(u16 *)(table + 0x6d8);
+    for (int i = 0; i < 4 && i < attack_columns; i++) attack_widths[i] = ((u16 *)PTR(table, 0x6d0))[i];
+    g_columns(table, 3, 0);
+    return g_choice(page, table, 0, row, text, id, EARLY, 0, attack_choice(page) == EARLY, width * 2 / 3, a, b);
+}
+void *attack_overlap(u8 *page, u8 *table, int col, int row, str *text, u64 id, u64 value, int kind, u8 on, u16 width, u8 a, void *b) {
+    str label = 0;
+    void *button = g_choice(page, table, 1, row, text, id, OVERLAP, 1, attack_choice(page) == OVERLAP, width * 2 / 3, a, b);
+    g_text(&label, "Overlap + Cross", -1);
+    g_choice(page, table, 2, row, &label, id, OVERLAP_CROSS, 2, attack_choice(page) == OVERLAP_CROSS, width * 2 / 3, a, b);
+    g_text_free(&label);
+    if (attack_columns >= 1 && attack_columns <= 4) g_columns(table, attack_columns, attack_widths);  // baris berikutnya kembali seperti asli
+    return button;
+}
+void attack_summary(str *out, const char *text, int n, u8 *page) { g_text(out, attack_choice(page) == OVERLAP_CROSS ? "overlap + cross" : text, n); }

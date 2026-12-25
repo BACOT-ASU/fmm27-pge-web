@@ -143,7 +143,7 @@ hook_staff_label:
     mov w3, w20
     b staff_rating_label
 
-// Banyak crossing: aktif kalau Early Crosses (9) dan Look For Overlap (25) menyala bersamaan
+// Overlap dulu baru crossing: tombol Overlap + Cross menyalakan instruksi Early Crosses (9) dan Look For Overlap (25) sekaligus
 .macro both_crossing_options        // x9 = alamat instruksi tim; hasil: eq kalau keduanya menyala
     ldr x9, [x9]
     mov w10, #0x200
@@ -151,8 +151,9 @@ hook_staff_label:
     bics wzr, w10, w9
 .endm
 
-.global hook_crossing_level         // 0x2f4535c: g_cross_level(&kata taktik, tingkat); objek taktik tim di x19, &posisi di [x29-0x28]
-hook_crossing_level:
+.macro wide_player_level name, level  // g_cross_level(&kata taktik, tingkat); objek taktik tim di x19, &posisi di [x29-0x28]
+.global \name
+\name:
     add x9, x19, #0xe0
     both_crossing_options
     b.ne 1f
@@ -161,9 +162,17 @@ hook_crossing_level:
     mov w10, #0x9b6c                // semua posisi sayap: DR/DL, WBR/WBL, MR/ML, AMR/AML, FR/FL
     movk w10, #1, lsl #16
     tst w9, w10
-    mov w10, #0x40000               // tingkat tertinggi: lebih sering crossing
+    mov w10, #\level
     csel x1, x10, x1, ne
 1:  b g_cross_level
+.endm
+wide_player_level hook_crossing_level, 0x40000   // 0x2f4535c: lebih sering crossing
+wide_player_level hook_crossing_place, 0x200000  // 0x2f4568c: crossing dari dekat garis gawang, bukan dari jauh
+
+.global hook_attack_summary         // 0x1383884: g_text(&teks, "early crosses", -1) di ringkasan Attack; halaman di x19
+hook_attack_summary:
+    mov x3, x19
+    b attack_summary
 
 .global hook_option_value           // s0 = g_option_value(pemain x0, …, pilihan aksi x4, …)
 hook_option_value:
@@ -185,7 +194,24 @@ hook_option_value:
     add x9, x9, #0x8e8
     both_crossing_options
     b.ne 1f
-    ldr s1, [x0, #0x140]            // letak menyamping dari tengah lapangan (meter)
+    ldr x9, [x0, #0x280]            // pertandingan → ukuran lapangan; +0x27c = setengah panjang
+    mov w10, #0x53e8
+    movk w10, #1, lsl #16
+    ldr x9, [x9, x10]
+    ldr s1, [x9, #0x27c]
+    ldr s2, [x0, #0x144]            // letak memanjang; tim dengan +0x2cd = 1 menyerang ke arah plus
+    ldrb w9, [x0, #0x2cd]
+    cmp w9, #1
+    fneg s3, s2
+    fcsel s2, s2, s3, eq
+    fsub s1, s1, s2                 // jarak ke garis gawang lawan
+    fmov s2, #17.0                  // kira-kira sejajar kotak penalti
+    fcmp s1, s2
+    b.le 2f
+    fmov s1, #0.25                  // masih jauh: tahan dulu
+    fmul s0, s0, s1
+    ret
+2:  ldr s1, [x0, #0x140]            // letak menyamping dari tengah lapangan (meter)
     fabs s1, s1
     mov w9, #0x0a3d                 // 20,13 m: di luar lebar kotak penalti
     movk w9, #0x41a1, lsl #16

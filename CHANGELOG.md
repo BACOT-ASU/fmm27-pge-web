@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-25 — libgame v15: tombol Overlap + Cross di Tactics → Attack (belum diuji di game)
+- `patch_libgame_dalam_game.py`: tombol ketiga di baris Early Crosses / Look For Overlap. Pemain sayap naik dulu, lalu sering crossing dari dekat garis gawang; crossing dari jauh ditahan. Menggantikan cara v14 (dua tombol bersamaan).
+
 ## 2026-12-25 — libgame v14: Early Crosses + Look For Overlap bersamaan = banyak crossing (belum diuji di game)
 - `patch_libgame_dalam_game.py`: dua pilihan itu tidak lagi saling mematikan; kalau keduanya menyala, pemain sayap jauh lebih sering memilih crossing. Berisi juga semua isi v13.
 

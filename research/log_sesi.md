@@ -968,9 +968,15 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - v14: (1) dua pilihan itu bisa menyala bersamaan; (2) kalau keduanya menyala, semua pemain sayap (DR/DL, WBR/WBL, MR/ML, AMR/AML) memakai tingkat "sering" dan nilai pilihan crossing ×2,5 saat pemain ada di luar lebar kotak penalti. Berlaku untuk tim mana pun yang memakai keduanya; tim lain tidak berubah. Angka 2,5 = perkiraan, bisa diubah sesudah uji.
 - SHA-256 v14 `20f8561b…43f6`. Emulasi: tombol, pengubah, tingkat crossing 3.300 pemain, nilai aksi 4.000 contoh, dan semua uji v13 diulang: 0 gagal. Belum diuji di game; jumlah crossing nyata belum diketahui.
 
+144. **Koreksi Bacad (25 Des): kalau Early Crosses dan Look For Overlap menyala bersama, early cross masih bisa terjadi; maunya WB/winger overlap dulu baru crossing. Look For Overlap memang membuat WB naik ke garis gawang. Usul Bacad: tambah tombol khusus crossing.** Dibuat libgame v15, menggantikan v14.
+- Halaman Attack: baris itu menjadi tiga tombol, Early Crosses | Look For Overlap | **Overlap + Cross**. Hanya satu yang menyala; mengetuk yang menyala mematikannya. Dua tombol lama kembali seperti game asli.
+- Overlap + Cross disimpan sebagai dua bit lama sekaligus (0x300), jadi tidak perlu data baru di save. Di game tanpa patch, save itu terbaca sebagai keduanya menyala.
+- Saat menyala: pemain sayap memakai tingkat crossing "sering" dan "dari dekat garis gawang" (pengaturan bawaan mesin); nilai pilihan crossing ×2,5 bila jarak ke garis gawang ≤ 17 m dan di luar lebar kotak penalti, ×0,25 bila masih lebih jauh dari 17 m. Angka pengali = perkiraan.
+- SHA-256 v15 `8eb36671…56b6`. Emulasi: tiga tombol, ringkasan, tingkat crossing 3.300 pemain, nilai aksi dua arah serang, dan uji v13 diulang: 0 gagal. Belum diuji di game.
+
 ### Menunggu dari Bacad
-- Uji libgame v14 (sudah berisi v13): Attack → nyalakan Early Crosses + Look For Overlap, matikan Work Into Box, lalu bandingkan jumlah crossing di statistik pertandingan.
-- Uji isi v13 (lewat v14): tiga tombol di kiri lapangan (letak, ukuran tulisan, ketuk); IGE pemain → Attributes → Relationships (ubah, Confirm, cek garis di Tactics); Edit Staff untuk pelatih, scout, physio, dan manajer (baris baru, Confirm, buka lagi).
+- Uji libgame v15 (sudah berisi v13; v14 tidak perlu): Attack → foto baris tiga tombol, nyalakan Overlap + Cross, matikan Work Into Box, lalu lihat letak dan jumlah crossing di pertandingan.
+- Uji isi v13 (lewat v15): tiga tombol di kiri lapangan (letak, ukuran tulisan, ketuk); IGE pemain → Attributes → Relationships (ubah, Confirm, cek garis di Tactics); Edit Staff untuk pelatih, scout, physio, dan manajer (baris baru, Confirm, buka lagi).
 - Foto daftar pilihan role di Tactics untuk DC, DR, DMC, dan AMR, untuk memastikan enam nama role bertanda (?).
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.
 - ~~Foto halaman Tactics → Shape, Defence, dan Attack~~: diterima (poin 125). Berikutnya: save yang diekspor dengan pilihan yang sama seperti di foto, untuk mencocokkan bit lainnya.

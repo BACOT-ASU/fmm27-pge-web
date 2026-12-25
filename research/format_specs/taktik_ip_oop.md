@@ -57,7 +57,9 @@ Sumber: pembacaan kode dan emulasi (log 115, 117). Belum ada bagian yang diuji d
 - Bit 16/17/18 kata itu = crossing jarang/biasa/sering (LIKELY: naik oleh Early Crosses, naik untuk bek sayap oleh Look For Overlap, turun oleh Work Into Box). Bit 19–21 = kelompok crossing kedua, 22–26 = sasaran crossing (LIKELY).
 - Pilihan aksi: jenis di +0xb4, nilai di +0x9c; nilai tertinggi menang (`0x2db1d8c`). Pengali nilai: `0x2e79918(pemain, …, pilihan x4)`. Jenis 6, 7, 8, 18 = crossing (LIKELY), 10–14 = tembakan (LIKELY).
 - Pemain+0x140 = letak menyamping, +0x144 = letak memanjang, dalam meter dari tengah lapangan (LIKELY).
-- Patch v14 (belum diuji di game): `0x13860c8` tidak menghapus bit pasangannya; `0x2f4535c` memaksa bit 18 untuk pemain sayap; tiga pemanggil `0x2e79918` mengalikan nilai crossing 2,5 bila instruksi 9 dan 25 menyala dan |letak menyamping| ≥ 20,13 m.
+- Bit 20 = crossing dari jauh (dipakai Early Crosses), bit 21 = dari dekat garis gawang (LIKELY: `0x2da6f38` menilai jarak ke garis gawang < 6 m naik, > 12 m turun; `0x2e06170` menggiring ke garis gawang). Pemain+0x2cd = 1: tim menyerang ke arah plus. Setengah panjang lapangan: [[pemain+0x280]+0x153e8]+0x27c.
+- Tombol halaman Attack: `0xf44a30` (halaman, tabel, kolom, baris, teks, id 0x3f7, nilai, gaya ujung 0/1/2, menyala, lebar); ketukan diolah di `0x13860a8`.
+- Patch v15 (belum diuji di game): tombol ketiga bernilai 0x300 (B 8 + B 9). Kalau 9 dan 25 menyala: `0x2f4535c` memaksa bit 18 dan `0x2f4568c` memaksa bit 21 untuk pemain sayap; tiga pemanggil `0x2e79918` mengalikan nilai crossing 2,5 (≤ 17 m dari garis gawang dan |menyamping| ≥ 20,13 m) atau 0,25 (> 17 m).
 
 ## Patch v12: fase di halaman Tactics (log 138–140; tab v10/v11 tidak muncul, v12 oke di game)
 Sejak v13 (log 142, belum diuji di game) fase dipilih lewat tiga tombol di jalur kiri lapangan (id 0x134, nilai 0x6b00–0x6b02), bukan lewat tab Formation.
