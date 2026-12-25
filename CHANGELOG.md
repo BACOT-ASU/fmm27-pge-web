@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-25 — Formasi dasar bisa diedit
+- Editor formasi: formasi dasar klub dan timnas bisa diubah; pemain dan perannya ikut pindah (`writeBase`, `findRoles`). Tidak butuh patch game. Belum diuji di game.
+
 ## 2026-12-25 — Formasi dasar, menyerang, bertahan (percobaan)
 - Editor formasi: dasar tampil pertama (hanya dilihat), menyerang dan bertahan bisa diatur. Edit formasi dasar dihapus karena bisa membuat pemain salah tempat (`tacticGrid.ts` dihapus).
 - `patch_libgame_formasi_oop.py` ditulis ulang (libgame v7, belum diuji di game). Menggantikan v6, yang formasinya terhapus saat save dimuat.

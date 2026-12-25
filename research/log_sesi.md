@@ -856,7 +856,15 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - libgame v7 (dari v5) SHA-256 `32449157fa075d4e6a986fa390d6f5cd8cc7c29bdc85f18dbfa0422771d3bc59`, 150 instruksi. Emulasi: 165 slot pertandingan, 60 pindah posisi, 12 taktik asli dimuat sama dengan v5, 5 formasi berkode bertahan sesudah dimuat; 0 gagal. Formasi contoh Bacad yang diedit lewat browser dibaca mesin sesuai (menyerang dan bertahan). Belum diuji di game.
 - Aplikasi: tampilan Formasi dasar / Menyerang / Bertahan / Semua; garis contoh Bacad 18 / 16 / 20. Simpan hanya mengubah 22 byte.
 
+### 124. Formasi dasar bisa diedit di aplikasi (25 Des)
+- Permintaan Bacad: aplikasi juga bisa mengedit formasi dasar. Editor lama dihapus di poin 123 karena pemuat game mengurutkan slot tanpa memindahkan pemain.
+- Temuan (kode + save contoh): data per slot ada di tiga tempat. (1) Taktik. (2) Susunan pemain: tabel per klub, 1 byte + 26 × u32 (20 pemain terpilih + 6 pengambil bola mati); saat save dimuat `0x15b6028` mengisi nomor slot tiap pemain (`+0x26` klub, `+0x27` timnas) dari tabel ini. (3) Peran: 11 × 3 byte + nama taktik 26 byte, dicari lewat 10 huruf pertama nama taktik (`0x1831928`); peran yang tidak sah untuk posisinya diganti game dengan bawaan (`0x1832c0c`, `0x18327e4`).
+- Aplikasi memindahkan ketiganya dengan urutan slot milik game (`0x159baa0`): GK, D, DM, M, AM, ST; dalam satu garis R, L, CR, C, CL. Fase menyerang/bertahan yang belum dibedakan ikut formasi dasar.
+- Uji: 36 formasi acak dimuat pemuat asli (libgame v5 dan v7) tanpa berubah urutan; hasil aplikasi = skrip Python (klub dan timnas); edit lewat browser hanya mengubah tiga tempat itu. Belum diuji di game.
+- Tidak butuh libgame v7. Belum diketahui: arti byte depan tabel susunan untuk klub pengguna (nilainya nomor formasi bawaan, 2 = 4-1-2-2-1); tidak diubah.
+
 ### Menunggu dari Bacad
+- Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.
 - Foto halaman Tactics → Shape, Defence, dan Attack untuk taktik klub (dan pilihan yang muncul saat tiap kotak diketuk), untuk menamai bit instruksi.
 - Uji libgame v7 dengan save yang formasinya diatur di aplikasi: (1) Tactics dan layar sebelum pertandingan menampilkan formasi dasar, (2) pertandingan jalan tanpa crash dan pemain berpindah saat menyerang/bertahan, (3) ekspor save sesudahnya.
 - Uji libgame v5 (garis dua arah) dan trait staf hasil edit; foto Trainable Player Traits milik Farid Ridwan, Ibnu Abas, Muhammad Yasir, Satria Tama untuk mencocokkan nama.

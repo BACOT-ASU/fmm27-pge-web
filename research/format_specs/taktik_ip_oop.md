@@ -21,7 +21,13 @@ Sumber: pembacaan kode dan emulasi (log 115, 117). Belum ada bagian yang diuji d
 
 ## Pemuat save menghitung ulang posisi (emulasi, VERIFIED)
 - Pemuat `0x159dc2c` diakhiri `0x159baa0` → 11 × `0x159ca30`: posisi dasar DAN posisi kedua dihitung ulang dari titik grid, lalu slot diurutkan (GK, D, DM, M, AM, ST; dalam satu garis R, L, CR, C, CL).
-- Akibatnya posisi kedua dari patch v6 terhapus setiap save dimuat (v6 tidak berguna), dan mengubah formasi dasar lewat aplikasi bisa menggeser slot sehingga pemain salah tempat (susunan 11 pemain disimpan terpisah). Karena itu formasi dasar hanya dilihat di aplikasi.
+- Akibatnya posisi kedua dari patch v6 terhapus setiap save dimuat (v6 tidak berguna), dan mengubah formasi dasar lewat aplikasi bisa menggeser slot sehingga pemain salah tempat (susunan 11 pemain disimpan terpisah).
+
+## Mengubah formasi dasar di save (log 124)
+- Data per slot yang harus pindah bersama, urut slot game: taktik (posisi +36, kedua +69, grid +91, 11 × u64 +1163, 11 byte +1251), 11 × u32 susunan pemain, dan 11 × 3 byte peran.
+- Tabel susunan: u16 jumlah klub, lalu per klub 1 byte nomor formasi bawaan + 20 × u32 pemain + 6 × u32. Tepat sebelumnya ada 21 taktik bawaan (3-4-3 … 5-4-1).
+- Daftar peran (`0x182fc4c`): u8 jumlah + n × (11 × [peran, 2 byte lain] + nama 26 byte) untuk klub, lalu daftar yang sama untuk timnas. Peran sah per posisi: `0x1832c0c`.
+- Kode: `writeBase`, `findRoles` di `src/core/formats/save/tactics.ts`; `set_base` di `scripts/save/taktik_fms.py`.
 
 ## Patch v7: formasi dasar, menyerang, bertahan (log 123)
 - Skrip: `scripts/unlock/patch_libgame_formasi_oop.py` (masukan libgame v5). Emulasi lolos, di game BELUM diuji.

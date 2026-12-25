@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react';
 import { readChemistry, savePersonName, type SaveFms } from '../../core/formats/save/saveFms';
-import { canLink, findLineup, findUserTactics, formationError, LINE_ORDER, readTactic, SIDE_ORDER, writePhases } from '../../core/formats/save/tactics';
+import { canLink, findLineup, findRoles, findUserTactics, formationError, LINE_ORDER, readTactic, SIDE_ORDER, writeFormations } from '../../core/formats/save/tactics';
 import { Btn, errText, Msg } from '../common';
 
-type Phase = 'attack' | 'defend';
-type Shape = 'base' | Phase;
+type Shape = 'base' | 'attack' | 'defend';
 type View = Shape | 'all';
 const TITLE: Record<Shape, string> = { base: 'Formasi dasar', attack: 'Menyerang (dengan bola)', defend: 'Bertahan (tanpa bola)' };
 const SHAPES: Shape[] = ['base', 'attack', 'defend'];
@@ -57,29 +56,34 @@ function Pitch({ label, shown, ghost, lines, names, pick, onTap }: { label: stri
   );
 }
 
-/** Formasi dasar (hanya dilihat), menyerang, dan bertahan dari taktik di save, dengan garis relasi yang mengikuti posisi. */
+/** Formasi dasar, menyerang, dan bertahan dari taktik di save, dengan garis relasi yang mengikuti posisi. */
 export function FormationPanel({ save, chem, club, national, onSaved }: { save: SaveFms; chem: number; club: number[]; national: number[]; onSaved: () => void }) {
   const [side, setSide] = useState<0 | 1>(0);
   const [view, setView] = useState<View>('base');
-  const [draft, setDraft] = useState<Partial<Record<Phase, string[]>>>({});
-  const [pick, setPick] = useState<{ phase: Phase; slot: number } | null>(null);
+  const [draft, setDraft] = useState<Partial<Record<Shape, string[]>>>({});
+  const [pick, setPick] = useState<{ phase: Shape; slot: number } | null>(null);
   const [msg, setMsg] = useState<{ t: string; k: 'ok' | 'err' } | null>(null);
-  // isi save diubah di tempat; edit lain bisa menggesernya, jadi pencarian diulang kalau ukurannya berubah
+  // isi save diubah di tempat; edit lain bisa menggesernya, jadi pencarian diulang kalau ukurannya berubah atau formasi disimpan
   const size = save.bytes.length;
-  const tactics = useMemo(() => findUserTactics(save), [save, size]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [saved, setSaved] = useState(0);
+  const tactics = useMemo(() => findUserTactics(save), [save, size, saved]); // eslint-disable-line react-hooks/exhaustive-deps
   const squadKey = (side ? national : club).join();
   const mainKey = tactics[side]?.main.join() ?? '';
-  const lineup = useMemo(
+  const found = useMemo(
     () => (mainKey ? findLineup(save, squadKey.split(',').map(Number), mainKey.split(',')) : null),
-    [save, size, squadKey, mainKey], // eslint-disable-line react-hooks/exhaustive-deps
+    [save, size, saved, squadKey, mainKey], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const offset = tactics[side]?.offset ?? -1;
   const tactic = readTactic(save.bytes, offset);
   if (!tactic) return <p className="mt-2 text-xs text-amber-300">Taktikmu tidak ditemukan di save ini.</p>;
 
-  const main = tactic.main;
-  const forms: Record<Shape, string[]> = { base: main, attack: draft.attack ?? tactic.attack, defend: draft.defend ?? tactic.defend };
-  const dirty = !!draft.attack || !!draft.defend;
+  const lineup = found?.players;
+  const main = draft.base ?? tactic.main;
+  // fase yang belum dibedakan mengikuti formasi dasar
+  const phaseOf = (k: 'attack' | 'defend') => draft[k] ?? (tactic[k].join() === tactic.main.join() ? main : tactic[k]);
+  const forms: Record<Shape, string[]> = { base: main, attack: phaseOf('attack'), defend: phaseOf('defend') };
+  const dirty = SHAPES.some((k) => draft[k]);
+  const baseEditable = (found?.offset ?? -1) >= 0;
   const surname = (i: number) => (!lineup ? main[i]! : lineup[i]! < 0 ? '(kosong)' : (savePersonName(save, lineup[i]!).split(' ').pop() ?? ''));
   const slotOf = new Map(lineup?.map((p, i) => [p, i]) ?? []);
   const pairs = chem < 0 ? [] : readChemistry(save, chem).filter((p) => p.value >= YELLOW && slotOf.has(p.a) && slotOf.has(p.b));
@@ -89,8 +93,8 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
     return canLink(a, b, f) ? [{ a, b, value: p.value }] : [];
   });
   const names = main.map((_, i) => surname(i));
-  const change = (phase: Phase, f: string[]) => { setDraft((d) => ({ ...d, [phase]: f })); setPick(null); setMsg(null); };
-  function tap(phase: Phase, pos: string) {
+  const change = (phase: Shape, f: string[]) => { setDraft((d) => ({ ...d, [phase]: f })); setPick(null); setMsg(null); };
+  function tap(phase: Shape, pos: string) {
     const f = forms[phase];
     const there = f.indexOf(pos);
     if (pick?.phase !== phase) { if (there > 0) setPick({ phase, slot: there }); return; }
@@ -102,10 +106,12 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
   }
   function apply() {
     try {
-      writePhases(save, offset, forms.attack, forms.defend);
+      const roles = draft.base ? findRoles(save, tactic!.name, side) : -1;
+      writeFormations(save, offset, forms, found?.offset ?? -1, roles);
       setDraft({});
+      setSaved((n) => n + 1);
       onSaved();
-      setMsg({ t: 'Formasi disimpan. Unduh di bawah.', k: 'ok' });
+      setMsg({ t: `Formasi disimpan. Unduh di bawah.${draft.base && roles < 0 ? ' Peran pemain untuk taktik ini tidak ditemukan, jadi cek perannya di game.' : ''}`, k: 'ok' });
     } catch (e) {
       setMsg({ t: errText(e), k: 'err' });
     }
@@ -117,7 +123,7 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
   return (
     <div className="mt-3 rounded-lg border border-slate-800 p-3">
       <h4 className="text-xs font-semibold text-slate-400">Formasi dasar, menyerang, dan bertahan</h4>
-      <p className="mt-1 text-xs text-amber-300">Percobaan: butuh libgame v7. Belum diuji di game, simpan dulu save aslinya.</p>
+      <p className="mt-1 text-xs text-amber-300">Percobaan, belum diuji di game: simpan dulu save aslinya. Menyerang dan bertahan butuh libgame v7; formasi dasar tidak.</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <Btn kind={side === 0 ? 'primary' : undefined} onClick={() => choose(0)}>Taktik klub</Btn>
         <Btn kind={side === 1 ? 'primary' : undefined} onClick={() => choose(1)}>Taktik timnas</Btn>
@@ -133,8 +139,8 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
           return (
             <div key={k}>
               <p className="mb-1 text-xs font-semibold text-slate-300">{TITLE[k]}{lineup ? ` · ${lines.length} garis relasi` : ''}</p>
-              <Pitch label={TITLE[k]} shown={forms[k]} ghost={k === 'base' ? null : main} lines={lines} names={names} pick={pick?.phase === k ? pick.slot : null} onTap={k === 'base' ? null : (p) => tap(k, p)} />
-              {k === 'base' && <p className="mt-1 text-xs text-slate-500">Tampil di Tactics dan sebelum pertandingan. Diatur di game, bukan di sini.</p>}
+              <Pitch label={TITLE[k]} shown={forms[k]} ghost={k === 'base' ? null : main} lines={lines} names={names} pick={pick?.phase === k ? pick.slot : null} onTap={k === 'base' && !baseEditable ? null : (p) => tap(k, p)} />
+              {k === 'base' && <p className="mt-1 text-xs text-slate-500">Tampil di Tactics dan sebelum pertandingan. {baseEditable ? 'Pemain ikut pindah ke posisi barunya. Peran yang tidak cocok dengan posisi baru diganti game dengan peran bawaan.' : 'Tidak bisa diubah di sini karena susunan 11 pemain tidak ditemukan.'}</p>}
               {k !== 'base' && (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {k === 'defend' && <Btn onClick={() => change('defend', dropped)} disabled={dropped.join() === main.join()}>Sayap turun ke tengah</Btn>}
@@ -146,18 +152,12 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
         })}
       </div>
       {!lineup && <p className="mt-1 text-xs text-slate-400">Susunan 11 pemain tidak ditemukan, jadi garis relasi tidak digambar.</p>}
-      {view !== 'base' && (
-        <>
-          <p className="mt-2 text-xs text-slate-400">{pick === null ? 'Ketuk pemain, lalu ketuk tempat barunya. Ketuk pemain lain untuk bertukar.' : `${names[pick.slot]} dipilih. Ketuk tempat barunya.`}</p>
-          <p className="mt-1 text-xs text-slate-500">Kuning = posisi di formasi dasar. Untuk menyerang: winger melebar di STL/STR, inside forward masuk di STCL/STCR. Pemain yang pindah dari posisi dasar memakai peran bawaan posisi barunya.</p>
-        </>
-      )}
-      {(view !== 'base' || dirty) && (
-        <div className="mt-2 flex flex-wrap gap-2">
-          <Btn onClick={() => { setDraft({}); setPick(null); setMsg(null); }} disabled={!dirty}>Batalkan</Btn>
-          <Btn kind="primary" onClick={apply} disabled={!dirty || formationError(forms.attack) !== null || formationError(forms.defend) !== null}>Simpan formasi</Btn>
-        </div>
-      )}
+      {(view !== 'base' || baseEditable) && <p className="mt-2 text-xs text-slate-400">{pick === null ? 'Ketuk pemain, lalu ketuk tempat barunya. Ketuk pemain lain untuk bertukar.' : `${names[pick.slot]} dipilih. Ketuk tempat barunya.`}</p>}
+      {view !== 'base' && <p className="mt-1 text-xs text-slate-500">Kuning = posisi di formasi dasar. Untuk menyerang: winger melebar di STL/STR, inside forward masuk di STCL/STCR. Pemain yang pindah dari posisi dasar memakai peran bawaan posisi barunya.</p>}
+      <div className="mt-2 flex flex-wrap gap-2">
+        <Btn onClick={() => { setDraft({}); setPick(null); setMsg(null); }} disabled={!dirty}>Batalkan</Btn>
+        <Btn kind="primary" onClick={apply} disabled={!dirty || SHAPES.some((k) => formationError(forms[k]) !== null)}>Simpan formasi</Btn>
+      </div>
       <Msg text={msg?.t ?? null} kind={msg?.k} />
     </div>
   );

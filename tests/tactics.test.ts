@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { findNationalSquads, parseSaveFms, savePersonName, type SaveFms } from '../src/core/formats/save/saveFms';
-import { canLink, findLineup, findUserTactics, formationError, writePhases } from '../src/core/formats/save/tactics';
+import { canLink, findLineup, findRoles, findUserTactics, formationError, slotOrder, writeFormations, writePhases } from '../src/core/formats/save/tactics';
 import { pythonAvailable, runPythonJson, samplePath, sha256 } from './helpers';
 
 const F41221 = 'GK DR DL DCR DCL DMC MCR MCL AMR AML STC'.split(' ');
@@ -46,6 +46,40 @@ describe('taktik di save — data sintetis', () => {
     dv.setUint16(100 + 69 + 16, 0xffff, true);
     expect(findUserTactics(s)[0]!.defend).toEqual(F41221);
   });
+  it('formasi dasar: taktik, susunan, dan peran pindah bersama, urut seperti game', () => {
+    const s = make();
+    const [lineup, roles] = [2700, 2800];
+    const b = s.bytes;
+    const dv = new DataView(b.buffer);
+    b.fill(0, 2799, 3000); // daftar klub 1 taktik, lalu daftar timnas kosong
+    b[2799] = 1;
+    b.set(new TextEncoder().encode('4-1-2-2-1'), roles + 33);
+    for (let i = 0; i < 11; i++) {
+      dv.setUint32(lineup + i * 4, 500 + i, true);
+      b.set([i, 0, 255], roles + i * 3);
+      b[100 + 1251 + i] = i;
+    }
+    expect(findRoles(s, '4-1-2-2-1', 0)).toBe(roles);
+    expect(findRoles(s, '4-1-2-2-1', 1)).toBe(-1);
+    const before = b.slice();
+    writeFormations(s, 100, { base: F41221, attack: F41221, defend: F41221 }, lineup, roles);
+    expect(b).toEqual(before);
+    // DR naik ke MR, AML bertukar dengan STC: urutan baru GK DL DCR DCL DMC MR MCR MCL AMR AML STC
+    const base = 'GK MR DL DCR DCL DMC MCR MCL AMR STC AML'.split(' ');
+    const order = [0, 2, 3, 4, 5, 1, 6, 7, 8, 10, 9];
+    expect(slotOrder(base)).toEqual(order);
+    expect(() => writeFormations(s, 100, { base, attack: base, defend: base }, -1, roles)).toThrow();
+    expect(b).toEqual(before);
+    writeFormations(s, 100, { base, attack: base, defend: F41221 }, lineup, roles);
+    const t = findUserTactics(s)[0]!;
+    expect(t.main).toEqual(order.map((i) => base[i]));
+    expect(t.attack).toEqual(t.main);
+    expect(t.defend).toEqual(order.map((i) => F41221[i]));
+    for (let k = 0; k < 11; k++) {
+      expect(dv.getUint32(lineup + k * 4, true)).toBe(500 + order[k]!);
+      expect([b[roles + k * 3], b[100 + 1251 + k]]).toEqual([order[k], order[k]]);
+    }
+  });
   it('formasi tidak sah ditolak', () => {
     const s = make();
     expect(formationError(F4141)).toBeNull();
@@ -70,10 +104,10 @@ describe.skipIf(!sample)('taktik (save asli)', () => {
     const t = findUserTactics(s);
     expect(t.map(({ offset, main, attack, defend }) => ({ offset, main, attack, defend }))).toEqual(runPythonJson('taktik_json.py', [sample!]));
     const own = s.people.flatMap((r, i) => (r.playerIndex >= 0 && r.clubIndex === 7053 ? [i] : []));
-    const names = (l: number[] | null) => l?.map((i) => (i < 0 ? '-' : savePersonName(s, i).split(' ').pop()));
-    expect(names(findLineup(s, own, t[0]!.main))).toEqual('Yudo Feriawan Saihitua Suharto - Zamorano Furqon Ayaramatan Agong Herlian Rishandy'.split(' '));
+    const names = (l: number[] | undefined) => l?.map((i) => (i < 0 ? '-' : savePersonName(s, i).split(' ').pop()));
+    expect(names(findLineup(s, own, t[0]!.main)?.players)).toEqual('Yudo Feriawan Saihitua Suharto - Zamorano Furqon Ayaramatan Agong Herlian Rishandy'.split(' '));
     const nation = findNationalSquads(s, s.people[own[0]!]!.nation)[0]!;
-    expect(names(findLineup(s, nation, t[1]!.main))).toEqual('Yudo Wandik Gemilang Anam Idzes Kubia Alamsyah Ayaramatan Novangga Dusay Eriono'.split(' '));
+    expect(names(findLineup(s, nation, t[1]!.main)?.players)).toEqual('Yudo Wandik Gemilang Anam Idzes Kubia Alamsyah Ayaramatan Novangga Dusay Eriono'.split(' '));
     writePhases(s, t[0]!.offset, ATTACK, DEFEND);
     expect(t[0]!.main).toEqual(F41221);
     const p = t[0]!.offset + 69;
@@ -81,5 +115,26 @@ describe.skipIf(!sample)('taktik (save asli)', () => {
     expect(sha256(s.bytes.subarray(p + 22))).toBe(sha256(orig.subarray(p + 22)));
     writePhases(s, t[0]!.offset, F41221, F41221);
     expect(sha256(s.bytes)).toBe(sha256(orig));
+  }, 60000);
+  it.skipIf(!pythonAvailable)('formasi dasar klub dan timnas: sama dengan Python, hanya taktik, susunan, dan peran yang berubah', () => {
+    const orig = new Uint8Array(readFileSync(sample!));
+    const s = parseSaveFms(orig.slice());
+    const t = findUserTactics(s);
+    const own = s.people.flatMap((r, i) => (r.playerIndex >= 0 && r.clubIndex === 7053 ? [i] : []));
+    const squads = [own, findNationalSquads(s, s.people[own[0]!]!.nation)[0]!];
+    const bases = ['GK MR DL DCR DCL DMC MCR MCL AMR STC AML', 'GK DL DR DCL DCR DMC MCR MCL AMCR AMCL STC'];
+    const places = ([0, 1] as const).map((k) => [findLineup(s, squads[k]!, t[k]!.main)!.offset, findRoles(s, t[k]!.name, k)] as const);
+    const golden = runPythonJson<string[]>('taktik_dasar_json.py', [sample!, ...bases.flatMap((b, k) => [['klub', 'timnas'][k]!, b, String(places[k]![0])])]);
+    bases.forEach((text, k) => {
+      const base = text.split(' ');
+      const [lineup, roles] = places[k]!;
+      expect(roles).toBeGreaterThan(0);
+      const at = t[k]!.offset;
+      writeFormations(s, at, { base, attack: base, defend: base }, lineup, roles);
+      expect(sha256(s.bytes)).toBe(golden[k]);
+      expect(findLineup(s, squads[k]!, base)?.offset).toBe(lineup);
+      for (const [o, len] of [[at, 1262], [lineup, 44], [roles, 33]] as const) s.bytes.set(orig.subarray(o, o + len), o);
+      expect(sha256(s.bytes)).toBe(sha256(orig));
+    });
   }, 60000);
 });

@@ -3,6 +3,7 @@
 
 Pakai: taktik_fms.py <save.fms> [--json]
        taktik_fms.py <save.fms> <keluar.fms> klub|timnas "GK DR DL ..." "GK DR DL ..."   (menyerang, bertahan; urut slot)
+       taktik_fms.py <save.fms> <keluar.fms> klub|timnas dasar "GK DR DL ..." <letak susunan 11 pemain>
 Susunan: penanda 76 b9 f4 07, nama 32 byte, 11 x u16 posisi dasar (+36), 11 byte (+58), 11 x u16 posisi kedua (+69).
 Posisi kedua berkode (libgame v7): 0x8000 | menyerang | bertahan << 6, masing-masing garis (0-4) | sisi (0-4) << 3.
 """
@@ -35,6 +36,77 @@ def read(d, o):
     return {'offset': o, 'main': main, 'attack': phases[0], 'defend': phases[1]}
 
 
+ROLE_LEN = 11 * 3 + 26
+
+
+def role_list_end(d, o):
+    n, end = d[o], o + 1 + d[o] * ROLE_LEN
+    if n > 30 or end > len(d):
+        return -1
+    for p in range(o + 1, end, ROLE_LEN):
+        name = d[p + 33:p + ROLE_LEN]
+        text = name.rstrip(b'\0')
+        if not text or min(text) < 0x20 or max(d[p:p + 33:3]) > 34:
+            return -1
+    return end
+
+
+def find_roles(d, name, side):
+    """Letak 11 x 3 byte peran untuk taktik `name` (side 0 klub, 1 timnas); game membandingkan 10 huruf pertama."""
+    key = (name + b'\0' * 10)[:10] if len(name) < 10 else name[:10]
+    hits, o = set(), d.find(key)
+    while o >= 0:
+        for k in range(30):  # mundur ke awal daftar
+            start = o - 33 - k * ROLE_LEN - 1
+            if start < 0:
+                break
+            if d[start] > k and role_list_end(d, start) >= 0:
+                first = next((p for p in range(start + 1, start + 1 + d[start] * ROLE_LEN, ROLE_LEN) if d[p + 33:p + 43] == key), -1)
+                nxt = role_list_end(d, start)
+                if side == 0 and role_list_end(d, nxt) >= 0:
+                    hits.add(first)
+                if side == 1 and any(d[q] and role_list_end(d, q) == start for q in range(start - 1 - 30 * ROLE_LEN, start, 1) if q >= 0 and (start - q - 1) % ROLE_LEN == 0):
+                    hits.add(first)
+        o = d.find(key, o + 1)
+    return hits.pop() if len(hits) == 1 else -1
+
+
+ORDER = ['D', 'DM', 'M', 'AM', 'ST']
+
+
+def rank(p):
+    side = next((s for s in ('CR', 'CL', 'C', 'R', 'L') if p.endswith(s)), '')
+    return (-1, 0) if p == 'GK' else (ORDER.index(p[:-len(side)]), ('R', 'L', 'CR', 'C', 'CL').index(side))
+
+
+def set_base(d, t, side, pos, lineup):
+    """Formasi dasar baru; semua data per slot diurutkan seperti pemuat game (0x159baa0). Titik grid diambil dari taktik lain di save."""
+    o, out = t['offset'], bytearray(d)
+    grid, q = {}, d.find(MAGIC)
+    while q >= 0:
+        x = read(d, q)
+        if x:
+            for i, p in enumerate(x['main']):
+                grid.setdefault(p, d[q + 91 + i * 96:q + 91 + (i + 1) * 96])
+        q = d.find(MAGIC, q + 1)
+    for i, p in enumerate(pos):
+        if p != t['main'][i]:
+            if p not in grid:
+                raise SystemExit(f'titik grid {p} tidak ada di save ini; pakai aplikasi web')
+            struct.pack_into('<H', out, o + MAIN + i * 2, CODE[p])
+            out[o + 91 + i * 96:o + 91 + (i + 1) * 96] = grid[p]
+    order = sorted(range(11), key=lambda i: rank(pos[i]))
+    name = d[o + 4:o + 36].split(b'\0')[0]
+    roles = find_roles(d, name, side)
+    for a, n in ((o + MAIN, 2), (o + SECOND, 2), (o + 91, 96), (o + 1163, 8), (o + 1251, 1), (lineup, 4), (roles, 3)):
+        if a >= 0:
+            old = bytes(out[a:a + 11 * n])
+            out[a:a + 11 * n] = b''.join(old[i * n:(i + 1) * n] for i in order)
+    if t['attack'] == t['defend'] == t['main']:  # fase yang belum dibedakan ikut dasar
+        out[o + SECOND:o + SECOND + 22] = out[o + MAIN:o + MAIN + 22]
+    return bytes(out)
+
+
 def user_tactics(d):
     hits, q = [], -1
     while (q := d.find(MAGIC, q + 1)) >= 0:
@@ -51,6 +123,11 @@ def main(a):
     t = user_tactics(d)
     if a[1:] == ['--json']:
         print(json.dumps(t))
+    elif len(a) == 6 and a[3] == 'dasar':
+        side, pos = ('klub', 'timnas').index(a[2]), a[4].split()
+        if len(pos) != 11 or len(set(pos)) != 11 or pos[0] != 'GK' or any(p not in CODE for p in pos):
+            raise SystemExit('formasi harus 11 posisi berbeda, GK di depan')
+        open(a[1], 'wb').write(set_base(d, t[side], side, pos, int(a[5])))
     elif len(a) == 5:
         att, dfn = a[3].split(), a[4].split()
         for pos in (att, dfn):
