@@ -784,6 +784,10 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Diuji: 69 instruksi berubah, sesuai daftar; emulasi pembungkus title: daftar kosong/terisi 2/penuh → selalu 15 title. BELUM diuji di game.
 - Bacad belum memasang title v5 dan minta satu zip: `patch_karier_baru_libgame_v4_title_v5.zip` = `lib/arm64-v8a/libgame.so` v4 (3536e24d…2e2b) + `assets/data/game/manager_titles.fmf` v5 (622a8f4f…f419). Menggantikan zip libgame v3.
 
+### 112. Hasil uji Bacad: karier baru oke (25 Des)
+- Bacad membuka karier baru setelah kiriman log 111 dan melaporkan "sudah oke". Halaman mulai karier (libgame v4) = berhasil di game.
+- Laporan bersifat umum, tanpa foto. Belum dilaporkan terpisah: efek tiap opsi di dalam karier dan title v5 (The Professor) setelah bermain.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).

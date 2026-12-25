@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2026-12-25 — Manager Profile karier baru terbuka
-- `scripts/unlock/patch_libgame_unlockables.py`: Coaching Badge, Style, Reputation, dan Manager Titles terbuka saat membuat manajer baru (libgame v4). Belum diuji di game.
+- `scripts/unlock/patch_libgame_unlockables.py`: Coaching Badge, Style, Reputation, dan Manager Titles terbuka saat membuat manajer baru (libgame v4). Diuji Bacad: karier baru oke.
 
 ## 2026-12-25 — Unlockables terbuka
 - `scripts/unlock/patch_libgame_unlockables.py`: Additional Options terbuka sejak awal karier (libgame v3).
