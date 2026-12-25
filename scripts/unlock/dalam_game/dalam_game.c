@@ -1,0 +1,154 @@
+// Fitur tambahan di dalam game untuk libgame.so 27.1.0 versi Netflix (log 138). Dirakit oleh ../patch_libgame_dalam_game.py.
+//  A. IGE pemain, tab Attributes: 17 baris tambahan (tinggi, berat, 7 atribut tersembunyi, 8 kepribadian).
+//  B. Tactics: tab pertama bisa diketuk untuk berganti formasi dasar / In Possession / Out of Possession, dan pemain bisa digeser per fase.
+typedef unsigned char u8; typedef signed char s8; typedef unsigned short u16; typedef short s16;
+typedef unsigned int u32; typedef unsigned long u64; typedef void *str;  // string game = satu pointer
+
+// fungsi dan data game (alamatnya diberikan ke linker)
+extern void *g_new(u64); extern void g_text(str *, const char *, int); extern void g_text_free(str *);
+extern void *g_font(void *, const char *, void *); extern void *g_label(void *, int, int, str *, void *);
+extern void g_columns(void *, int, const u16 *); extern void *g_cell(void *, int, int); extern void g_set_text(void *, str *);
+extern void g_adjuster(void *, void *, int, int, str *, u32, u32, int, u64, u64, u64, u64, u64, u64, u64, u64, u64);
+extern void g_check_text(void *, void *, int); extern int g_confirm(u8 *); extern int g_changed(u8 *);
+extern void g_ige_page(void *, void *, int, u64, int, int);
+extern void g_set_position(u8 *, int, int, int); extern void g_role_reset(void *, void *, void *, void *, int); extern int g_same_tactic(u8 *, u8 *);
+extern u64 g_tactics_event(void *, u8 *, u64, u64);
+extern void g_button(void *, int, int, int, int, void *, str *, str *, void *, u64, u64, u64); extern void g_button_scale(void *);
+extern void *g_styles_got, *g_no_sound_got; extern u32 *g_colour1_got, *g_colour2_got; extern const char g_font_left[]; extern const u16 g_ige_widths[];
+
+#define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
+
+// ---------- A. IGE ----------
+enum { ROWS = 17, FIRST_ID = 0x18, FIRST_ROW = 12 };
+static const char LABEL[ROWS][16] = {"Height (cm)", "Weight (kg)", "Injury Prone", "Consistency", "Big Matches", "Versatility", "Set Pieces", "Penalties", "Flair",
+                                     "Adaptability", "Ambition", "Determination", "Loyalty", "Pressure", "Professional.", "Sportsmanship", "Temperament"};
+static const u8 OFFSET[ROWS] = {0x1e, 0x20, 0x61, 0x63, 0x60, 0x62, 0x64, 0x65, 0x66, 0x71, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78};
+static struct { u8 *page, *person; u32 changed; s16 value[ROWS]; } ige;
+
+static int low(int i) { return i == 0 ? 140 : i == 1 ? 45 : 1; }
+static int high(int i) { return i == 0 ? 220 : i == 1 ? 130 : 20; }
+static u8 *slot(u8 *page, int i) { return (i < 9 ? PTR(page, 0x738) : PTR(page, 0x730)) + OFFSET[i]; }
+
+static void load(u8 *page) {
+    if (ige.page == page && ige.person == PTR(page, 0x730)) return;
+    ige.page = page; ige.person = PTR(page, 0x730); ige.changed = 0;
+    for (int i = 0; i < ROWS; i++) ige.value[i] = i < 2 ? *(s16 *)slot(page, i) : *(s8 *)slot(page, i);
+}
+
+static void number(str *out, int v) {
+    char b[8]; int n = 0;
+    if (v < 0) { b[n++] = '-'; v = -v; }
+    if (v >= 100) b[n++] = '0' + v / 100 % 10;
+    if (v >= 10) b[n++] = '0' + v / 10 % 10;
+    b[n++] = '0' + v % 10; b[n] = 0;
+    g_text(out, b, -1);
+}
+
+void ige_new_page(void *page, void *a, int b, u64 c, int d, int e) { ige.page = 0; ige.changed = 0; g_ige_page(page, a, b, c, d, e); }
+
+void ige_rows(u8 *page, void *checkbox, int on) {
+    g_check_text(page, checkbox, on);
+    void *table = PTR(page, 0x470), *font;
+    if (!table || !PTR(page, 0x730) || !PTR(page, 0x738) || !(font = g_font(g_styles_got, g_font_left, 0))) return;
+    load(page);
+    g_columns(table, 5, g_ige_widths);
+    for (int i = 0; i < ROWS; i++) {
+        str s = 0; int row = FIRST_ROW + i / 2, col = i % 2 * 2;
+        g_text(&s, LABEL[i], -1); g_label(table, col, row, &s, font);
+        number(&s, ige.value[i]);
+        g_adjuster(page, table, col + 1, row, &s, *g_colour1_got, *g_colour2_got, 2, 0x96, FIRST_ID + i, 1, 1, 0x55, 0x1e, 2, 0x1e, 2);
+        g_text_free(&s);
+    }
+}
+
+// 1 = baris tambahan (sudah ditangani), 0 = atribut asli
+int ige_step(u8 *page, int id, int step) {
+    int i = (s8)id - FIRST_ID;
+    if (i < 0 || i >= ROWS) return 0;
+    if (!PTR(page, 0x730) || !PTR(page, 0x738)) return 1;
+    load(page);
+    int v = ige.value[i] + step;
+    if (step > 0 ? v > high(i) : v < low(i)) return 1;  // nilai di luar batas hanya bisa digeser ke arah batas
+    ige.value[i] = v; ige.changed |= 1u << i;
+    void *cell = g_cell(PTR(page, 0x470), i % 2 * 2 + 1, FIRST_ROW + i / 2);
+    if (cell) { str s = 0; number(&s, v); g_set_text(cell, &s); g_text_free(&s); }
+    return 1;
+}
+
+int ige_confirm(u8 *page) {
+    int ok = g_confirm(page);
+    if ((ok & 1) && ige.changed && ige.page == page && ige.person == PTR(page, 0x730) && PTR(page, 0x738)) {
+        for (int i = 0; i < ROWS; i++)
+            if (ige.changed >> i & 1) { if (i < 2) *(s16 *)slot(page, i) = ige.value[i]; else *slot(page, i) = ige.value[i]; }
+        ige.changed = 0;
+    }
+    return ok;
+}
+
+int ige_changed(u8 *page) { return g_changed(page) | (ige.page == page && ige.changed != 0); }
+
+// ---------- B. Tactics ----------
+enum { TAB = 0x1059, BASE = 0, ATTACK = 1, DEFEND = 2 };
+static u8 phase;
+u8 phase_live;           // = phase selama layar Tactics digambar/diperbarui; dibaca tombol di 0x1599f0c
+static void *phase_page;
+
+static int code(int pos) {  // posisi -> garis | sisi << 3, -1 kalau bukan pemain lapangan
+    int l = 0, s = 0;
+    while (l < 5 && !(pos & 4 << l)) l++;
+    while (s < 5 && !(pos & 0x80 << s)) s++;
+    return l < 5 && s < 5 && pos == (4 << l | 0x80 << s) ? l | s << 3 : -1;
+}
+static int valid(int c) { return (c & 0xf000) == 0x8000 && (c & 7) < 5 && (c >> 3 & 7) < 5 && (c >> 6 & 7) < 5 && (c >> 9 & 7) < 5; }
+static int has_phases(u8 *tactic) {
+    u16 *p = (u16 *)PTR(tactic, 0x30);
+    for (int i = 1; i < 11; i++) if (!valid(p[i])) return 0;
+    return 1;
+}
+
+int phase_position(u8 *tactic, int i) {  // -1 = pakai daftar dasar
+    if (i < 1 || i > 10 || !has_phases(tactic)) return -1;
+    int c = ((u16 *)PTR(tactic, 0x30))[i];
+    if (phase_live == DEFEND) c >>= 6;
+    return 4 << (c & 7) | 0x80 << (c >> 3 & 7);
+}
+
+void tactics_begin(void *page) { if (page != phase_page) { phase_page = page; phase = BASE; } phase_live = phase; }
+
+u64 tactics_event(void *page, u8 *event, u64 id, u64 value) {
+    if (id == 0x134 && *(s16 *)(event + 0x70) == TAB && page == phase_page) { phase = phase == DEFEND ? BASE : phase + 1; return 7; }
+    return g_tactics_event(page, event, id, value);
+}
+
+void tactics_drag(u8 *tactic, int i, int pos, int flag) {
+    if (phase == BASE) { g_set_position(tactic, i, pos, flag); return; }
+    int c = code(pos & 0xffff), first[11]; i &= 0xff;
+    u16 *base = (u16 *)PTR(tactic, 8), *second = (u16 *)PTR(tactic, 0x30);
+    if (c < 0 || i < 1 || i > 10) return;
+    if (!has_phases(tactic)) {  // pertama kali: kedua fase = formasi dasar
+        for (int k = 1; k < 11; k++) if ((first[k] = code(base[k])) < 0) return;
+        for (int k = 1; k < 11; k++) second[k] = 0x8000 | first[k] | first[k] << 6;
+        second[0] = 1;
+    }
+    second[i] = phase == ATTACK ? (second[i] & ~0x3f) | c : (second[i] & ~0xfc0) | c << 6;
+}
+
+void tactics_role(void *a, void *b, void *c, void *d, int e) { if (phase == BASE) g_role_reset(a, b, c, d, e); }
+
+int tactics_same(u8 *a, u8 *b) {  // tombol Confirm/tanya simpan juga harus melihat perubahan fase
+    if (!(g_same_tactic(a, b) & 1)) return 0;
+    if (!has_phases(a) && !has_phases(b)) return 1;
+    for (int i = 0; i < 11; i++) if (((u16 *)PTR(a, 0x30))[i] != ((u16 *)PTR(b, 0x30))[i]) return 0;
+    return 1;
+}
+
+void *tactics_tab(void *page, int x1, int y1, int x2, int y2, void *font, str *label, int border) {
+    u8 *b = g_new(0x338); str own = 0, none = 0;
+    g_text(&none, "", -1);
+    if (phase) g_text(&own, phase == ATTACK ? "In Poss." : "Out of Poss.", -1);
+    g_button(b, x1, y1, x2, y2, font, phase ? &own : label, &none, g_no_sound_got, 0x134, TAB, 2);
+    g_text_free(&none); if (phase) g_text_free(&own);
+    *(u32 *)(b + 0x12c) = 0; *(u16 *)(b + 0x128) = *(u16 *)(b + 0x12a) = border;
+    g_button_scale(b);
+    return b;
+}

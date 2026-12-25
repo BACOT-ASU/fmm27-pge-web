@@ -931,7 +931,16 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - IGE (dibaca dari kode libgame): tab atribut dibuat di `0x109d3d8`, tombol naik/turun di `0x10a0e3c`/`0x10a1044` (24 nomor atribut), simpan di `0x10a0d4c` -> `0x191c100`.
 - Letak data di memori dari urutan muat (pemain sekitar `0x1b16a00`-`0x1b17500`, orang sekitar `0x1a8a000`-`0x1a8a700`), dicocokkan dengan urutan kolom `people_players.md`: Consistency +0x63, Big Matches +0x60, Injury Proneness +0x61, Versatility +0x62; kepribadian 8 byte di orang +0x71 sampai +0x78. LIKELY, belum diuji.
 
+138. **libgame v10: IGE lebih lengkap dan formasi per fase di dalam game** (25 Des). Skrip `scripts/unlock/patch_libgame_dalam_game.py` (masukan v9), kode di `scripts/unlock/dalam_game/`. SHA-256 keluaran `ebbaa794…6f2f`. **Belum diuji di game.**
+- IGE pemain, tab Attributes: 17 baris baru di bawah kotak centang (Height, Weight, Injury Prone, Consistency, Big Matches, Versatility, Set Pieces, Penalties, Flair, 8 kepribadian), tombol − / +, baru ditulis saat Confirm. Batas 1–20; tinggi 140–220; berat 45–130. Mengubah baris ini tidak memicu hitung ulang CA.
+- Tactics: tab pertama (Formation) bisa diketuk lagi: Formation → In Poss. → Out of Poss. Di dua fase itu lapangan menampilkan posisi fase, dan geseran hanya mengubah fase itu; role dan formasi dasar tetap. Membuka halaman baru kembali ke formasi dasar. Pembanding taktik (`0x15990e4`) sekarang juga melihat perubahan fase, supaya Confirm saat bertanding muncul.
+- Kode baru ditaruh di segmen baru di ujung file (PT_NOTE → PT_LOAD), jadi ukuran `libgame.so` bertambah 16.152 byte. Ini pertama kalinya cara ini dipakai; kalau game tidak mau terbuka, kembali ke v9.
+- Uji emulator: baca posisi 1.200, geser per fase 150, banding taktik 60 putaran, langkah − / + dan Confirm IGE, 12 taktik ke mesin pertandingan v10 = v9: gagal 0. Yang ditiru (bukan kode asli): gambar layar, teks, tombol.
+- **Spam crossing: belum ada di v10.** Tidak ada teks instruksi "sering crossing" di `libgame.so`; di halaman Attack hanya Early Crosses. Petunjuk: mesin punya 42 jenis instruksi pemain (`0x2c09280`) dan data kebiasaan per role (`0x2c0b038`); apakah salah satunya "sering crossing" = UNKNOWN. Look For Overlap sudah ada di game.
+- Halaman IGE staf (`0x31077f8`) dan klub (`0x3107f10`) belum dilengkapi.
+
 ### Menunggu dari Bacad
+- Uji libgame v10: game terbuka; IGE pemain → Attributes geser ke bawah; Tactics → ketuk tab Formation, geser pemain di tiap fase, simpan, muat ulang, dan coba saat bertanding.
 - Foto daftar pilihan role di Tactics untuk DC, DR, DMC, dan AMR, untuk memastikan enam nama role bertanda (?).
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.
 - ~~Foto halaman Tactics → Shape, Defence, dan Attack~~: diterima (poin 125). Berikutnya: save yang diekspor dengan pilihan yang sama seperti di foto, untuk mencocokkan bit lainnya.

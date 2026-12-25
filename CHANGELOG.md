@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-25 — libgame v10: IGE lengkap dan formasi per fase di dalam game (belum diuji di game)
+- `patch_libgame_dalam_game.py`: In-Game Editor pemain mendapat 17 baris baru (tinggi, berat, atribut tersembunyi, kepribadian); tab Formation di Tactics bisa diketuk untuk mengatur formasi In Possession dan Out of Possession.
+
 ## 2026-12-25 — libgame v9: pemain hilang saat bertanding
 - `patch_libgame_formasi_oop.py`: layar Tactics saat bertanding menampilkan lagi semua pemain kalau formasi menyerang/bertahan berbeda dari formasi dasar; role yang tampil sesuai pilihan.
 
