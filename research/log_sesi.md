@@ -762,6 +762,11 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - `maxInfluence`: Professionalism, Determination, Loyalty, work_rate 20; Ambition & Temperament maks 15. Leadership hanya dinaikkan untuk yang sudah Team Leader. Squad Status dan rasa suka antar rekan tidak disentuh (masukan hierarki `0x192cfa4`). Rasa tidak suka yang dihapus dijadikan suka tingkat 24, di bawah ambang hitungan hierarki (> 24).
 - Uji pada save 17 Jun 2030: 25/25 pemain Gresik hierarki, status, dan jumlah suka sama. Perkiraan batas Morale IOS: Team Leader hijau penuh/miring, Influential hijau miring, Other oranye. Belum diuji di game.
 
+### 109. "Semua masih locked" saat karier baru (25 Des)
+- Laporan Bacad: impor save sudah dipakai, tetapi saat mulai karier baru semua masih terkunci; di save lama sudah terbuka. Belum jelas yang dimaksud title manajer atau Unlockables; diminta foto layarnya.
+- Title: daftar terbuka tersimpan di dalam save masing-masing karier (log 98), jadi save impor tidak memengaruhi karier baru. Yang berlaku untuk semua karier = patch title di APK (v3 ke atas). Game memeriksa ulang title lewat `0x157b76c`; di karier lama perubahannya terlihat sesudah 1 pertandingan (log 100), jadi di karier baru kemungkinan juga sesudah pertandingan pertama (HYPOTHESIS).
+- Unlockables berbayar: keputusan log 93 tetap, tidak dibuka lewat patch.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
