@@ -790,7 +790,7 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 
 ### 113. Title dan opsi karier sudah dicek Bacad (25 Des)
 - Ditanya soal title setelah bermain (termasuk The Professor) dan efek opsi di dalam karier, Bacad menjawab "sudah semua". Dianggap oke; tanpa foto atau rincian.
-- Sisa uji: impor save hasil edit (`save_hierarki_tetap.zip`, log 109).
+- Sisa uji: impor save hasil edit (`save_hierarki_tetap.zip`, log 108).
 
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
