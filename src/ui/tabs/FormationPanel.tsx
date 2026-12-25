@@ -123,6 +123,7 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
           <Btn key={k} kind={view === k ? 'primary' : undefined} onClick={() => { setView(k); setPick(null); }}>{t}</Btn>
         ))}
       </div>
+      <p className="mt-2 text-xs text-slate-400">Formasi dasar = Dengan bola. Itu yang tampil di Tactics dan sebelum pertandingan. Tanpa bola hanya dipakai di dalam pertandingan.{view === 'both' ? ' Di bawah ini keduanya: dengan bola dulu, lalu tanpa bola.' : ''}</p>
       <div className={`mt-3 grid gap-4 ${view === 'both' ? 'md:grid-cols-2' : ''}`}>
         {phases.map((k) => {
           const f = k === 'in' ? main : out;
@@ -130,7 +131,7 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
           const label = k === 'in' ? 'Dengan bola' : 'Tanpa bola';
           return (
             <div key={k}>
-              <p className="mb-1 text-xs font-semibold text-slate-300">{label}{lineup ? ` · ${lines.length} garis relasi` : ''}</p>
+              <p className="mb-1 text-xs font-semibold text-slate-300">{k === 'in' ? 'Dengan bola (formasi dasar)' : label}{lineup ? ` · ${lines.length} garis relasi` : ''}</p>
               <Pitch label={label} shown={f} ghost={k === 'out' ? main : null} lines={lines} names={names} pick={pick?.phase === k ? pick.slot : null} onTap={(p) => tap(k, p)} />
             </div>
           );

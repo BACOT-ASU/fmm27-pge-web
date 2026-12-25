@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-25 — Keterangan formasi dasar
+- Editor formasi menjelaskan bahwa Dengan bola adalah formasi dasar.
+
 ## 2026-12-25 — Waktu versi ikut zona waktu pengguna
 - Footer menampilkan waktu build dalam zona waktu perangkat, bukan UTC.
 

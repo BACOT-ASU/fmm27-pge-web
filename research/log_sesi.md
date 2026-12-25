@@ -845,6 +845,10 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 ### 121. Waktu versi di bawah aplikasi (25 Des)
 - Permintaan Bacad: jangan UTC. Waktu build sekarang otomatis memakai zona waktu perangkat (WIB, WITA, WIT, atau lainnya); `src/ui/buildTime.ts`.
 
+### 122. Formasi dasar di editor (25 Des)
+- Pertanyaan Bacad: kenapa Dengan bola dan Keduanya sama, dan mana formasi dasar. Lapangan pertama di Keduanya memang Dengan bola. Formasi dasar = Dengan bola (`+8`), yang dibaca layar game (semua 590 panggilan `0x1599f0c`). Tanpa bola hanya dipakai mesin pertandingan (libgame v6). Judul dan keterangan di aplikasi diperjelas.
+- Foto Bacad: editor versi baru tampil benar di HP; formasi tanpa bolanya sudah diubah (20 garis).
+
 ### Menunggu dari Bacad
 - Foto halaman Tactics → Shape, Defence, dan Attack untuk taktik klub (dan pilihan yang muncul saat tiap kotak diketuk), untuk menamai bit instruksi.
 - Uji libgame v6: (1) pertandingan jalan normal tanpa crash, (2) sayap turun saat tidak pegang bola sesudah formasi tanpa bola diatur di aplikasi, (3) ekspor save sesudahnya untuk cek formasi kedua masih ada.
