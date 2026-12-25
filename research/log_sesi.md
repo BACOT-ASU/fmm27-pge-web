@@ -875,6 +875,12 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Permintaan Bacad: pakai istilah game, jangan kode dalam seperti STCR. Label kotak posisi di Tactics (foto): GK, DR, DL, DC, DMC, MC, AMR, AML; kiri/kanan tengah tidak dibedakan. Di daftar posisi pemain, penyerang ditulis ST. Aplikasi sekarang memakai label itu (`positionLabel`). STL/STR belum terlihat di foto: UNKNOWN istilah gamenya.
 - Jawaban ke Bacad (dari kode, belum diuji di game): menggeser posisi di game tidak mengubah menyerang/bertahan yang sudah dibedakan; memilih formasi bawaan menghapusnya.
 
+### 127. Menggeser posisi vs memilih formasi bawaan (25 Des)
+- Pertanyaan Bacad: 4-1-2-2-1 digeser menjadi 4-3-3 (IF melebar, DMC naik sejajar dua MC), apakah sama dengan ganti formasi? Bentuk dasarnya sama, tapi perlakuan ke menyerang/bertahan berbeda.
+- Geser (kode `0xfe739c`): `0x1598910` untuk satu slot → `0x159baa0` (urut slot) → disalin ke taktik klub (`0x1598808`, menyalin kedua daftar). Fase yang sudah dibedakan tetap ikut pemainnya.
+- Emulasi pemuat dengan libgame v7: DMC → MC memindah urutan slot, tetapi pasangan posisi dasar + menyerang + bertahan tetap; 12 formasi acak, 0 gagal. Belum diuji di game.
+- Formasi bawaan: seluruh taktik ditimpa salinan taktik bawaan (`0x1598808`), jadi fase hilang (LIKELY, dari kode).
+
 ### Menunggu dari Bacad
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.
 - ~~Foto halaman Tactics → Shape, Defence, dan Attack~~: diterima (poin 125). Berikutnya: save yang diekspor dengan pilihan yang sama seperti di foto, untuk mencocokkan bit lainnya.
