@@ -60,7 +60,7 @@ describe('save karier .fms — fixture sintetis', () => {
 
 const sample = samplePath(join('save', 'fmm_save_1.fms'));
 describe.skipIf(!sample)('save karier asli (samples/save/fmm_save_1.fms)', () => {
-  const orig = new Uint8Array(readFileSync(sample!));
+  const orig = sample ? new Uint8Array(readFileSync(sample)) : new Uint8Array(); // isi describe tetap jalan walau dilewati
   it('Jordan Zamorano (no. 5) terbaca, manajer Bayu Hardian', () => {
     const s = parseSaveFms(orig.slice());
     expect(savePersonName(s, s.userManager)).toBe('Bayu Hardian');

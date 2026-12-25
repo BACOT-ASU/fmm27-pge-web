@@ -831,6 +831,10 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Batas: tampilan Tactics di game masih satu formasi. Menggeser pemain di game menyamakan lagi posisi keduanya; memilih formasi bawaan mengganti seluruhnya. Tombol di dalam game dan instruksi tim per fase belum dibuat.
 - Kiriman: `patch_formasi_libgame_v6.zip`.
 
+### 119. Alamat aplikasi dan tes GitHub (25 Des)
+- Bacad menanyakan letak aplikasi: `https://fmm27-pge-web.bcdsu1.workers.dev`. Build Cloudflare untuk commit `1c84045` berhasil.
+- Tes otomatis GitHub gagal karena `tests/saveFms.test.ts` membaca save contoh walau filenya tidak ada. Diperbaiki; penerbitan situs tidak terpengaruh.
+
 ### Menunggu dari Bacad
 - Uji libgame v6: (1) pertandingan jalan normal tanpa crash, (2) sayap turun saat tidak pegang bola sesudah formasi tanpa bola diatur di aplikasi, (3) ekspor save sesudahnya untuk cek formasi kedua masih ada.
 - Uji libgame v5 (garis dua arah) dan trait staf hasil edit; foto Trainable Player Traits milik Farid Ridwan, Ibnu Abas, Muhammad Yasir, Satria Tama untuk mencocokkan nama.
