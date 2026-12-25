@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-25 — libgame v14: Early Crosses + Look For Overlap bersamaan = banyak crossing (belum diuji di game)
+- `patch_libgame_dalam_game.py`: dua pilihan itu tidak lagi saling mematikan; kalau keduanya menyala, pemain sayap jauh lebih sering memilih crossing. Berisi juga semua isi v13.
+
 ## 2026-12-25 — libgame v13: tombol fase di samping lapangan, relasi di IGE, Edit Staff lengkap (belum diuji di game)
 - `patch_libgame_dalam_game.py`: tombol Base / In Poss. / Out of Poss. di kiri lapangan; tab Formation kembali asli.
 - IGE pemain: relasi ke rekan seklub dan pemain lain yang sudah punya relasi. IGE staf: CA/PA, reputasi, formasi, atribut, kepribadian, dan trait yang diajarkan; bintang CA/PA manajer memberi nilai pasti.

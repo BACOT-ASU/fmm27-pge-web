@@ -142,3 +142,56 @@ hook_staff_label:
     mov x2, x19
     mov w3, w20
     b staff_rating_label
+
+// Banyak crossing: aktif kalau Early Crosses (9) dan Look For Overlap (25) menyala bersamaan
+.macro both_crossing_options        // x9 = alamat instruksi tim; hasil: eq kalau keduanya menyala
+    ldr x9, [x9]
+    mov w10, #0x200
+    movk w10, #0x200, lsl #16
+    bics wzr, w10, w9
+.endm
+
+.global hook_crossing_level         // 0x2f4535c: g_cross_level(&kata taktik, tingkat); objek taktik tim di x19, &posisi di [x29-0x28]
+hook_crossing_level:
+    add x9, x19, #0xe0
+    both_crossing_options
+    b.ne 1f
+    ldur x9, [x29, #-0x28]
+    ldr w9, [x9]
+    mov w10, #0x9b6c                // semua posisi sayap: DR/DL, WBR/WBL, MR/ML, AMR/AML, FR/FL
+    movk w10, #1, lsl #16
+    tst w9, w10
+    mov w10, #0x40000               // tingkat tertinggi: lebih sering crossing
+    csel x1, x10, x1, ne
+1:  b g_cross_level
+
+.global hook_option_value           // s0 = g_option_value(pemain x0, …, pilihan aksi x4, …)
+hook_option_value:
+    stp x29, x30, [sp, #-0x20]!
+    mov x29, sp
+    stp x0, x4, [sp, #0x10]
+    bl g_option_value
+    ldp x0, x4, [sp, #0x10]
+    ldp x29, x30, [sp], #0x20
+    ldrb w9, [x4, #0xb4]            // jenis aksi; crossing = 6, 7, 8, 18
+    cmp w9, #18
+    b.hi 1f
+    mov w10, #0x1c0
+    movk w10, #4, lsl #16
+    lsr w10, w10, w9
+    tbz w10, #0, 1f
+    ldr x9, [x0, #0x298]            // tim si pemain; +0x18e8 = instruksi tim
+    add x9, x9, #0x1, lsl #12
+    add x9, x9, #0x8e8
+    both_crossing_options
+    b.ne 1f
+    ldr s1, [x0, #0x140]            // letak menyamping dari tengah lapangan (meter)
+    fabs s1, s1
+    mov w9, #0x0a3d                 // 20,13 m: di luar lebar kotak penalti
+    movk w9, #0x41a1, lsl #16
+    fmov s2, w9
+    fcmp s1, s2
+    b.lt 1f
+    fmov s1, #2.5
+    fmul s0, s0, s1
+1:  ret

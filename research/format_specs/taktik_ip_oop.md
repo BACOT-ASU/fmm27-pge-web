@@ -49,6 +49,15 @@ Sumber: pembacaan kode dan emulasi (log 115, 117). Belum ada bagian yang diuji d
 - Pilihan tunggal (dari `0x159d914` dan `0x1385a48`): A 0–3, A 4–6, A 7–9, A 10–11, A 12–18, A 19–23, B 0–2, B 3–5, B 10–11, B 12–13, B 14–16, B 17–19.
 - Nama kelompok dari foto (log 125): A 12–18 = Team Mentality, urut Contain … Overload (LIKELY: 7 pilihan, bit 16 = Control sama dengan foto); A 0–3 = Passing Style, A 19–23 = Passing Focus (LIKELY: jumlah pilihan 4 dan 5; bit 0 dan 23 = Mixed). Kelompok lain: UNKNOWN.
 - Taktik klub Bacad di save contoh: A 0, 5, 9, 11, 16, 23; B 1, 4, 6, 9, 10, 16, 17.
+- Nama dari teks di `0x13834bc` (VERIFIED): B 8 = Early Crosses (mesin 9), B 9 = Look For Overlap (mesin 25), B 10 = Work Into Box (mesin 17).
+- Tabel konflik mesin `0x7d8a10` (pasangan u32, 98 pasang): 9 hanya bentrok dengan 17; 25 dengan 26, 27, 28. Jadi 9 dan 25 boleh bersamaan.
+
+## Crossing di mesin pertandingan (log 143)
+- Objek taktik tim = tim+0x1808 (instruksi tim di +0xe0, posisi pemain di +0x120 langkah 0x48). `0x2f43bb8` menghitung kata taktik tiap pemain (+16×slot), lalu `0x2ce3a80` menyalinnya ke pemain+0x16d8. VERIFIED (kode).
+- Bit 16/17/18 kata itu = crossing jarang/biasa/sering (LIKELY: naik oleh Early Crosses, naik untuk bek sayap oleh Look For Overlap, turun oleh Work Into Box). Bit 19–21 = kelompok crossing kedua, 22–26 = sasaran crossing (LIKELY).
+- Pilihan aksi: jenis di +0xb4, nilai di +0x9c; nilai tertinggi menang (`0x2db1d8c`). Pengali nilai: `0x2e79918(pemain, …, pilihan x4)`. Jenis 6, 7, 8, 18 = crossing (LIKELY), 10–14 = tembakan (LIKELY).
+- Pemain+0x140 = letak menyamping, +0x144 = letak memanjang, dalam meter dari tengah lapangan (LIKELY).
+- Patch v14 (belum diuji di game): `0x13860c8` tidak menghapus bit pasangannya; `0x2f4535c` memaksa bit 18 untuk pemain sayap; tiga pemanggil `0x2e79918` mengalikan nilai crossing 2,5 bila instruksi 9 dan 25 menyala dan |letak menyamping| ≥ 20,13 m.
 
 ## Patch v12: fase di halaman Tactics (log 138–140; tab v10/v11 tidak muncul, v12 oke di game)
 Sejak v13 (log 142, belum diuji di game) fase dipilih lewat tiga tombol di jalur kiri lapangan (id 0x134, nilai 0x6b00–0x6b02), bukan lewat tab Formation.

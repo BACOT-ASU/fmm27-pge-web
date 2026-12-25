@@ -961,8 +961,16 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Bug yang ketahuan saat uji: tingkat penunjuk data trait salah, dan angka di atas 999 terpotong; dua-duanya diperbaiki sebelum dikirim.
 - SHA-256 v13 `1d7dde2d…8fab`. Emulasi lolos (tombol dan ketukan di kedua halaman, relasi sampai tertulis, staf 4 jenis, uji v12 diulang, mesin v13 = v9 di 12 taktik); **belum diuji di game**.
 
+143. **Permintaan Bacad (25 Des): cara "spam crossing"; Early Crosses dan Look For Overlap tidak bisa aktif bersamaan di Attack, dan dengan Look For Overlap WB cenderung mengumpan ke pemain terdekat. (v13 belum dicoba.)** Dibuat libgame v14 (isi v13 + crossing).
+- Early Crosses dan Look For Overlap hanya saling mematikan di halaman Attack (`0x13860c8`), mesin menerima keduanya (VERIFIED: tabel konflik `0x7d8a10`, emulasi pengubah).
+- Work Into Box menurunkan tingkat crossing pemain dan mematikan Early Crosses di mesin. Di save contoh taktik klub Bacad memakai Look For Overlap + Work Into Box, jadi ini LIKELY salah satu sebab WB jarang crossing.
+- Mesin memberi nilai tiap pilihan aksi pemain yang memegang bola dan memakai nilai tertinggi; ada tingkat crossing per pemain (jarang/biasa/sering). Rincian di `format_specs/taktik_ip_oop.md`.
+- v14: (1) dua pilihan itu bisa menyala bersamaan; (2) kalau keduanya menyala, semua pemain sayap (DR/DL, WBR/WBL, MR/ML, AMR/AML) memakai tingkat "sering" dan nilai pilihan crossing ×2,5 saat pemain ada di luar lebar kotak penalti. Berlaku untuk tim mana pun yang memakai keduanya; tim lain tidak berubah. Angka 2,5 = perkiraan, bisa diubah sesudah uji.
+- SHA-256 v14 `20f8561b…43f6`. Emulasi: tombol, pengubah, tingkat crossing 3.300 pemain, nilai aksi 4.000 contoh, dan semua uji v13 diulang: 0 gagal. Belum diuji di game; jumlah crossing nyata belum diketahui.
+
 ### Menunggu dari Bacad
-- Uji libgame v13: tiga tombol di kiri lapangan (letak, ukuran tulisan, ketuk); IGE pemain → Attributes → Relationships (ubah, Confirm, cek garis di Tactics); Edit Staff untuk pelatih, scout, physio, dan manajer (baris baru, Confirm, buka lagi).
+- Uji libgame v14 (sudah berisi v13): Attack → nyalakan Early Crosses + Look For Overlap, matikan Work Into Box, lalu bandingkan jumlah crossing di statistik pertandingan.
+- Uji isi v13 (lewat v14): tiga tombol di kiri lapangan (letak, ukuran tulisan, ketuk); IGE pemain → Attributes → Relationships (ubah, Confirm, cek garis di Tactics); Edit Staff untuk pelatih, scout, physio, dan manajer (baris baru, Confirm, buka lagi).
 - Foto daftar pilihan role di Tactics untuk DC, DR, DMC, dan AMR, untuk memastikan enam nama role bertanda (?).
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.
 - ~~Foto halaman Tactics → Shape, Defence, dan Attack~~: diterima (poin 125). Berikutnya: save yang diekspor dengan pilihan yang sama seperti di foto, untuk mencocokkan bit lainnya.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""IGE lebih lengkap dan formasi In/Out Possession langsung di dalam game (log 138, 142). Untuk libgame.so 27.1.0 versi Netflix.
+"""IGE lebih lengkap dan formasi In/Out Possession langsung di dalam game, plus banyak crossing (log 138, 142, 143). Untuk libgame.so 27.1.0 versi Netflix.
 
 Pakai: patch_libgame_dalam_game.py <libgame.so hasil patch_libgame_formasi_oop.py (v9)> <libgame.so keluar>
 Butuh clang, ld.lld, llvm-objcopy, llvm-nm (kodenya di dalam_game/dalam_game.c dan dalam_game/sambungan.S).
@@ -35,7 +35,7 @@ GAME = {  # nama di kode C / sambungan → alamat
     'g_staff_page': 0x1092F90, 'g_staff_event': 0x1095C28, 'g_staff_confirm': 0x10983C4, 'g_direction': 0xBD2C84, 'g_staff_stars': 0x1097514,
     'g_staff_coach': 0x1094690, 'g_staff_scout': 0x1094A80, 'g_staff_physio': 0x1094E40, 'g_staff_manager': 0x1095200,
     'g_nonplayer': 0x1A8C130, 'g_coach': 0x1A8C160, 'g_dropdown': 0xF45BE8, 'g_formation': 0x15B3554, 'g_formation_name': 0x15B3004,
-    'g_trait_name': 0x1AF2218,
+    'g_trait_name': 0x1AF2218, 'g_cross_level': 0x2F06994, 'g_option_value': 0x2E79918,
     # data: penunjuk di .got dan .rodata
     'g_styles_got': 0x31F9FB0, 'g_colour1_got': 0x31FA510, 'g_colour2_got': 0x31FA380, 'g_no_sound_got': 0x31FA9D0,
     'g_font_left': 0x5A4818, 'g_ige_widths': 0x64CC98,
@@ -54,7 +54,9 @@ CALLS = {  # alamat bl → (fungsi asli, fungsi baru)
     0x10939B8: ('g_staff_manager', 'staff_manager'), 0x1095EB0: ('g_staff_confirm', 'staff_confirm'), 0x1097CD4: ('g_rating_label', 'hook_staff_label'),
     **{at: ('g_staff_page', 'staff_new_page') for at in (0x10058DC, 0x1013628, 0x123D924)},
     **{at: ('g_staff_stars', 'staff_stars') for at in (0x1096CBC, 0x1096CE4, 0x1096D50, 0x1096D78)},
+    0x2F4535C: ('g_cross_level', 'hook_crossing_level'), **{at: ('g_option_value', 'hook_option_value') for at in (0x2DB1E30, 0x2DB2914, 0x2DB4A8C)},
 }
+WORDS = {0x13860C8: (0x9276F509, 0xAA0803E9)}  # halaman Attack: menyalakan Early Crosses / Look For Overlap tidak lagi mematikan yang satunya
 JUMPS = {0x1599F0C: (0x12001C28, 'hook_position')}  # alamat → (instruksi asli, fungsi baru)
 TABLE = {  # entri relokasi vtable halaman Tactics, Squad, dan IGE staf: letak di file → (letak vtable, fungsi asli, fungsi baru)
     0x1B62A8: (0x3116E08, 'g_tactics_draw', 'hook_tactics_draw'), 0x1B6308: (0x3116E28, 'g_tactics_event', 'tactics_event'),
@@ -97,6 +99,9 @@ def patch(data):
     for at, (first, name) in JUMPS.items():
         assert word(at) == first, hex(at)
         struct.pack_into('<I', out, at, bl(at, new[name]) & ~0x80000000)
+    for at, (first, now) in WORDS.items():
+        assert word(at) == first, hex(at)
+        struct.pack_into('<I', out, at, now)
     for at, (where, old, name) in TABLE.items():
         assert struct.unpack_from('<QQq', data, at) == (where, 1027, GAME[old]), hex(at)
         struct.pack_into('<q', out, at + 16, new[name])
