@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-25 — Waktu versi ikut zona waktu pengguna
+- Footer menampilkan waktu build dalam zona waktu perangkat, bukan UTC.
+
 ## 2026-12-25 — Formasi dengan bola / tanpa bola (percobaan)
 - Save karier: editor formasi tanpa bola untuk klub dan timnas, dengan garis relasi yang mengikuti posisi (`tactics.ts`, `FormationPanel.tsx`).
 - Tampilan Keduanya berisi dua lapangan bergaris; formasi dengan bola juga bisa diedit (`tacticGrid.ts`).

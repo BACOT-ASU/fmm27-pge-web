@@ -10,7 +10,8 @@ const base = process.env.BASE_PATH ?? '/';
 export default defineConfig({
   base,
   define: {
-    __APP_BUILD__: JSON.stringify(`${process.env.WORKERS_CI_COMMIT_SHA?.slice(0, 7) ?? process.env.GITHUB_SHA?.slice(0, 7) ?? 'lokal'} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`),
+    __APP_BUILD__: JSON.stringify(process.env.WORKERS_CI_COMMIT_SHA?.slice(0, 7) ?? process.env.GITHUB_SHA?.slice(0, 7) ?? 'lokal'),
+    __APP_BUILD_TIME__: JSON.stringify(new Date().toISOString()),
   },
   plugins: [
     react(),

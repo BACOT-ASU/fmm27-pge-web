@@ -842,6 +842,9 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Uji: edit lewat browser (Furqon MCR→AMC, sayap turun) = blok save sama dengan hasil fungsi game; edit lalu dikembalikan = file identik. Belum diuji: impor ke game, dan peran pemain sesudah posisinya diubah lewat aplikasi.
 - Instruksi tim ada di `+1147` (A, u64) dan `+1155` (B, u64). Pengubah ke mesin `0xb6d638` diemulasi per bit: mobile memakai 31 dari 84 nomor instruksi mesin; 53 lainnya tidak dihasilkan dari satu bit mobile mana pun. Apakah mesin menjalankan yang 53 = UNKNOWN. Nama tiap bit belum diketahui, jadi belum dibuat editornya.
 
+### 121. Waktu versi di bawah aplikasi (25 Des)
+- Permintaan Bacad: jangan UTC. Waktu build sekarang otomatis memakai zona waktu perangkat (WIB, WITA, WIT, atau lainnya); `src/ui/buildTime.ts`.
+
 ### Menunggu dari Bacad
 - Foto halaman Tactics → Shape, Defence, dan Attack untuk taktik klub (dan pilihan yang muncul saat tiap kotak diketuk), untuk menamai bit instruksi.
 - Uji libgame v6: (1) pertandingan jalan normal tanpa crash, (2) sayap turun saat tidak pegang bola sesudah formasi tanpa bola diatur di aplikasi, (3) ekspor save sesudahnya untuk cek formasi kedua masih ada.

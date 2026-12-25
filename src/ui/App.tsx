@@ -1,3 +1,4 @@
+import { formatBuildTime } from './buildTime';
 import { useState } from 'react';
 import { formatBytes } from '../core/binary/formatBytes';
 import { isDatabaseArchive } from '../core/db/loadDatabase';
@@ -165,7 +166,7 @@ export default function App() {
       )}
       {active === 'simpan' && <SaveTab ws={ws} files={{ db: files.db, sc: files.sc, logos: files.logos }} />}
 
-      <footer className="mt-auto text-xs text-slate-600">Fase 5 · semua modul · versi {__APP_BUILD__}</footer>
+      <footer className="mt-auto text-xs text-slate-600">Fase 5 · semua modul · versi {__APP_BUILD__} · {formatBuildTime(__APP_BUILD_TIME__)}</footer>
     </main>
   );
 }
