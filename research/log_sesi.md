@@ -807,6 +807,11 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Nama kepribadian: `0x1ae83a0` → `0x1ae6abc` memilih nama dari tanda sifat `0x1abbc40`. Tombol kami menyamakan Pressure, Professionalism, Determination, Loyalty = 20 untuk satu klub, jadi namanya ikut sama. 13/13 pemain di foto cocok: Leadership ≥ 15 = "Fearless Ldr.", di bawahnya "Fearless Pro" (ambang LIKELY, dari kecocokan data). Kepribadian belum diubah; menunggu pilihan Bacad.
 - Kiriman: `save_garis_eriono.zip` = save log 108 dengan urutan pasangan diperbaiki; hanya tabel hubungan yang berubah. Posisi save tetap 17 Jun 2030.
 
+### 116. Pertanyaan Bacad: pemain muda baru dan urutan pasangan (25 Des)
+- Yang berpengaruh = urutan dua nama di dalam satu pasangan, bukan urutan pemain di skuad atau letak pasangan di tabel.
+- Pasangan baru buatan game bisa saja tersimpan striker→sayap, sehingga tidak bergaris walau nilainya tinggi. Cara game memilih urutan itu: UNKNOWN.
+- Jalan keluar sekarang: ekspor save, tombol "Sambungkan semua relasi" (menata ulang pasangan lama juga), impor lagi. Usulan permanen: patch libgame supaya posisi dicek dua arah; menunggu jawaban Bacad.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
