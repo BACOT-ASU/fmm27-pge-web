@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-25 — Unlockables terbuka
+- `scripts/unlock/patch_libgame_unlockables.py`: Additional Options terbuka sejak awal karier (libgame v3).
+
 ## 2026-12-25 — Panah pengaruh tanpa mengubah hierarki
 - "Penuhi pengaruh ke tim" memaksimalkan panah sesuai hierarki pemain; hierarki tidak diubah lagi.
 

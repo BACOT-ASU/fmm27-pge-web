@@ -21,13 +21,10 @@ clear_progress_period_type, game_value_type}`. Contoh: MDA_Unlock_RedCards = kar
 Keputusan game (VERIFIED, log 100): terbuka = SEMUA unlock tercapai; dicabut = SEMUA decay tercapai; daftar kosong = tercapai.
 Patch v3: `scripts/unlock/build_manager_titles.py`. v1/v2 (decay kosong) SALAH: semua title tercabut.
 
-## Unlockables (Additional Options) — TIDAK dikerjakan
-`services/store.xml`: Unlockables adalah produk pembelian dalam aplikasi (Google Play / Game Center): `fm23_mobile_editor`
-(In-Game Editor), `…_unlockable_sugar_daddy` (Rich Benefactor), `…_avoid_sacking` (Become Unsackable), `…_place_on_board`,
-`…_expand_stadium`, `…_youth_academy`, `…_son_at_club`, `…_superstar_reputation`, `…_new_stadium`, `…_tutoring`.
-`services/achievements.xml`: achievement terkait (mis. `achievement_no_work_permits_required`, `achievement_no_loan_restrictions`,
-`achievement_no_transfer_windows`) dengan pemetaan Steam/Game Center/Google Play/Netflix.
-Status buka kunci disimpan di profil/akun, cek di kode. Membuka item berbayar tanpa membeli = mem-bypass pembayaran → tidak dibuat.
+## Unlockables (Additional Options) — dibuka lewat libgame.so v3 (log 110)
+Versi Netflix tidak punya pembelian; `services/store.xml` adalah sisa versi toko lain. Tanda terbuka ada di objek profil `0x369e530`
+(+0x35 Rich, +0x36 Transfer Windows, +0x37 Unsackable, +0x38 Loan, +0x3a Work Permits, +0x3b IGE), dinyalakan oleh `0x19d2cb8` dari
+kemajuan karier atau `0xc1eff0` dari achievement akun. Patch: `scripts/unlock/patch_libgame_unlockables.py` (belum diuji di game).
 
 ## player_impacts (VERIFIED dari kode `0x158c400`, log 101)
 Pemain terpengaruh kalau `kepribadian & personality != 0`, tidak kena `clashing_personalities`, umur masuk `age_groups` (1 < 23, 2 23-29, 3 >= 30), dan gaya ada di `styles` (kosong = semua). v4 membuat efek positif cocok untuk semua pemain.

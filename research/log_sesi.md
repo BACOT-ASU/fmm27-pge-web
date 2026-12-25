@@ -767,6 +767,13 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Title: daftar terbuka tersimpan di dalam save masing-masing karier (log 98), jadi save impor tidak memengaruhi karier baru. Yang berlaku untuk semua karier = patch title di APK (v3 ke atas). Game memeriksa ulang title lewat `0x157b76c`; di karier lama perubahannya terlihat sesudah 1 pertandingan (log 100), jadi di karier baru kemungkinan juga sesudah pertandingan pertama (HYPOTHESIS).
 - Unlockables berbayar: keputusan log 93 tetap, tidak dibuka lewat patch.
 
+### 110. Unlockables dibuka lewat libgame.so v3; keputusan log 93 dicabut (25 Des)
+- Bacad: game ini tidak punya pembelian apa pun; Unlockables terbuka lewat achievement dan semua achievement sudah didapat, IGE dan Rich Benefactor dulu sudah terbuka, tetapi saat mulai karier baru terkunci lagi.
+- Benar (VERIFIED dari kode): ini versi Netflix (`com.netflix.NGP.FootballManagerMobile`; `0xb4db0c` "versi Netflix" selalu 1). `0x19d2cb8` menyalakan tanda Rich Benefactor, Transfer Windows, Loan Restrictions, Unsackable, dan Work Permits dari kemajuan karier. `services/store.xml` = sisa versi toko lain (id `fm23_*`). Alasan menolak di log 93 salah → dicabut.
+- Tanda di objek profil `0x369e530`: +0x35 Rich, +0x36 Transfer Windows, +0x37 Unsackable, +0x38 Loan, +0x3a Work Permits, +0x3b IGE. IGE selalu terbuka di versi Netflix (`0x146ab60`). Pilihan karier: +0x3e Rich, +0x3f Windows, +0x40 Loan, +0x41 Unsackable, +0x42 Permits, +0x43 IGE.
+- Sebagian tanda diisi dari daftar achievement akun (`0xc1eff0`). Dugaan sebab terkunci lagi: data profil hilang / achievement akun tidak terbaca di APK yang ditandatangani ulang (HYPOTHESIS).
+- `scripts/unlock/patch_libgame_unlockables.py`: 38 instruksi pemeriksaan → selalu 1. Fungsi `0xb92d04`/`0xb92d0c` tidak diubah (dipakai kelas lain). Pencatatan achievement tidak diubah. libgame v3 SHA-256 faa98c3d…c88d (dari v2 0e6ec00a…446f). Emulasi: lima pilihan bisa dinyalakan/dimatikan. Belum diuji di game.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
