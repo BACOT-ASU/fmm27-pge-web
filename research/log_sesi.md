@@ -907,6 +907,9 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - − / + mengubah atribut penggerak sampai panah berganti tingkat (`stepToArrow`), dihitung dengan rumus game (`influenceValues` + isian yang belum disimpan). Baris Morale memakai Leadership, lalu Loyalty.
 - Bintang CA di aplikasi = CA/40. Bintang di game relatif terhadap klub, jadi bisa berbeda (Eriono CA 180 = 5 bintang di game). Batas panah morale di bawah 8 = perkiraan.
 
+### 133. Catatan isi foto (25 Des)
+- Permintaan Bacad: isi semua foto dicatat tersendiri supaya tidak perlu dibaca ulang → `research/catatan_foto.md` (100 foto). Foto baru dicatat di sana pada giliran yang sama.
+
 ### Menunggu dari Bacad
 - Foto daftar pilihan role di Tactics untuk DC, DR, DMC, dan AMR, untuk memastikan enam nama role bertanda (?).
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.
