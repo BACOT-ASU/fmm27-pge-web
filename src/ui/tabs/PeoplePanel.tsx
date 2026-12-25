@@ -246,7 +246,7 @@ function PersonEditor({ ws, index, onBack, onChange }: { ws: Workspace; index: n
           </div>
         </>
       )}
-      <p className="mt-2 text-xs text-slate-500">Trainable player traits: tempat penyimpanannya di database belum ditemukan (belum bisa diedit).</p>
+      <p className="mt-2 text-xs text-slate-500">Trainable player traits: tempatnya di database belum ditemukan. Bisa diedit lewat tab Save karier.</p>
       {nv && (
         <>
           <h5 className="mt-3 text-xs font-semibold text-slate-400">Atribut staf (0–20; nama yang belum dicocokkan dengan layar game ditulis a&lt;offset&gt;)</h5>

@@ -47,3 +47,9 @@ Akhir record orang: u16 jumlah + n x 8 byte: u8 jenis (1 suka, 2 tidak suka), u8
 
 ## Koreksi tabel pengaruh (log 107)
 Tanda, hierarki, dan skor dihitung ulang game tiap halaman dibuka. Ubah atribut, Squad Status, dan relasi, bukan hanya tabelnya. Rumus: `scripts/save/pengaruh_fms.py`.
+
+## Trait yang bisa diajarkan staf (log 117)
+- VERIFIED: `u32 N` + N × `u64`, urut `idx2` (nomor pelatih); bit = trait. Save contoh: N 2.575, offset 70.920.117 (bergeser antar save; cari dengan pola). Tiap pelatih punya 1–3 bit.
+- Pembaca: `0x1882f78`. Nama teks: `0x1af2218`; jenis: `0x188f3f4`; tanda sulit: `0x188fba8`.
+- VERIFIED: bit 19 = Comes Deep To Get Ball. LIKELY: nama lain di `src/core/formats/save/staffTraits.ts`.
+- UNKNOWN: nama bit 51, 52, 55, 56, 59, 60, 63.

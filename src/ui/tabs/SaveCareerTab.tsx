@@ -4,11 +4,12 @@ import { PERSONALITY, withPerson } from '../../core/formats/people/peopleDat';
 import { bondAll, CHEMISTRY_MAX, clubMembers, findChemistry, findMorale, addLikes, calmPlayers, findNationalSquads, findStatus, INFLUENCE_PERSONALITY, INFLUENCE_ROWS, influenceArrow, influenceValues, maxInfluence, MORALE_MAX, orderPair, parseSaveFms, readChemistry, readMood, readMorale, savePersonName, savePlayerRecord, setChemistry, syncInfluence, writeMorale, writeSavePerson, writeSavePlayerRecord, type SaveFms } from '../../core/formats/save/saveFms';
 import type { PickedFile } from '../../platform/types';
 import { webFileIO } from '../../platform/web/webFileIO';
+import { StaffTraitsPanel } from './StaffTraitsPanel';
 import { Btn, Card, errText, Msg, NumField, TextField } from '../common';
 
 /**
  * Tab "Save karier": baca file save .fms, daftar pemain klub, edit atribut, unduh save baru.
- * Format: research/format_specs/save_fms.md. Edit menimpa byte di tempat (ukuran file sama). Staf/pelatih & title: belum.
+ * Format: research/format_specs/save_fms.md. Edit menimpa byte di tempat (ukuran file sama). Staf: hanya trait yang bisa diajarkan. Title: belum.
  */
 export function SaveCareerTab({ file }: { file: PickedFile }) {
   const [save, setSave] = useState<SaveFms | null>(null);
@@ -181,6 +182,7 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
               <Msg text={msg} kind="ok" />
             </div>
           )}
+          {!q && !national && club !== null && club >= 0 && <StaffTraitsPanel key={club} save={save} club={club} onSaved={() => setEdits((n) => n + 1)} />}
           {!q && <h4 className="mt-3 text-xs font-semibold text-slate-400">{!isOwn ? 'Pemain klub ini' : national ? 'Pemain timnas' : 'Pemain klubmu'} ({list.length})</h4>}
           <ul className="mt-1">
             {list.map((x) => (

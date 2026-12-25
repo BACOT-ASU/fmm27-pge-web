@@ -812,7 +812,18 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Pasangan baru buatan game bisa saja tersimpan striker→sayap, sehingga tidak bergaris walau nilainya tinggi. Cara game memilih urutan itu: UNKNOWN.
 - Jalan keluar sekarang: ekspor save, tombol "Sambungkan semua relasi" (menata ulang pasangan lama juga), impor lagi. Usulan permanen: patch libgame supaya posisi dicek dua arah; menunggu jawaban Bacad.
 
+### 117. Garis dua arah, trait staf, formasi in/out possession (25 Des)
+- Permintaan Bacad: garis relasi dua arah untuk semua posisi yang berdekatan; trait yang diajarkan staf bisa diedit; formasi in/out possession seperti FM PC, dengan garis yang mengikuti posisinya.
+- **Garis dua arah**: `scripts/unlock/patch_libgame_garis.py`. Dua pemanggil penggambar garis (`0xf4d7b4`, `0xf4e2f8`) lewat pembungkus di `0x11f6b44` yang mengecek posisi A→B lalu B→A. Pemanggil ketiga `0x18397a4` (pembentuk hubungan) tidak diubah. Emulasi 1.352 kasus (26×26 posisi, dua keadaan): 30 arah baru, tidak ada garis lama yang hilang. Masuk v4 `3536e24d…`, keluar v5 `d9d5d7c2…`, 19 instruksi berubah. Belum diuji di game. Kiriman: `patch_garis_dua_arah_libgame_v5.zip`.
+- **Trait staf** (VERIFIED letak): tabel `u32 N` + N × u64 urut nomor pelatih, tiap bit satu trait; dibaca `0x1882f78` dari halaman staf `0x100deb8`. Nova Arianto = bit 19 = "Comes Deep To Get Ball", cocok dengan foto. Tab Save karier: kotak "Trait yang bisa diajarkan staf".
+  - Nama 38 trait lain LIKELY (urutan FM umum + jenis dari `0x188f3f4`), diberi tanda ? di aplikasi. Bit 51, 52, 55, 56, 59, 60, 63 belum dikenal namanya dan tidak diubah.
+  - UNKNOWN: akibat staf punya lebih dari 3 trait (maksimum bawaan 3), dan apakah game mengubah tabel ini saat karier berjalan. Belum diuji di game.
+- **In/out possession** (dari kode, belum diuji): mesin pertandingan punya formasi terpisah untuk dua keadaan itu, tetapi layar editornya tidak ditemukan di versi mobile. Rincian: `research/format_specs/taktik_ip_oop.md`. Menunggu pilihan Bacad.
+- Pressure: Bacad belum menjawab, jadi tetap 20.
+
 ### Menunggu dari Bacad
+- Uji libgame v5 (garis dua arah) dan trait staf hasil edit; foto Trainable Player Traits milik Farid Ridwan, Ibnu Abas, Muhammad Yasir, Satria Tama untuk mencocokkan nama.
+- Pilihan: percobaan formasi out possession otomatis, atau tidak.
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
 - ~~Keputusan koefisien~~ dan ~~screenshot reputasi~~: diterima (poin 48).

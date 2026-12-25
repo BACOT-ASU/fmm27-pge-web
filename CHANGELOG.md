@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25 — Garis dua arah + trait staf
+- `scripts/unlock/patch_libgame_garis.py`: garis relasi di Tactics dicek dua arah untuk semua posisi (libgame v5, belum diuji di game).
+- Save karier: trait yang bisa diajarkan staf bisa diedit (`staffTraits.ts`, `scripts/save/trait_staf_fms.py`). Sebagian besar nama trait masih perkiraan.
+
 ## 2026-12-25 — Garis relasi striker–sayap
 - Save karier: urutan pasangan relasi diatur supaya garis sayap–striker digambar di Tactics (`orderPair`).
 
