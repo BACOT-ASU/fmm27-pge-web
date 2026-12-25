@@ -869,6 +869,7 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Atribut bertanda * = −100..100: angka dasar pemain + nilai/10 (LIKELY, lihat `research/kalibrasi/kalibrasi_atribut.md`). Teks di aplikasi diperjelas.
 - Bacad baru mengatur menyerang/bertahan untuk klub, sedangkan pertandingan berikutnya timnas. Taktik klub dan timnas adalah dua data terpisah (jarak 1265 byte), jadi pertandingan timnas belum menguji v7.
 - Foto Tactics (17 Jun 2030) diterima. Isi kotak: Shape = Team Mentality 7 pilihan (Contain, Defensive, Counter, Balanced, Control, Attacking, Overload), Width 3, Passing Tempo 3, Creative Freedom 3; Defence = Defensive Line 3, Closing Down 3, Tackling 3, Offside Trap 2, Time Wasting 2; Attack = Early Crosses/Look For Overlap, Shoot On Sight/Work Into Box, Run At Defence/Through Balls, Passing Style 4, Passing Focus 5, Goalkeeper Distribution 3. Pilihan klub: Control, Narrow, Fast, garis Balanced, All Over, Cautious, Offside Yes, Time Wasting No, Mixed, Mixed, Mixed.
+- Permintaan Bacad (foto): kolom tidak lurus, CA dan PA harus sejajar. Kolom disusun berpasangan: tanggal lahir–nomor punggung, CA–PA, kaki kiri–kanan, tinggi–berat.
 
 ### Menunggu dari Bacad
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.

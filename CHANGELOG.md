@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2026-12-25 — Tanggal lahir bisa diedit
-- Save karier: tanggal lahir pemain bisa diubah (`writeSaveBirthday`). Penjelasan atribut bertanda * dan injury_proneness diperjelas. Editor formasi mengingatkan bahwa taktik klub dan timnas terpisah.
+- Save karier: tanggal lahir pemain bisa diubah (`writeSaveBirthday`). Penjelasan atribut bertanda * dan injury_proneness diperjelas. Kolom disusun berpasangan: tanggal lahir–nomor, CA–PA, kaki kiri–kanan, tinggi–berat. Editor formasi mengingatkan bahwa taktik klub dan timnas terpisah.
 
 ## 2026-12-25 — Formasi dasar bisa diedit
 - Editor formasi: formasi dasar klub dan timnas bisa diubah; pemain dan perannya ikut pindah (`writeBase`, `findRoles`). Tidak butuh patch game. Belum diuji di game.

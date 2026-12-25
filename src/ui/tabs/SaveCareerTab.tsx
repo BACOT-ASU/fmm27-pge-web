@@ -290,7 +290,6 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
   const arrows = onInfluence ? influenceValues(save, chem, index) : null;
   const status = useMemo(() => findStatus(save), [save, save.bytes]); // eslint-disable-line react-hooks/exhaustive-deps
   const mood = status >= 0 ? readMood(save, status, index) : null;
-  const grid = 'grid grid-cols-2 gap-2 sm:grid-cols-3';
   return (
     <div className="mt-2 rounded-lg border border-emerald-800 p-3">
       <div className="flex items-center justify-between gap-2">
@@ -339,15 +338,15 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
         <NumField label="Penalti" value={f.attrs.penalties ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, penalties: v } })} />
         <NumField label="Free kick / set piece" value={f.attrs.set_pieces ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, set_pieces: v } })} />
       </div>
-      <div className={`mt-2 ${grid}`}>
+      <div className="mt-2 grid grid-cols-2 items-end gap-2">
         <TextField type="date" label="Tanggal lahir" value={f.dob} onChange={(v) => setF({ ...f, dob: v })} />
+        <NumField label="Nomor punggung" value={f.squadNumber} onChange={(v) => setF({ ...f, squadNumber: v })} />
         <NumField label="CA (1–200)" value={f.ca} onChange={(v) => setF({ ...f, ca: v })} />
         <NumField label="PA (1–200)" value={f.pa} onChange={(v) => setF({ ...f, pa: v })} />
         <NumField label="Kaki kiri (1–20)" value={f.leftFoot} onChange={(v) => setF({ ...f, leftFoot: v })} />
         <NumField label="Kaki kanan (1–20)" value={f.rightFoot} onChange={(v) => setF({ ...f, rightFoot: v })} />
         <NumField label="Tinggi (cm)" value={f.height} onChange={(v) => setF({ ...f, height: v })} />
         <NumField label="Berat (kg)" value={f.weight} onChange={(v) => setF({ ...f, weight: v })} />
-        <NumField label="Nomor punggung" value={f.squadNumber} onChange={(v) => setF({ ...f, squadNumber: v })} />
       </div>
       <h5 className="mt-3 text-xs font-semibold text-slate-400">Atribut. Tanpa tanda = 1–20, tampil apa adanya di game. Bertanda * = −100 sampai 100: 0 = angka dasar pemain itu, +10 ≈ naik 1 angka di game, −10 ≈ turun 1. injury_proneness: makin tinggi makin mudah cedera.</h5>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
