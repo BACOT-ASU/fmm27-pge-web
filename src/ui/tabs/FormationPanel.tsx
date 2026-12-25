@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { readChemistry, savePersonName, type SaveFms } from '../../core/formats/save/saveFms';
 import { canLink, findLineup, findRoles, findUserTactics, formationError, LINE_ORDER, positionLabel, positionSpot, readTactic, SIDE_ORDER, writeFormations } from '../../core/formats/save/tactics';
+import { readRoles, roleOptions, validRoles, writeRoles } from '../../core/formats/save/tacticRoles';
 import { Btn, errText, Msg } from '../common';
 
 type Shape = 'base' | 'attack' | 'defend';
@@ -61,6 +62,7 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
   const [side, setSide] = useState<0 | 1>(0);
   const [view, setView] = useState<View>('base');
   const [draft, setDraft] = useState<Partial<Record<Shape, string[]>>>({});
+  const [roleDraft, setRoleDraft] = useState<Record<number, number>>({});
   const [pick, setPick] = useState<{ phase: Shape; slot: number } | null>(null);
   const [msg, setMsg] = useState<{ t: string; k: 'ok' | 'err' } | null>(null);
   // isi save diubah di tempat; edit lain bisa menggesernya, jadi pencarian diulang kalau ukurannya berubah atau formasi disimpan
@@ -73,6 +75,8 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
     () => (mainKey ? findLineup(save, squadKey.split(',').map(Number), mainKey.split(',')) : null),
     [save, size, saved, squadKey, mainKey], // eslint-disable-line react-hooks/exhaustive-deps
   );
+  const tacticName = tactics[side]?.name;
+  const rolesAt = useMemo(() => (tacticName === undefined ? -1 : findRoles(save, tacticName, side)), [save, size, saved, tacticName, side]); // eslint-disable-line react-hooks/exhaustive-deps
   const offset = tactics[side]?.offset ?? -1;
   const tactic = readTactic(save.bytes, offset);
   if (!tactic) return <p className="mt-2 text-xs text-amber-300">Taktikmu tidak ditemukan di save ini.</p>;
@@ -82,7 +86,8 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
   // fase yang belum dibedakan mengikuti formasi dasar
   const phaseOf = (k: 'attack' | 'defend') => draft[k] ?? (tactic[k].join() === tactic.main.join() ? main : tactic[k]);
   const forms: Record<Shape, string[]> = { base: main, attack: phaseOf('attack'), defend: phaseOf('defend') };
-  const dirty = SHAPES.some((k) => draft[k]);
+  const roles = rolesAt < 0 ? null : readRoles(save, rolesAt).map((r, i) => roleDraft[i] ?? r);
+  const dirty = SHAPES.some((k) => draft[k]) || Object.keys(roleDraft).length > 0;
   const baseEditable = (found?.offset ?? -1) >= 0;
   const surname = (i: number) => (!lineup ? positionLabel(main[i]!) : lineup[i]! < 0 ? '(kosong)' : (savePersonName(save, lineup[i]!).split(' ').pop() ?? ''));
   const slotOf = new Map(lineup?.map((p, i) => [p, i]) ?? []);
@@ -106,24 +111,27 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
   }
   function apply() {
     try {
-      const roles = draft.base ? findRoles(save, tactic!.name, side) : -1;
-      writeFormations(save, offset, forms, found?.offset ?? -1, roles);
+      const old = rolesAt < 0 ? [] : readRoles(save, rolesAt);
+      // pilihan role yang tidak lagi cocok (posisinya digeser sesudah dipilih) dibatalkan; game memberi role bawaan
+      if (roles) writeRoles(save, rolesAt, main, roles.map((r, i) => (validRoles(main[i]!).includes(r) ? r : old[i]!)));
+      if (SHAPES.some((k) => draft[k])) writeFormations(save, offset, forms, found?.offset ?? -1, rolesAt);
       setDraft({});
+      setRoleDraft({});
       setSaved((n) => n + 1);
       onSaved();
-      setMsg({ t: `Formasi disimpan. Unduh di bawah.${draft.base && roles < 0 ? ' Peran pemain untuk taktik ini tidak ditemukan, jadi cek perannya di game.' : ''}`, k: 'ok' });
+      setMsg({ t: `Taktik disimpan. Unduh di bawah.${draft.base && rolesAt < 0 ? ' Role untuk taktik ini tidak ditemukan, jadi cek role di game.' : ''}`, k: 'ok' });
     } catch (e) {
       setMsg({ t: errText(e), k: 'err' });
     }
   }
   const dropped = main.map((p) => (/^AM[LR]$/.test(p) && !main.includes(p.replace('AM', 'M')) ? p.replace('AM', 'M') : p));
   const shapes = view === 'all' ? SHAPES : [view];
-  const choose = (k: 0 | 1) => { setSide(k); setDraft({}); setPick(null); setMsg(null); };
+  const choose = (k: 0 | 1) => { setSide(k); setDraft({}); setRoleDraft({}); setPick(null); setMsg(null); };
 
   return (
     <div className="mt-3 rounded-lg border border-slate-800 p-3">
-      <h4 className="text-xs font-semibold text-slate-400">Formasi dasar, menyerang, dan bertahan</h4>
-      <p className="mt-1 text-xs text-amber-300">Percobaan, belum diuji di game: simpan dulu save aslinya. Menyerang dan bertahan butuh libgame v8; formasi dasar tidak.</p>
+      <h4 className="text-xs font-semibold text-slate-400">Taktik: formasi dasar, menyerang, bertahan, dan role</h4>
+      <p className="mt-1 text-xs text-amber-300">Percobaan, belum diuji di game: simpan dulu save aslinya. Menyerang dan bertahan butuh libgame v8; formasi dasar dan role tidak.</p>
       <p className="mt-1 text-xs text-slate-400">Klub dan timnas punya taktik sendiri. Atur dan simpan masing-masing.</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <Btn kind={side === 0 ? 'primary' : undefined} onClick={() => choose(0)}>Taktik klub</Btn>
@@ -141,7 +149,7 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
             <div key={k}>
               <p className="mb-1 text-xs font-semibold text-slate-300">{TITLE[k]}{lineup ? ` · ${lines.length} garis relasi` : ''}</p>
               <Pitch label={TITLE[k]} shown={forms[k]} ghost={k === 'base' ? null : main} lines={lines} names={names} pick={pick?.phase === k ? pick.slot : null} onTap={k === 'base' && !baseEditable ? null : (p) => tap(k, p)} />
-              {k === 'base' && <p className="mt-1 text-xs text-slate-500">Tampil di Tactics dan sebelum pertandingan. {baseEditable ? 'Pemain ikut pindah ke posisi barunya. Peran yang tidak cocok dengan posisi baru diganti game dengan peran bawaan.' : 'Tidak bisa diubah di sini karena susunan 11 pemain tidak ditemukan.'}</p>}
+              {k === 'base' && <p className="mt-1 text-xs text-slate-500">Tampil di Tactics dan sebelum pertandingan. {baseEditable ? 'Pemain ikut pindah ke posisi barunya. Role yang tidak ada di posisi baru diganti game dengan role bawaan.' : 'Tidak bisa diubah di sini karena susunan 11 pemain tidak ditemukan.'}</p>}
               {k !== 'base' && (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {k === 'defend' && <Btn onClick={() => change('defend', dropped)} disabled={dropped.join() === main.join()}>Sayap turun ke tengah</Btn>}
@@ -154,10 +162,34 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
       </div>
       {!lineup && <p className="mt-1 text-xs text-slate-400">Susunan 11 pemain tidak ditemukan, jadi garis relasi tidak digambar.</p>}
       {(view !== 'base' || baseEditable) && <p className="mt-2 text-xs text-slate-400">{pick === null ? 'Ketuk pemain, lalu ketuk tempat barunya. Ketuk pemain lain untuk bertukar.' : `${names[pick.slot]} dipilih. Ketuk tempat barunya.`}</p>}
-      {view !== 'base' && <p className="mt-1 text-xs text-slate-500">Kuning = posisi di formasi dasar. Saat menyerang: supaya winger tetap melebar, taruh di ujung kiri/kanan baris paling depan; supaya inside forward masuk kotak penalti, taruh di sebelah kiri/kanan ST tengah. Peran pemain tetap (misalnya DLP atau IF) selama peran itu tersedia di posisi barunya; kalau tidak, dipakai peran bawaan.</p>}
+      {view !== 'base' && <p className="mt-1 text-xs text-slate-500">Kuning = posisi di formasi dasar. Saat menyerang: supaya winger tetap melebar, taruh di ujung kiri/kanan baris paling depan; supaya inside forward masuk kotak penalti, taruh di sebelah kiri/kanan ST tengah. Role pemain tetap (misalnya DLP atau IF) selama role itu ada di posisi barunya; kalau tidak, dipakai role bawaan.</p>}
+      {(view === 'base' || view === 'all') && (
+        <div className="mt-3">
+          <h5 className="text-xs font-semibold text-slate-400">Role pemain</h5>
+          {roles ? (
+            <>
+              <p className="mt-1 text-xs text-slate-500">Dipakai di formasi dasar, menyerang, dan bertahan. Pilihan mengikuti posisi di formasi dasar. Tanda (?) = nama belum pasti, cek di game.</p>
+              <div className="mt-2 grid grid-cols-2 items-end gap-2">
+                {main.map((p, i) => {
+                  const options = roleOptions(p);
+                  return (
+                    <label key={i} className="block min-w-0 text-xs text-slate-400">
+                      {positionLabel(p)} · {names[i]}
+                      <select value={options.some((r) => r.id === roles[i]) ? roles[i] : ''} onChange={(e) => { const v = Number(e.target.value); setRoleDraft((d) => ({ ...d, [i]: v })); setMsg(null); }} className="mt-1 min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-2 text-sm text-slate-100">
+                        {!options.some((r) => r.id === roles[i]) && <option value="" disabled>Role bawaan game</option>}
+                        {options.map((r) => <option key={r.id} value={r.id}>{r.name}{r.guess ? ' (?)' : ''}</option>)}
+                      </select>
+                    </label>
+                  );
+                })}
+              </div>
+            </>
+          ) : <p className="mt-1 text-xs text-slate-400">Role untuk taktik ini tidak ditemukan di save.</p>}
+        </div>
+      )}
       <div className="mt-2 flex flex-wrap gap-2">
-        <Btn onClick={() => { setDraft({}); setPick(null); setMsg(null); }} disabled={!dirty}>Batalkan</Btn>
-        <Btn kind="primary" onClick={apply} disabled={!dirty || SHAPES.some((k) => formationError(forms[k]) !== null)}>Simpan formasi</Btn>
+        <Btn onClick={() => { setDraft({}); setRoleDraft({}); setPick(null); setMsg(null); }} disabled={!dirty}>Batalkan</Btn>
+        <Btn kind="primary" onClick={apply} disabled={!dirty || SHAPES.some((k) => formationError(forms[k]) !== null)}>Simpan taktik</Btn>
       </div>
       <Msg text={msg?.t ?? null} kind={msg?.k} />
     </div>

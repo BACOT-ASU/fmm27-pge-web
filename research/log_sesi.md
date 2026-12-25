@@ -886,7 +886,13 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Temuan: DLP sah di DM dan M tengah, IF sah di AML/AMR dan STL/STR. v7 mengganti peran dengan bawaan kalau posisi menyerang berbeda dari dasar. Geser di layar Tactics juga memasang peran bawaan (`0x1833014`, dari kode, belum dilihat di game), jadi peran perlu dipilih ulang di sana.
 - libgame v8 (dari v5) SHA-256 `377d4349252a8a73e1d54f0443a21083158bfe92149fa41be2857f38d3b258a4`, 157 instruksi: peran pilihan tetap selama sah. Emulasi: 198 slot pertandingan, 60 pindah posisi, 12 taktik asli, 5 formasi berkode; 0 gagal. Tanpa fase, hasilnya sama persis dengan v5. Belum diuji di game. v8 menggantikan v7; save tidak perlu diubah.
 
+### 129. Role bisa diedit di aplikasi (25 Des)
+- Permintaan Bacad: aplikasi juga bisa mengedit role. Ditambahkan di panel taktik (klub dan timnas): satu pilihan per pemain, hanya role yang sah di posisi dasarnya.
+- Berkas bahasa game tidak ada di sini, jadi nama role dicari lewat foto (8 role), atribut utama tiap nomor di kode game, dan daftar role FMM. Enam nama belum pasti dan bertanda (?) di aplikasi: Sweeper (7), Wide Centre Back (8), Inverted Winger (11), No-Nonsense Full Back (30), Defensive Midfielder (31), Anchor (32).
+- Uji: aplikasi = skrip Python; daftar role sah = emulasi untuk 26 posisi; edit lewat browser (geser + ganti role) tersimpan di slot yang benar. Belum diuji di game. Tidak butuh libgame v8.
+
 ### Menunggu dari Bacad
+- Foto daftar pilihan role di Tactics untuk DC, DR, DMC, dan AMR, untuk memastikan enam nama role bertanda (?).
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.
 - ~~Foto halaman Tactics → Shape, Defence, dan Attack~~: diterima (poin 125). Berikutnya: save yang diekspor dengan pilihan yang sama seperti di foto, untuk mencocokkan bit lainnya.
 - Uji libgame v8 (pengganti v7) dengan save yang formasinya diatur di aplikasi: (1) Tactics dan layar sebelum pertandingan menampilkan formasi dasar, (2) pertandingan jalan tanpa crash dan pemain berpindah saat menyerang/bertahan, (3) ekspor save sesudahnya.

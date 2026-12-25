@@ -71,6 +71,17 @@ def find_roles(d, name, side):
     return hits.pop() if len(hits) == 1 else -1
 
 
+def set_roles(d, name, side, roles):
+    """Ganti role: `roles` = {slot: nomor}. Byte kedua role yang diganti dikembalikan ke 0."""
+    out, at = bytearray(d), find_roles(d, name, side)
+    if at < 0:
+        raise SystemExit('role untuk taktik ini tidak ditemukan')
+    for slot, role in roles.items():
+        if out[at + slot * 3] != role:
+            out[at + slot * 3:at + slot * 3 + 2] = bytes([role, 0])
+    return bytes(out)
+
+
 ORDER = ['D', 'DM', 'M', 'AM', 'ST']
 
 

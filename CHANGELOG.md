@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-25 — Role taktik bisa diedit
+- Save karier → panel taktik: role tiap pemain bisa dipilih untuk klub dan timnas (`tacticRoles.ts`, `set_roles` di `taktik_fms.py`).
+
 ## 2026-12-25 — libgame v8: peran tetap
 - `patch_libgame_formasi_oop.py`: di formasi menyerang dan bertahan, peran pilihan pemain tetap dipakai selama sah di posisi barunya.
 
