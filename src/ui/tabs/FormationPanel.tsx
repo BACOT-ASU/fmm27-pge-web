@@ -176,7 +176,7 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
   return (
     <div className="mt-3 rounded-lg border border-slate-800 p-3">
       <h4 className="text-xs font-semibold text-slate-400">Taktik: formasi dasar, menyerang, bertahan, dan role</h4>
-      <p className="mt-1 text-xs text-amber-300">Percobaan, belum diuji di game: simpan dulu save aslinya. Menyerang dan bertahan butuh libgame v8; formasi dasar dan role tidak.</p>
+      <p className="mt-1 text-xs text-amber-300">Percobaan: simpan dulu save aslinya. Menyerang dan bertahan butuh libgame v9 (di v8 pemain hilang dari layar Tactics saat bertanding); formasi dasar dan role tidak.</p>
       <p className="mt-1 text-xs text-slate-400">Klub dan timnas punya taktik sendiri. Atur dan simpan masing-masing.</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <Btn kind={side === 0 ? 'primary' : undefined} onClick={() => choose(0)}>Taktik klub</Btn>

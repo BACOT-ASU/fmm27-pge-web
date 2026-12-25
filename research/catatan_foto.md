@@ -85,6 +85,9 @@ Manajer: Bayu Hardian, Gresik United, Gold Badge, Indonesia. Kelompok title: Peo
 ## 8. Staf
 - d87d825b (17 Jun 2030): Nova Arianto, Assistant Manager Gresik, 48 th, lahir 16/12/1981, reputasi 3,5 bintang, Gold Badge, 4-1-2-2-1, Specialism Youth, Aptitude Natural. Trait yang bisa diajarkan: Comes Deep To Get Ball (Playing Style, Basic).
 
+## 8a. Tactics saat bertanding (25 Des)
+- bbe80f57 (timnas Indonesia, libgame v8, tab Shape, tombol RESUME): lapangan hanya menampilkan SK dan dua BPD; WB ×2, DLP, AP, RP, IF ×2, AF hilang. Mentality Control, Width Narrow, Passing Tempo Fast, Creative Freedom **Balanced** (pilihan tengah yang dulu tidak terbaca). Tab Captain abu-abu. Kata Bacad, Formation dan daftar pemain juga kosong, tetapi di 2D pemainnya ada.
+
 ## 9. FM27 PC (acuan yang diinginkan)
 - 93f0d45a, dd8e2617: Tactics, Team Instructions, 4231 Lightning, Control Possession, Attacking; tab In/Out of Possession. Kotak: Passing Directness, Tempo, Attacking Width, Attacking Transition, Creative Freedom, Time Wasting, Play for Set Pieces, Patience, Shots From Distance, Crossing Style, Dribbling, Supporting Runs, Progress Through, Pass Reception, Build-Up Strategy, Goal Kicks, GK Distribution (Speed), GK Distribution.
 - cfb09a6a: Team Shape dengan tab Combined, In Possession, Out of Possession, Both; posisi, role, dan garis relasi berbeda per fase.
@@ -103,4 +106,4 @@ Manajer: Bayu Hardian, Gresik United, Gold Badge, Indonesia. Kelompok title: Peo
 ## Belum ada fotonya
 - Daftar role untuk DC, DR, DMC, dan AMR (enam nama role masih dugaan).
 - Trait staf: Farid Ridwan, Ibnu Abas, Muhammad Yasir, Satria Tama.
-- Pertandingan dengan formasi menyerang/bertahan (libgame v8), dan layar Tactics sesudah edit formasi/role dari aplikasi.
+- Tactics saat bertanding dengan libgame v9, dan layar Tactics sesudah edit formasi/role dari aplikasi.

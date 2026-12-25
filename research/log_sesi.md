@@ -913,11 +913,19 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 ### 134. Tombol − / + untuk kaki dan atribut (25 Des)
 - Permintaan Bacad (foto 520abd71): kaki dan atribut memakai tombol − / +. Diterapkan juga ke posisi dan kepribadian. Untuk atribut yang dibatasi CA, tombol mati di angka tertinggi/terendah yang bisa dicapai.
 
+### 135. Pemain hilang di layar Tactics saat bertanding: libgame v9 (25 Des)
+- Laporan Bacad (foto bbe80f57, pertandingan timnas, v8): di Shape, Formation, dan daftar pemain hanya tersisa kiper dan dua BPD. Di pertandingan 2D semua pemain ada, dan menurut Bacad formasi menyerang/bertahan sudah berjalan. Ini hasil uji pertama fase di game.
+- Sebab (VERIFIED di kode dan emulasi): `0x198a948` mengisi slot layar dengan mencocokkan posisi dasar ke posisi menyerang dan bertahan di mesin (`0xb6ec88`). Pemain yang salah satu fasenya beda dari dasar tidak cocok, jadi slotnya kosong. Mesin pertandingan sendiri tidak terpengaruh. Kekurangan uji v8: layar saat bertanding belum ikut diuji.
+- libgame v9 (dari v5) SHA-256 `7fad7f9563f3f54fa1c6eb59983335709dafa4a380466aa6975eec15063c6e48`, 200 instruksi. Untuk taktik berfase, pencocokan memakai posisi bertahan (unik per slot dan tidak digeser peran). Peran di layar yang sama diambil dari pilihan tersimpan, karena hasil baca balik dari mesin bisa salah kalau kedua fase berbeda (49 dari 551 pasangan posisi, misalnya DLP terbaca RP).
+- Emulasi: 12 taktik acak, v8 kehilangan 96 pemain, v9 0, salah slot 0; tanpa fase sama dengan v5. Uji lama diulang untuk v9: 198 slot pertandingan, 60 pindah posisi, 12 taktik asli, 5 formasi berkode, 0 gagal. v9 belum diuji di game.
+- Belum diketahui: akibat menekan Resume atau mengganti pemain saat daftar kosong di v8. Save tidak perlu diubah untuk v9.
+- Kiriman: `patch_formasi_libgame_v9.zip`.
+
 ### Menunggu dari Bacad
 - Foto daftar pilihan role di Tactics untuk DC, DR, DMC, dan AMR, untuk memastikan enam nama role bertanda (?).
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.
 - ~~Foto halaman Tactics → Shape, Defence, dan Attack~~: diterima (poin 125). Berikutnya: save yang diekspor dengan pilihan yang sama seperti di foto, untuk mencocokkan bit lainnya.
-- Uji libgame v8 (pengganti v7) dengan save yang formasinya diatur di aplikasi: (1) Tactics dan layar sebelum pertandingan menampilkan formasi dasar, (2) pertandingan jalan tanpa crash dan pemain berpindah saat menyerang/bertahan, (3) ekspor save sesudahnya.
+- Uji libgame v9 (pengganti v8): saat bertanding, Tactics menampilkan 11 pemain dan role yang benar, dan ganti pemain/taktik di tengah pertandingan berjalan. Lainnya: (1) Tactics dan layar sebelum pertandingan menampilkan formasi dasar, (2) pertandingan jalan tanpa crash dan pemain berpindah saat menyerang/bertahan, (3) ekspor save sesudahnya.
 - Uji libgame v5 (garis dua arah) dan trait staf hasil edit; foto Trainable Player Traits milik Farid Ridwan, Ibnu Abas, Muhammad Yasir, Satria Tama untuk mencocokkan nama.
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-25 — libgame v9: pemain hilang saat bertanding
+- `patch_libgame_formasi_oop.py`: layar Tactics saat bertanding menampilkan lagi semua pemain kalau formasi menyerang/bertahan berbeda dari formasi dasar; role yang tampil sesuai pilihan.
+
 ## 2026-12-25 — Ikon di editor pemain
 - Panah pengaruh dan morale tampil sebagai ikon dan diubah dengan − / +; CA, PA, penalti, dan free kick memakai bintang (200 atau 20 = 5 bintang); atribut berwarna seperti di game; kaki, atribut, posisi, dan kepribadian juga punya tombol − / +; posisi, kaki, dan relasi memakai titik/garis warna.
 

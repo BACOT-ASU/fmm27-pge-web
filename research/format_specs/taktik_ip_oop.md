@@ -29,13 +29,19 @@ Sumber: pembacaan kode dan emulasi (log 115, 117). Belum ada bagian yang diuji d
 - Daftar peran (`0x182fc4c`): u8 jumlah + n × (11 × [peran, 2 byte lain] + nama 26 byte) untuk klub, lalu daftar yang sama untuk timnas. Peran sah per posisi: `0x1832c0c`.
 - Kode: `writeBase`, `findRoles` di `src/core/formats/save/tactics.ts`; `set_base` di `scripts/save/taktik_fms.py`.
 
-## Patch v8: formasi dasar, menyerang, bertahan (log 123 dan 128)
-- Skrip: `scripts/unlock/patch_libgame_formasi_oop.py` (masukan libgame v5). Emulasi lolos, di game BELUM diuji.
+## Patch v9: formasi dasar, menyerang, bertahan (log 123, 128, 135)
+- Skrip: `scripts/unlock/patch_libgame_formasi_oop.py` (masukan libgame v5). Emulasi lolos. Di game: fase berjalan menurut Bacad (v8); v9 belum diuji.
 - Posisi kedua (+69) menyimpan dua formasi: bit 15 = 1 | sisi bertahan (9–11) | garis bertahan (6–8) | sisi menyerang (3–5) | garis menyerang (0–2). Garis 0–4 = D DM M AM ST; sisi 0–4 = L CL C CR R; kiper tetap 1. Kesepuluh slot harus sah, kalau tidak game berperilaku seperti asli.
 - `0x159ca30` dan `0x1598910` dibungkus supaya nilai berkode tidak ditimpa. `0xb6e600` (taktik → mesin) dibungkus: menyerang = data dengan bola, bertahan = data tanpa bola; formasi dasar dikembalikan sesudahnya, jadi layar game tetap menampilkan dasar.
 - Peran (v8, log 128): `0xb6e600` menghitung 11 slot dua putaran, posisi bertahan lalu menyerang. Di kedua fase peran pilihan pemain tetap dipakai kalau sah di posisi itu (`0x1832c0c`); kalau tidak, peran bawaan game (`0x18327e4`). Pengecualian: IF di STL/STR memakai peran 22 karena mesin menarik peran 13 ke tengah (`0xb6ec88`); perintah menyerangnya sama. (v7 selalu memakai peran bawaan kalau posisinya berbeda.)
 - Nama 35 nomor peran dan posisi sahnya: `src/core/formats/save/tacticRoles.ts` (log 129). Posisi sah VERIFIED (emulasi); nama di luar foto LIKELY, dari atribut utama di `0x1835754` + daftar role FMM (https://fmmvibe.com/forums/topic/38629-player-roles/ dan panduan FMM18 levelwinner.com). Nama 7, 8, 11, 30, 31, 32 = HYPOTHESIS. Nomor teks nama peran: `0x18300f8`.
 - Nomor peran (cocok dengan foto Tactics klub, VERIFIED): 1 SK, 4 WB, 6 BPD, 13 IF, 15 DLP, 18 AP, 22 AF, 34 RP. DLP sah di DM tengah dan M tengah; IF sah di AML/AMR dan STL/STR.
+
+## Layar Tactics saat bertanding (log 135)
+- `0x198953c` menyusun data layar: taktik tersimpan (`0x15b3388`), pemain per slot (`0x198a948`), peran (`0xb71a14`).
+- `0x198a948`: slot mesin bernomor pemain, bukan nomor slot taktik, jadi pemain dicari dengan membandingkan posisi (`0xb6ec88` dipanggil di `0x198ac14`) dengan slot mesin `+0x120` dan `+0x440`. Di v8 pemain yang fasenya beda dari dasar hilang dari layar; v9 mencocokkan lewat posisi bertahan.
+- `0xb71a14` membaca balik peran dari mesin (`0xb703cc`), bisa salah kalau kedua fase beda; v9 menyalin peran tersimpan (`0x1831928`, byte +8) untuk taktik berfase.
+- Jalur lain yang belum terlihat dipakai: kalau tanda di `+0x2ff8 + 0xe0` kosong, `0xb6fdb8` menulis posisi menyerang ke formasi dasar layar (UNKNOWN kapan terjadi).
 
 ## Instruksi tim: bit taktik → nomor instruksi mesin (emulasi `0xb6d638`, VERIFIED; namanya UNKNOWN)
 - A: 1→3, 2→2, 3→1, 5→73, 6→72, 7→63+67, 8→62, 9→61+66, 10→77, 11→76, 19→21, 20→23, 21→22, 22→24.
