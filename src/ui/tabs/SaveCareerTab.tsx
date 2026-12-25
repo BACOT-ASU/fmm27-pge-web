@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { gameAge, rawForShown, shownAttr, type AttrContext } from '../../core/formats/save/shownAttr';
 import { dayYearToIso, PLAYER_ATTRS, PLAYER_POSITIONS, PLAYER_SIGNED_ATTRS, readPlayer, writePlayer } from '../../core/formats/people/fixedRecords';
 import { PERSONALITY, withPerson } from '../../core/formats/people/peopleDat';
 import { bondAll, CHEMISTRY_MAX, clubMembers, findChemistry, findMorale, addLikes, calmPlayers, findNationalSquads, findStatus, INFLUENCE_PERSONALITY, INFLUENCE_ROWS, influenceArrow, influenceValues, maxInfluence, MORALE_MAX, orderPair, parseSaveFms, readChemistry, readMood, readMorale, savePersonName, savePlayerRecord, setChemistry, syncInfluence, writeMorale, ageOn, readGameDate, writeSaveBirthday, writeSavePerson, writeSavePlayerRecord, type SaveFms } from '../../core/formats/save/saveFms';
@@ -242,6 +243,7 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
     dob: dayYearToIso(save.people[index]!.dobDay, save.people[index]!.dobYear),
     ca: String(pv.ca), pa: String(pv.pa),
     attrs: Object.fromEntries(PLAYER_ATTRS.map((k) => [k, String(pv.attrs[k])])) as Record<string, string>,
+    shown: {} as Record<string, string>, // angka 1–20 yang diketik untuk atribut bertanda
     positions: pv.positions.map(String),
     leftFoot: String(pv.leftFoot), rightFoot: String(pv.rightFoot), height: String(pv.height), weight: String(pv.weight),
     squadNumber: String(pv.squadNumber),
@@ -255,13 +257,29 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
     return Math.round(n);
   };
 
+  const context = (): AttrContext => {
+    const rec = savePlayerRecord(save, index)!;
+    const now = readGameDate(save.bytes);
+    const at = (iso: string) => ({ year: Number(iso.slice(0, 4)), day: Math.round((Date.parse(iso) - Date.parse(`${iso.slice(0, 4)}-01-01`)) / 864e5) });
+    const age = now && Number.isFinite(Date.parse(f.dob)) ? gameAge(at(now), at(f.dob)) : 27;
+    return { ca: Number(f.ca), pa: Number(f.pa), age, index, positions: f.positions.map(Number), flags: rec[70]! | (rec[71]! << 8) };
+  };
+
   function apply() {
     try {
+      const ctx = context();
+      const limited: string[] = [];
       // Hanya kolom yang diubah yang ditulis: byte lain di save tetap persis sama.
       const cur = readPlayer(savePlayerRecord(save, index)!);
       const patch: Parameters<typeof writePlayer>[1] = {};
       const attrs: Record<string, number> = {};
-      for (const k of PLAYER_ATTRS) if (num(f.attrs[k]!) !== cur.attrs[k]) attrs[k] = num(f.attrs[k]!);
+      for (const [k, t] of Object.entries(f.shown)) {
+        const raw = rawForShown(k, num(t), cur.attrs[k]!, ctx);
+        const got = shownAttr(k, raw, ctx);
+        if (raw !== cur.attrs[k]) attrs[k] = raw;
+        if (got !== num(t)) limited.push(`${k} ${got}`);
+      }
+      for (const k of PLAYER_ATTRS) if (!PLAYER_SIGNED_ATTRS.has(k) && num(f.attrs[k]!) !== cur.attrs[k]) attrs[k] = num(f.attrs[k]!);
       if (Object.keys(attrs).length) patch.attrs = attrs;
       const pos = f.positions.map(num);
       if (pos.some((v, k) => v !== cur.positions[k])) patch.positions = pos;
@@ -282,7 +300,9 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
       if (changed.length) setChemistry(save, chem, changed);
       syncInfluence(save, chem, index);
       onSaved();
-      setMsg({ t: 'Diterapkan ke save. Unduh di bawah.', k: 'ok' });
+      const saved = readPlayer(savePlayerRecord(save, index)!);
+      setF((x) => ({ ...x, shown: {}, attrs: Object.fromEntries(PLAYER_ATTRS.map((k) => [k, String(saved.attrs[k])])) }));
+      setMsg({ t: `Diterapkan ke save. Unduh di bawah.${limited.length ? ` Batas untuk CA pemain ini: ${limited.join(', ')}.` : ''}`, k: 'ok' });
     } catch (e) {
       setMsg({ t: errText(e), k: 'err' });
     }
@@ -290,6 +310,7 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
 
   const today = useMemo(() => readGameDate(save.bytes), [save.bytes]);
   const age = today && /^\d{4}-\d{2}-\d{2}$/.test(f.dob) ? ageOn(f.dob, today) : -1;
+  const ctxNow = context();
   const arrows = onInfluence ? influenceValues(save, chem, index) : null;
   const status = useMemo(() => findStatus(save), [save, save.bytes]); // eslint-disable-line react-hooks/exhaustive-deps
   const mood = status >= 0 ? readMood(save, status, index) : null;
@@ -351,10 +372,12 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
         <NumField label="Tinggi (cm)" value={f.height} onChange={(v) => setF({ ...f, height: v })} />
         <NumField label="Berat (kg)" value={f.weight} onChange={(v) => setF({ ...f, weight: v })} />
       </div>
-      <h5 className="mt-3 text-xs font-semibold text-slate-400">Atribut. Tanpa tanda = 1–20, tampil apa adanya di game. Bertanda * = −100 sampai 100: 0 = angka dasar pemain itu, +10 ≈ naik 1 angka di game, −10 ≈ turun 1. injury_proneness: makin tinggi makin mudah cedera.</h5>
+      <h5 className="mt-3 text-xs font-semibold text-slate-400">Atribut (1–20), sama seperti di layar game. Angka tertinggi yang bisa dicapai tergantung CA. injury_proneness: makin tinggi makin mudah cedera.</h5>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {PLAYER_ATTRS.map((k) => (
-          <NumField key={k} label={`${k}${PLAYER_SIGNED_ATTRS.has(k) ? ' *' : ''}`} value={f.attrs[k] ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, [k]: v } })} />
+          PLAYER_SIGNED_ATTRS.has(k)
+            ? <NumField key={k} label={k} value={f.shown[k] ?? String(shownAttr(k, Number(f.attrs[k]), ctxNow))} onChange={(v) => setF({ ...f, shown: { ...f.shown, [k]: v } })} />
+            : <NumField key={k} label={k} value={f.attrs[k] ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, [k]: v } })} />
         ))}
       </div>
       <h5 className="mt-3 text-xs font-semibold text-slate-400">Posisi (1–20)</h5>

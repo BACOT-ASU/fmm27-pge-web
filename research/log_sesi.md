@@ -896,6 +896,12 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 ### 130. Umur pemain di editor (25 Des)
 - Permintaan Bacad: umur juga terlihat. Tanggal karier ada di kepala save sesudah enam teks nama (offset 96 di save Gresik): u16 hari ke- (0 = 1 Januari), u16 tahun. Cocok dengan save 15 dan 17 Jun 2030 (VERIFIED). Umur dihitung dari tanggal itu dan ikut berubah saat tanggal lahir diganti; cocok dengan layar game (Eriono 19, Zamorano 29).
 
+### 131. Atribut −100..100 tampil sebagai 1–20 (25 Des)
+- Permintaan Bacad: angka −100..100 tampil 0–20 di aplikasi, di save tetap −100..100. Angka terkecil di game = 1.
+- Rumus game ditemukan (`0x1a939b8`, `0x1a93fd8`), rincian di `research/format_specs/atribut_layar.md`. Python = emulasi kode game di 12.000 kasus acak (0 beda); cocok 18/18 dengan foto profil Zamorano (15 Jun 2030) dan Eriono (17 Jun 2030). VERIFIED.
+- "+10 = naik 1 angka" hanya benar sampai nilai 25; di atas itu pemain muda (≤ 23) dan tua (≥ 32) naik lebih lambat.
+- Angka layar tidak selalu bisa 20: CA rendah membatasi. Aplikasi memakai nilai terdekat dan memberi tahu.
+
 ### Menunggu dari Bacad
 - Foto daftar pilihan role di Tactics untuk DC, DR, DMC, dan AMR, untuk memastikan enam nama role bertanda (?).
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.

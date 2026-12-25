@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-25 — Atribut pemain 1–20
+- Save karier: atribut −100..100 sekarang tampil dan diedit sebagai angka 1–20 seperti di layar game; di save tetap −100..100 (`shownAttr.ts`, `nilai_layar.py`).
+
 ## 2026-12-25 — Umur pemain
 - Save karier: umur tampil di samping tanggal lahir dan di daftar pemain, dihitung dari tanggal di dalam karier (`readGameDate`).
 
