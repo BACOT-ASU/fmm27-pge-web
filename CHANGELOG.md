@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-25 — Panah pengaruh tanpa mengubah hierarki
+- "Penuhi pengaruh ke tim" memaksimalkan panah sesuai hierarki pemain; hierarki tidak diubah lagi.
+
 ## 2026-12-24 — Lima panah pengaruh + penahan morale
 - Save karier: kelima panah "Influence on squad" bisa dipenuhi per pemain atau satu tim, dengan perkiraan panah.
 - Tombol "Hapus keluhan & tekanan": keluhan, kepuasan, rasa tidak suka, dan tahan tekanan (semua klub dan timnas).

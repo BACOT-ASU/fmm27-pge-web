@@ -757,6 +757,11 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Dua daftar di record morale = larangan bermain (A) dan kartu per kompetisi (B), LIKELY; BUKAN cedera/alasan morale. Letak cedera: UNKNOWN; perlu save yang berisi pemain cedera + nama pemainnya.
 - Aplikasi: tombol "Penuhi pengaruh ke tim" (resep baru), "Penuhi kelima panah pemain ini", "Hapus keluhan & tekanan" (per pemain/klub/timnas). Save siap pakai dikirim ke Bacad; belum diuji di game.
 
+### 108. Panah pengaruh dimaksimalkan TANPA mengubah hierarki (25 Des)
+- Keputusan Bacad: jangan jadikan semua Team Leader; hierarki seperti sebelumnya, panah dimaksimalkan sesuai hierarki masing-masing. Mengganti resep log 107.
+- `maxInfluence`: Professionalism, Determination, Loyalty, work_rate 20; Ambition & Temperament maks 15. Leadership hanya dinaikkan untuk yang sudah Team Leader. Squad Status dan rasa suka antar rekan tidak disentuh (masukan hierarki `0x192cfa4`). Rasa tidak suka yang dihapus dijadikan suka tingkat 24, di bawah ambang hitungan hierarki (> 24).
+- Uji pada save 17 Jun 2030: 25/25 pemain Gresik hierarki, status, dan jumlah suka sama. Perkiraan batas Morale IOS: Team Leader hijau penuh/miring, Influential hijau miring, Other oranye. Belum diuji di game.
+
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).

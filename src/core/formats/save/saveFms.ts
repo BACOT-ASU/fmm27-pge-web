@@ -394,7 +394,6 @@ export function influenceArrow(v: number): string {
 
 // Status kontrak semua orang: N × 83 byte urut nomor orang (u16 klub, u32 orang, …); byte 46 = Squad Status (log 107).
 const STATUS_LEN = 83;
-const STATUS_SQUAD = 46;
 
 /** Awal tabel status, atau −1. */
 export function findStatus(s: SaveFms): number {
@@ -410,7 +409,8 @@ export function findStatus(s: SaveFms): number {
 }
 
 const REL_LEN = 8;
-const LIKE_MIN = 25;
+const LIKE_MIN = 25; // mulai dari sini rasa suka dihitung untuk hierarki
+const MILD_LIKE = LIKE_MIN - 1;
 const isLike = (b: Uint8Array, p: number, who: number) =>
   b[p] === 1 && b[p + 1] === 3 && u32(b, p + 2) === who && (b[p + 7]! << 24) >> 24 >= LIKE_MIN;
 /** Offset relasi pertama di record orang (relasi = bagian terakhir record: u16 jumlah + n × 8 byte). */
@@ -523,7 +523,7 @@ export function calmPlayers(s: SaveFms, status: number, targets: number[]): void
       if (!isDislike(raw, q)) return;
       for (const b of [[raw, q], [s.bytes, offset + q]] as [Uint8Array, number][]) {
         b[0][b[1]] = 1;
-        b[0].set([114, 50], b[1] + 6);
+        b[0].set([114, MILD_LIKE], b[1] + 6);
       }
     });
     const rec = savePlayerRecord(s, i);
@@ -531,17 +531,12 @@ export function calmPlayers(s: SaveFms, status: number, targets: number[]): void
   }
 }
 
-const LEADER_LIKES = 3;
-const SQUAD_STATUS_KEY = 2;
-
 /**
- * Panah pengaruh setinggi mungkin untuk `targets`. Game menghitung ulang tabel pengaruh tiap halaman dibuka (0x1929650), jadi yang
- * diubah adalah masukannya: 4 atribut + Leadership 20; Ambition & Temperament paling tinggi 15 (di atas itu menurunkan Loyalty/Morale);
- * Squad Status 2; dan minimal 3 rekan yang menyukai (syarat Team Leader). Mengembalikan geseran offset (lihat addLikes).
+ * Panah pengaruh setinggi mungkin TANPA mengubah hierarki (permintaan Bacad, log 108). Game menghitung hierarki dari Leadership,
+ * Squad Status, dan jumlah rekan yang menyukai (0x192cfa4), jadi ketiganya dibiarkan; Leadership hanya dinaikkan untuk yang sudah
+ * Team Leader. Professionalism, Determination, Loyalty, work_rate 20; Ambition & Temperament paling tinggi 15.
  */
-export function maxInfluence(s: SaveFms, chem: number, targets: number[], mates: number[]): number {
-  const status = findStatus(s);
-  if (status < 0) throw new FormatError('Tabel status pemain tidak ditemukan', 0);
+export function maxInfluence(s: SaveFms, chem: number, targets: number[]): void {
   for (const i of targets) {
     const rec = savePlayerRecord(s, i);
     if (!rec) throw new Error('Orang ini bukan pemain');
@@ -549,28 +544,11 @@ export function maxInfluence(s: SaveFms, chem: number, targets: number[], mates:
     for (const k of Object.values(INFLUENCE_PERSONALITY)) personality[k] = 20;
     for (const k of [1, 7]) personality[k] = Math.min(personality[k]!, INFLUENCE_MIN - 1);
     writeSavePerson(s, i, withPerson(s.people[i]!, { personality }));
-    writeSavePlayerRecord(s, i, writePlayer(rec, { attrs: { work_rate: 20, leadership: 20 } }));
-    const p = status + i * STATUS_LEN + STATUS_SQUAD;
-    if (s.bytes[p] !== 1) s.bytes[p] = SQUAD_STATUS_KEY;
+    const at = findInfluence(s, chem, i);
+    const leader = at >= 0 && u32(s.bytes, at + 12) === HIERARCHY['Team Leader'];
+    writeSavePlayerRecord(s, i, writePlayer(rec, { attrs: leader ? { work_rate: 20, leadership: 20 } : { work_rate: 20 } }));
+    syncInfluence(s, chem, i);
   }
-  const pairs: [number, number][] = [];
-  for (const i of targets) {
-    const at = mates.indexOf(i);
-    const order = [...mates.slice(at + 1), ...mates.slice(0, Math.max(at, 0))].filter((m) => m !== i);
-    let need = LEADER_LIKES - order.filter((m) => likes(s, m, i)).length;
-    for (const m of order) {
-      if (need <= 0) break;
-      if (likes(s, m, i)) continue;
-      pairs.push([m, i]);
-      need--;
-    }
-  }
-  const shift = addLikes(s, pairs);
-  for (const i of targets) {
-    syncInfluence(s, chem + shift, i);
-    setHierarchy(s, chem + shift, i, HIERARCHY['Team Leader']);
-  }
-  return shift;
 }
 
 /*

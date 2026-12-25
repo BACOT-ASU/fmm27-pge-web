@@ -96,7 +96,8 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
   }
   /** Panah pengaruh setinggi mungkin. Isi save bisa bergeser → offset tabel lain ikut digeser. */
   function influence(targets: number[]) {
-    moved(maxInfluence(save!, chem, targets, mates));
+    maxInfluence(save!, chem, targets);
+    moved(0);
   }
   /** Keluhan, tekanan, dan rasa tidak suka hilang; pemain juga menyukai manajer. */
   function calm(targets: number[]) {
@@ -119,7 +120,7 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
   function influenceTeam() {
     try {
       influence(team);
-      setMsg(`${team.length} pemain: Professionalism, Work Rate, Determination, Loyalty, Leadership jadi 20, disukai minimal 3 rekan, dan jadi pemain penting (syarat Team Leader).`);
+      setMsg(`${team.length} pemain: Professionalism, Work Rate, Determination, Loyalty jadi 20. Hierarki tetap.`);
     } catch (e) {
       setMsg(errText(e));
     }
@@ -305,11 +306,11 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
           {INFLUENCE_ROWS.map((n, k) => <li key={n} className="flex justify-between gap-2"><span>{n}</span><span>{influenceArrow(arrows[k]!)}</span></li>)}
         </ul>
       )}
-      {arrows && <p className="text-xs text-slate-500">Perkiraan panah di game dari rumusnya. Loyalty paling tinggi "hijau miring" di liga ini; Work Rate kiper dan bek tengah juga.</p>}
+      {arrows && <p className="text-xs text-slate-500">Perkiraan panah di game dari rumusnya; batasnya ikut hierarki, dan hierarki tidak diubah. Loyalty paling tinggi "hijau miring" di liga ini; Work Rate kiper dan bek tengah juga.</p>}
       {onInfluence && (
         <div className="my-2">
           <Btn kind="primary" onClick={() => {
-            try { onInfluence(); setF(initial()); setMsg({ t: 'Kelima panah dibuat setinggi mungkin. Unduh di bawah.', k: 'ok' }); } catch (e) { setMsg({ t: errText(e), k: 'err' }); }
+            try { onInfluence(); setF(initial()); setMsg({ t: 'Panah dibuat setinggi mungkin sesuai hierarkinya. Unduh di bawah.', k: 'ok' }); } catch (e) { setMsg({ t: errText(e), k: 'err' }); }
           }}>Penuhi kelima panah pemain ini</Btn>
         </div>
       )}
