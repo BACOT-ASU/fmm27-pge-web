@@ -19,8 +19,15 @@ Sumber: pembacaan kode dan emulasi (log 115, 117). Belum ada bagian yang diuji d
 - Slot taktik tersimpan: `fm_tactic1.tac` sampai `fm_tactic4.tac` (`0x19eaa98`).
 - `0x1598910` (geser pemain) menulis kedua daftar untuk slot itu; `0x159baa0` (urut ulang slot) memindahkan keduanya bersama.
 
-## Patch v6 (log 118)
-- `0xb6eadc` → `0x11f6b88`: posisi kedua yang berbeda dipakai sebagai posisi out of possession; posisi dobel diabaikan; role dikosongkan supaya `0x2f3fd8c` mengisi role yang sah. Emulasi lolos, di game belum diuji.
+## Pemuat save menghitung ulang posisi (emulasi, VERIFIED)
+- Pemuat `0x159dc2c` diakhiri `0x159baa0` → 11 × `0x159ca30`: posisi dasar DAN posisi kedua dihitung ulang dari titik grid, lalu slot diurutkan (GK, D, DM, M, AM, ST; dalam satu garis R, L, CR, C, CL).
+- Akibatnya posisi kedua dari patch v6 terhapus setiap save dimuat (v6 tidak berguna), dan mengubah formasi dasar lewat aplikasi bisa menggeser slot sehingga pemain salah tempat (susunan 11 pemain disimpan terpisah). Karena itu formasi dasar hanya dilihat di aplikasi.
+
+## Patch v7: formasi dasar, menyerang, bertahan (log 123)
+- Skrip: `scripts/unlock/patch_libgame_formasi_oop.py` (masukan libgame v5). Emulasi lolos, di game BELUM diuji.
+- Posisi kedua (+69) menyimpan dua formasi: bit 15 = 1 | sisi bertahan (9–11) | garis bertahan (6–8) | sisi menyerang (3–5) | garis menyerang (0–2). Garis 0–4 = D DM M AM ST; sisi 0–4 = L CL C CR R; kiper tetap 1. Kesepuluh slot harus sah, kalau tidak game berperilaku seperti asli.
+- `0x159ca30` dan `0x1598910` dibungkus supaya nilai berkode tidak ditimpa. `0xb6e600` (taktik → mesin) dibungkus: menyerang = data dengan bola, bertahan = data tanpa bola; formasi dasar dikembalikan sesudahnya, jadi layar game tetap menampilkan dasar.
+- Peran: posisi menyerang sama dengan dasar = peran pilihan pemain; berbeda = peran bawaan game (`0x18327e4`); STL/STR memakai peran 22, bukan 13, karena mesin menarik peran 13 ke STCL/STCR (`0xb6ec88`). Posisi bertahan yang berbeda = peran bawaan mesin (`0x2f3fd8c`).
 
 ## Instruksi tim: bit taktik → nomor instruksi mesin (emulasi `0xb6d638`, VERIFIED; namanya UNKNOWN)
 - A: 1→3, 2→2, 3→1, 5→73, 6→72, 7→63+67, 8→62, 9→61+66, 10→77, 11→76, 19→21, 20→23, 21→22, 22→24.

@@ -849,9 +849,16 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Pertanyaan Bacad: kenapa Dengan bola dan Keduanya sama, dan mana formasi dasar. Lapangan pertama di Keduanya memang Dengan bola. Formasi dasar = Dengan bola (`+8`), yang dibaca layar game (semua 590 panggilan `0x1599f0c`). Tanpa bola hanya dipakai mesin pertandingan (libgame v6). Judul dan keterangan di aplikasi diperjelas.
 - Foto Bacad: editor versi baru tampil benar di HP; formasi tanpa bolanya sudah diubah (20 garis).
 
+### 123. Tiga formasi: dasar, menyerang, bertahan (25 Des)
+- Keputusan Bacad: formasi dasar terpisah dari dengan bola dan tanpa bola. Dasar tampil pertama dan sebelum pertandingan; menyerang/bertahan hanya berlaku di pertandingan dan bisa diatur, misalnya winger melebar atau inside forward masuk kotak penalti.
+- Contoh dari Bacad (urut slot dasar GK DR DL DCR DCL DMC MCR MCL AMR AML STC): menyerang GK STR STL DMCR DMCL MC AMCR AMCL STCR STCL STC; bertahan GK DR DL DCR DCL DMC MCR MCL MR ML AMC.
+- Temuan: pemuat save menghitung ulang dan mengurutkan posisi, jadi **libgame v6 tidak berpengaruh** dan edit formasi dasar lewat aplikasi (sempat tayang) bisa membuat pemain salah tempat. Formasi dasar sekarang hanya dilihat. Emulasi lama tidak melihat ini karena segmen .data belum dimuat.
+- libgame v7 (dari v5) SHA-256 `32449157fa075d4e6a986fa390d6f5cd8cc7c29bdc85f18dbfa0422771d3bc59`, 150 instruksi. Emulasi: 165 slot pertandingan, 60 pindah posisi, 12 taktik asli dimuat sama dengan v5, 5 formasi berkode bertahan sesudah dimuat; 0 gagal. Formasi contoh Bacad yang diedit lewat browser dibaca mesin sesuai (menyerang dan bertahan). Belum diuji di game.
+- Aplikasi: tampilan Formasi dasar / Menyerang / Bertahan / Semua; garis contoh Bacad 18 / 16 / 20. Simpan hanya mengubah 22 byte.
+
 ### Menunggu dari Bacad
 - Foto halaman Tactics → Shape, Defence, dan Attack untuk taktik klub (dan pilihan yang muncul saat tiap kotak diketuk), untuk menamai bit instruksi.
-- Uji libgame v6: (1) pertandingan jalan normal tanpa crash, (2) sayap turun saat tidak pegang bola sesudah formasi tanpa bola diatur di aplikasi, (3) ekspor save sesudahnya untuk cek formasi kedua masih ada.
+- Uji libgame v7 dengan save yang formasinya diatur di aplikasi: (1) Tactics dan layar sebelum pertandingan menampilkan formasi dasar, (2) pertandingan jalan tanpa crash dan pemain berpindah saat menyerang/bertahan, (3) ekspor save sesudahnya.
 - Uji libgame v5 (garis dua arah) dan trait staf hasil edit; foto Trainable Player Traits milik Farid Ridwan, Ibnu Abas, Muhammad Yasir, Satria Tama untuk mencocokkan nama.
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).

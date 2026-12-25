@@ -1,20 +1,17 @@
 import { PLAYER_POSITIONS, readPlayer } from '../people/fixedRecords';
-import { POSITION_GRID } from './tacticGrid';
 import { savePlayerRecord, type SaveFms } from './saveFms';
 
 /**
- * Taktik di save .fms (log 118). Tiap taktik: penanda 0x07f4b976, nama 32 byte, 11 × u16 posisi utama (+36),
+ * Taktik di save .fms (log 118, 123). Tiap taktik: penanda 0x07f4b976, nama 32 byte, 11 × u16 posisi dasar (+36),
  * 11 byte tanda (+58), 11 × u16 posisi kedua (+69), lalu data lain (opaque). Ditulis oleh 0x159f2c4 di libgame.
- * Game asli selalu menyamakan posisi kedua dengan yang utama. Dengan `patch_libgame_formasi_oop.py`,
- * posisi kedua menjadi formasi tanpa bola di pertandingan.
+ * Game asli selalu menyamakan posisi kedua dengan yang dasar. Dengan `patch_libgame_formasi_oop.py` (libgame v7),
+ * posisi kedua menyimpan posisi menyerang dan bertahan sekaligus:
+ * bit 15 = 1 | sisi bertahan (9–11) | garis bertahan (6–8) | sisi menyerang (3–5) | garis menyerang (0–2). Kiper tetap 1.
  */
 const MAGIC = [0x76, 0xb9, 0xf4, 0x07];
 const NAME = 4;
 const MAIN = 36;
-const FLAGS = 58;
 const SECOND = 69;
-const GRID = 91; // 11 × 24 titik (x, y) u16
-const GRID_VALUES = 48;
 const USER_PAIR_GAP = 1265; // taktik klub lalu taktik timnas milik manajer pengguna
 export const SLOTS = 11;
 
@@ -56,7 +53,20 @@ const NEIGHBOURS: Record<string, string> = {
 };
 const LINKED = new Set(Object.entries(NEIGHBOURS).flatMap(([a, list]) => list.split(' ').map((b) => [a, b].sort().join())));
 
-export interface SaveTactic { offset: number; name: string; main: string[]; second: string[] }
+const LINE_CODES = ['D', 'DM', 'M', 'AM', 'ST'];
+const CODED = 0x8000;
+const code6 = (p: string) => {
+  const m = /^(ST|AM|DM|M|D)(CL|CR|C|L|R)$/.exec(p)!;
+  return LINE_CODES.indexOf(m[1]!) | (SIDE_ORDER.indexOf(m[2] as (typeof SIDE_ORDER)[number]) << 3);
+};
+const from6 = (v: number) => {
+  const line = LINE_CODES[v & 7];
+  const side = SIDE_ORDER[(v >> 3) & 7];
+  return line && side ? line + side : undefined;
+};
+
+/** `main` = formasi dasar (tampil di game), `attack` = dengan bola, `defend` = tanpa bola. */
+export interface SaveTactic { offset: number; name: string; main: string[]; attack: string[]; defend: string[] }
 
 const u16 = (b: Uint8Array, o: number) => b[o]! | (b[o + 1]! << 8);
 
@@ -68,11 +78,16 @@ function readPositions(b: Uint8Array, o: number): string[] | null {
 export function readTactic(b: Uint8Array, offset: number): SaveTactic | null {
   if (offset < 0 || offset + SECOND + SLOTS * 2 > b.length || MAGIC.some((m, k) => b[offset + k] !== m)) return null;
   const main = readPositions(b, offset + MAIN);
-  const second = readPositions(b, offset + SECOND);
-  if (!main || !second) return null;
+  if (!main) return null;
+  const second = Array.from({ length: SLOTS }, (_, i) => u16(b, offset + SECOND + i * 2));
+  const attack = ['GK', ...second.slice(1).map((v) => (v >> 12 === CODED >> 12 ? from6(v & 63) : undefined))];
+  const defend = ['GK', ...second.slice(1).map((v) => (v >> 12 === CODED >> 12 ? from6((v >> 6) & 63) : undefined))];
+  const coded = [...attack, ...defend].every((x) => x !== undefined);
+  // daftar kedua tanpa kode: formasi tanpa bola dari aplikasi versi lama (libgame v6), atau sama dengan dasar
+  const old = coded ? null : readPositions(b, offset + SECOND);
   let end = offset + NAME;
   while (end < offset + MAIN && b[end]) end++;
-  return { offset, name: new TextDecoder().decode(b.subarray(offset + NAME, end)), main, second };
+  return { offset, name: new TextDecoder().decode(b.subarray(offset + NAME, end)), main, attack: coded ? (attack as string[]) : main, defend: coded ? (defend as string[]) : (old ?? main) };
 }
 
 /** Taktik milik manajer pengguna: [klub, timnas]. Kosong kalau tidak ketemu tepat satu pasang. */
@@ -95,32 +110,18 @@ export function formationError(pos: readonly string[]): string | null {
   return null;
 }
 
-function writePositions(b: Uint8Array, o: number, pos: readonly string[]): void {
-  pos.forEach((p, i) => {
-    const v = CODE.get(p)!;
-    b[o + i * 2] = v & 0xff;
-    b[o + i * 2 + 1] = v >> 8;
-  });
-}
-
-/**
- * Menulis formasi utama (dengan bola) dan formasi kedua (tanpa bola). Slot utama yang berubah juga mendapat 24 titik
- * lapangan milik posisi barunya, sama seperti saat pemain digeser di game. Peran dan instruksi tidak disentuh.
- */
-export function writeFormations(s: SaveFms, offset: number, main: readonly string[], second: readonly string[]): void {
-  const e = formationError(main) ?? formationError(second);
+/** Menulis formasi menyerang dan bertahan: hanya 22 byte daftar kedua. Kalau keduanya sama dengan dasar, ditulis seperti asli. */
+export function writePhases(s: SaveFms, offset: number, attack: readonly string[], defend: readonly string[]): void {
+  const e = formationError(attack) ?? formationError(defend);
   if (e) throw new Error(e);
-  const old = readTactic(s.bytes, offset);
-  if (!old) throw new Error('Taktik tidak ditemukan di tempatnya.');
-  const b = s.bytes;
+  const main = readTactic(s.bytes, offset)?.main;
+  if (!main) throw new Error('Taktik tidak ditemukan di tempatnya.');
+  const plain = main.every((p, i) => p === attack[i] && p === defend[i]);
   main.forEach((p, i) => {
-    if (p === old.main[i]) return;
-    b[offset + FLAGS + i] = 1;
-    const o = offset + GRID + i * GRID_VALUES * 2;
-    [...POSITION_GRID[p]!].forEach((c, k) => { b[o + k * 2] = parseInt(c, 36); b[o + k * 2 + 1] = 0; });
+    const v = plain || i === 0 ? CODE.get(p)! : CODED | code6(attack[i]!) | (code6(defend[i]!) << 6);
+    s.bytes[offset + SECOND + i * 2] = v & 0xff;
+    s.bytes[offset + SECOND + i * 2 + 1] = v >> 8;
   });
-  writePositions(b, offset + MAIN, main);
-  writePositions(b, offset + SECOND, second);
 }
 
 /** Garis relasi bisa digambar antara dua posisi ini? CL–CR satu lini hanya kalau tengahnya kosong. */

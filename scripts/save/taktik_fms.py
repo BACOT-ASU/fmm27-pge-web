@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Taktik manajer pengguna di save .fms: formasi utama dan formasi kedua / tanpa bola (log 118).
+"""Taktik manajer pengguna di save .fms: formasi dasar, menyerang, bertahan (log 118, 123).
 
-Pakai: taktik_fms.py <save.fms> [--json] | taktik_fms.py <save.fms> <keluar.fms> klub|timnas "GK DR DL ..."  (11 posisi, urut slot)
-Susunan: penanda 76 b9 f4 07, nama 32 byte, 11 x u16 posisi (+36), 11 byte (+58), 11 x u16 posisi kedua (+69).
+Pakai: taktik_fms.py <save.fms> [--json]
+       taktik_fms.py <save.fms> <keluar.fms> klub|timnas "GK DR DL ..." "GK DR DL ..."   (menyerang, bertahan; urut slot)
+Susunan: penanda 76 b9 f4 07, nama 32 byte, 11 x u16 posisi dasar (+36), 11 byte (+58), 11 x u16 posisi kedua (+69).
+Posisi kedua berkode (libgame v7): 0x8000 | menyerang | bertahan << 6, masing-masing garis (0-4) | sisi (0-4) << 3.
 """
 import json
 import struct
@@ -15,11 +17,22 @@ CODE = {'GK': 1, **{a + b: x | y for a, x in LINES.items() for b, y in SIDES.ite
 NAME = {v: k for k, v in CODE.items()}
 
 
+L6, S6 = list(LINES), list(SIDES)
+CODE6 = {a + b: i | j << 3 for i, a in enumerate(L6) for j, b in enumerate(S6)}
+NAME6 = {v: k for k, v in CODE6.items()}
+
+
 def read(d, o):
     if d[o:o + 4] != MAGIC or o + SECOND + 22 > len(d):
         return None
-    pos = [[NAME.get(v) for v in struct.unpack_from('<11H', d, o + at)] for at in (MAIN, SECOND)]
-    return None if None in pos[0] + pos[1] else {'offset': o, 'main': pos[0], 'second': pos[1]}
+    main, raw = [NAME.get(v) for v in struct.unpack_from('<11H', d, o + MAIN)], struct.unpack_from('<11H', d, o + SECOND)
+    if None in main:
+        return None
+    phases = [['GK'] + [NAME6.get(v >> s & 63) if v >> 12 == 8 else None for v in raw[1:]] for s in (0, 6)]
+    if None in phases[0] + phases[1]:
+        old = [NAME.get(v) for v in raw]
+        phases = [main, main if None in old else old]
+    return {'offset': o, 'main': main, 'attack': phases[0], 'defend': phases[1]}
 
 
 def user_tactics(d):
@@ -38,16 +51,18 @@ def main(a):
     t = user_tactics(d)
     if a[1:] == ['--json']:
         print(json.dumps(t))
-    elif len(a) == 4:
-        pos = a[3].split()
-        if len(pos) != 11 or len(set(pos)) != 11 or pos[0] != 'GK' or any(p not in CODE for p in pos):
-            raise SystemExit('formasi harus 11 posisi berbeda, GK di depan')
+    elif len(a) == 5:
+        att, dfn = a[3].split(), a[4].split()
+        for pos in (att, dfn):
+            if len(pos) != 11 or len(set(pos)) != 11 or pos[0] != 'GK' or any(p not in CODE6 for p in pos[1:]):
+                raise SystemExit('formasi harus 11 posisi berbeda, GK di depan')
         out = bytearray(d)
-        struct.pack_into('<11H', out, t[('klub', 'timnas').index(a[2])]['offset'] + SECOND, *[CODE[p] for p in pos])
+        struct.pack_into('<11H', out, t[('klub', 'timnas').index(a[2])]['offset'] + SECOND, 1, *[0x8000 | CODE6[x] | CODE6[y] << 6 for x, y in zip(att[1:], dfn[1:])])
         open(a[1], 'wb').write(out)
     else:
         for who, x in zip(('klub', 'timnas'), t):
-            print(who, 'utama', ' '.join(x['main']), '| tanpa bola', 'sama' if x['main'] == x['second'] else ' '.join(x['second']))
+            for k, label in (('main', 'dasar'), ('attack', 'menyerang'), ('defend', 'bertahan')):
+                print(who, label, 'sama' if k != 'main' and x[k] == x['main'] else ' '.join(x[k]))
 
 
 if __name__ == '__main__':

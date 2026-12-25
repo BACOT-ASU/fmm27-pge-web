@@ -184,7 +184,7 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
               <Msg text={msg} kind="ok" />
             </div>
           )}
-          {!q && isOwn && !formation && <div className="mt-3"><Btn onClick={() => setFormation(true)}>Buka formasi dengan / tanpa bola</Btn></div>}
+          {!q && isOwn && !formation && <div className="mt-3"><Btn onClick={() => setFormation(true)}>Buka formasi dasar / menyerang / bertahan</Btn></div>}
           {!q && isOwn && formation && <FormationPanel save={save} chem={chem} club={mates} national={squads[0] ?? []} onSaved={() => setEdits((n) => n + 1)} />}
           {!q && !national && club !== null && club >= 0 && <StaffTraitsPanel key={club} save={save} club={club} onSaved={() => setEdits((n) => n + 1)} />}
           {!q && <h4 className="mt-3 text-xs font-semibold text-slate-400">{!isOwn ? 'Pemain klub ini' : national ? 'Pemain timnas' : 'Pemain klubmu'} ({list.length})</h4>}
