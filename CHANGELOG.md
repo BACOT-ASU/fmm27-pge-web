@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2026-12-25 — Ikon di editor pemain
-- Panah pengaruh dan morale tampil sebagai ikon dan diubah dengan − / +; CA, PA, penalti, dan free kick memakai bintang (200 atau 20 = 5 bintang); atribut berwarna seperti di game; posisi, kaki, dan relasi memakai titik/garis warna.
+- Panah pengaruh dan morale tampil sebagai ikon dan diubah dengan − / +; CA, PA, penalti, dan free kick memakai bintang (200 atau 20 = 5 bintang); atribut berwarna seperti di game; kaki, atribut, posisi, dan kepribadian juga punya tombol − / +; posisi, kaki, dan relasi memakai titik/garis warna.
 
 ## 2026-12-25 — Atribut pemain 1–20
 - Save karier: atribut −100..100 sekarang tampil dan diedit sebagai angka 1–20 seperti di layar game; di save tetap −100..100 (`shownAttr.ts`, `nilai_layar.py`).

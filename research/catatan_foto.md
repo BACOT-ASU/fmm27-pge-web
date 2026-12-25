@@ -91,7 +91,7 @@ Manajer: Bayu Hardian, Gresik United, Gold Badge, Indonesia. Kelompok title: Peo
 
 ## 10. Aplikasi web di HP (25 Des)
 - f22f125c: garis relasi belum tampil. 14118cd2: waktu versi UTC, diminta WIB. 35ae7ebd, 87946aa1, d0194124, 06155b40, 2c51cf89: pemilih Dengan bola / Tanpa bola / Keduanya (lama); dengan bola mula-mula sama dengan formasi dasar.
-- 9df71c21, 5ad460b5: atribut −100..100 membingungkan. c5955ae0: kolom tidak sejajar. 06571b6c: role diminta dengan ketuk pemain. 8ab480ba: panel role menutup lapangan. 3c4e7438: umur diminta. d0da406f: panah masih berupa tulisan. 246fe077: CA/PA diminta memakai bintang. Semuanya sudah dikerjakan.
+- 9df71c21, 5ad460b5: atribut −100..100 membingungkan. c5955ae0: kolom tidak sejajar. 06571b6c: role diminta dengan ketuk pemain. 8ab480ba: panel role menutup lapangan. 3c4e7438: umur diminta. d0da406f: panah masih berupa tulisan. 246fe077: CA/PA diminta memakai bintang. 520abd71: tombol − / + diminta juga untuk kaki dan atribut. Semuanya sudah dikerjakan.
 
 ## 11. File dan Termux (24 Des)
 - 645f7a55, bf3b484c, 20969746, 353fbcd8, 28adde1d, 880a96c1, 3ee0eb06, 9e527236, eb4af332, 38f633df, b5216cf3, 96ab6aac, 46d5fa1c: memasang Claude Code di HP. Langsung di Termux gagal (tidak ada versi android-arm64); berhasil di Ubuntu lewat proot-distro (v2.1.358), lalu remote-control tersambung.

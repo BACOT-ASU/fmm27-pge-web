@@ -49,6 +49,20 @@ export function Stepper({ label, value, onChange, minus, plus }: { label: string
   );
 }
 
+/** Kolom angka dengan label dan tombol − / + (langkah 1) di antara `min` dan `max`. */
+export function StepField({ label, value, onChange, icon, color, min = 1, max = 20 }: { label: string; value: string; onChange: (v: string) => void; icon?: ReactNode; color?: string; min?: number; max?: number }) {
+  const n = Number(value);
+  const go = (d: number) => () => onChange(String(Math.max(min, Math.min(max, n + d))));
+  return (
+    <div className="text-xs text-slate-400">
+      <span className="mb-1 flex items-center gap-1.5">{icon}<span className="min-w-0 truncate">{label}</span></span>
+      <div style={color ? { borderLeft: `6px solid ${color}` } : undefined} className="rounded-lg">
+        <Stepper label={label} value={value} onChange={onChange} minus={n > min ? go(-1) : null} plus={n < max ? go(1) : null} />
+      </div>
+    </div>
+  );
+}
+
 /** Angka bulat dalam rentang, atau pesan galat. */
 export function parseIntIn(label: string, v: string, min: number, max: number): number {
   const n = Number(v);

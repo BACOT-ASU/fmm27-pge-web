@@ -910,6 +910,9 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 ### 133. Catatan isi foto (25 Des)
 - Permintaan Bacad: isi semua foto dicatat tersendiri supaya tidak perlu dibaca ulang → `research/catatan_foto.md` (100 foto). Foto baru dicatat di sana pada giliran yang sama.
 
+### 134. Tombol − / + untuk kaki dan atribut (25 Des)
+- Permintaan Bacad (foto 520abd71): kaki dan atribut memakai tombol − / +. Diterapkan juga ke posisi dan kepribadian. Untuk atribut yang dibatasi CA, tombol mati di angka tertinggi/terendah yang bisa dicapai.
+
 ### Menunggu dari Bacad
 - Foto daftar pilihan role di Tactics untuk DC, DR, DMC, dan AMR, untuk memastikan enam nama role bertanda (?).
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.

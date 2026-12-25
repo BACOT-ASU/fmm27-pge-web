@@ -9,7 +9,7 @@ import type { PickedFile } from '../../platform/types';
 import { webFileIO } from '../../platform/web/webFileIO';
 import { FormationPanel } from './FormationPanel';
 import { StaffTraitsPanel } from './StaffTraitsPanel';
-import { Btn, Card, errText, Msg, NumField, TextField, Stepper } from '../common';
+import { Btn, Card, errText, Msg, NumField, TextField, StepField, Stepper } from '../common';
 
 /**
  * Tab "Save karier": baca file save .fms, daftar pemain klub, edit atribut, unduh save baru.
@@ -397,8 +397,8 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
         <NumField label="Nomor punggung" value={f.squadNumber} onChange={(v) => setF({ ...f, squadNumber: v })} />
         {starField('CA', f.ca, 200, (v) => setF({ ...f, ca: v }))}
         {starField('PA', f.pa, 200, (v) => setF({ ...f, pa: v }))}
-        <NumField icon={<Dot value={Number(f.leftFoot)} />} label="Kaki kiri (1–20)" value={f.leftFoot} onChange={(v) => setF({ ...f, leftFoot: v })} />
-        <NumField icon={<Dot value={Number(f.rightFoot)} />} label="Kaki kanan (1–20)" value={f.rightFoot} onChange={(v) => setF({ ...f, rightFoot: v })} />
+        <StepField icon={<Dot value={Number(f.leftFoot)} />} label="Kaki kiri (1–20)" value={f.leftFoot} onChange={(v) => setF({ ...f, leftFoot: v })} />
+        <StepField icon={<Dot value={Number(f.rightFoot)} />} label="Kaki kanan (1–20)" value={f.rightFoot} onChange={(v) => setF({ ...f, rightFoot: v })} />
         <NumField label="Tinggi (cm)" value={f.height} onChange={(v) => setF({ ...f, height: v })} />
         <NumField label="Berat (kg)" value={f.weight} onChange={(v) => setF({ ...f, weight: v })} />
       </div>
@@ -406,14 +406,14 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {PLAYER_ATTRS.map((k) => (
           PLAYER_SIGNED_ATTRS.has(k)
-            ? <NumField key={k} label={k} color={scoreColor(Number(f.shown[k] ?? shownAttr(k, Number(f.attrs[k]), ctxNow)))} value={f.shown[k] ?? String(shownAttr(k, Number(f.attrs[k]), ctxNow))} onChange={(v) => setF({ ...f, shown: { ...f.shown, [k]: v } })} />
-            : <NumField key={k} label={k} color={scoreColor(Number(f.attrs[k]), k === 'injury_proneness')} value={f.attrs[k] ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, [k]: v } })} />
+            ? <StepField key={k} label={k} min={shownAttr(k, rawForShown(k, 1, 0, ctxNow), ctxNow)} max={shownAttr(k, rawForShown(k, 20, 0, ctxNow), ctxNow)} color={scoreColor(Number(f.shown[k] ?? shownAttr(k, Number(f.attrs[k]), ctxNow)))} value={f.shown[k] ?? String(shownAttr(k, Number(f.attrs[k]), ctxNow))} onChange={(v) => setF({ ...f, shown: { ...f.shown, [k]: v } })} />
+            : <StepField key={k} label={k} color={scoreColor(Number(f.attrs[k]), k === 'injury_proneness')} value={f.attrs[k] ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, [k]: v } })} />
         ))}
       </div>
       <h5 className="mt-3 text-xs font-semibold text-slate-400">Posisi (1–20)</h5>
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {PLAYER_POSITIONS.map((pos, k) => (
-          <NumField key={pos} icon={<Dot value={Number(f.positions[k])} />} label={pos} value={f.positions[k] ?? ''} onChange={(v) => setF({ ...f, positions: f.positions.map((x, j) => (j === k ? v : x)) })} />
+          <StepField key={pos} icon={<Dot value={Number(f.positions[k])} />} label={pos} value={f.positions[k] ?? ''} onChange={(v) => setF({ ...f, positions: f.positions.map((x, j) => (j === k ? v : x)) })} />
         ))}
       </div>
       {Object.keys(f.bonds).length > 0 && (
@@ -430,7 +430,7 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
       <h5 className="mt-3 text-xs font-semibold text-slate-400">Kepribadian (1–20)</h5>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {PERSONALITY.map((k, j) => (
-          <NumField key={k} label={k} color={scoreColor(Number(f.personality[j]))} value={f.personality[j] ?? ''} onChange={(v) => setF({ ...f, personality: f.personality.map((x, qq) => (qq === j ? v : x)) })} />
+          <StepField key={k} label={k} color={scoreColor(Number(f.personality[j]))} value={f.personality[j] ?? ''} onChange={(v) => setF({ ...f, personality: f.personality.map((x, qq) => (qq === j ? v : x)) })} />
         ))}
       </div>
       <div className="mt-3 flex gap-2">
