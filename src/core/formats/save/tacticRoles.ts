@@ -2,25 +2,26 @@
  * Role pemain di taktik (log 129). Nomor role = byte pertama tiap slot di daftar peran (`findRoles`).
  * Posisi sah tiap nomor: hasil emulasi `0x1832c0c` libgame 27.1.0 (VERIFIED). Nama: 8 dari foto Tactics (VERIFIED); lainnya dari
  * atribut utama role di kode game (`0x1835754`) dicocokkan dengan daftar role FMM (LIKELY); `guess` = belum pasti.
+ * Singkatan: SK WB BPD DLP RP AP IF AF dari foto, lainnya dari daftar role FMM atau huruf depan namanya (belum dicek di game).
  */
 import type { SaveFms } from './saveFms';
 import { SLOTS } from './tactics';
 
-export interface TacticRole { id: number; name: string; guess?: true }
+export interface TacticRole { id: number; short: string; name: string; guess?: true }
 const guess = true as const;
 const LIST: TacticRole[] = [
-  { id: 0, name: 'Goalkeeper' }, { id: 1, name: 'Sweeper Keeper' },
-  { id: 2, name: 'Central Defender' }, { id: 5, name: 'Limited Defender' }, { id: 6, name: 'Ball Playing Defender' },
-  { id: 7, name: 'Sweeper', guess }, { id: 26, name: 'Libero' }, { id: 8, name: 'Wide Centre Back', guess },
-  { id: 3, name: 'Full Back' }, { id: 4, name: 'Wing Back' }, { id: 28, name: 'Complete Wing Back' },
-  { id: 29, name: 'Inverted Wing Back' }, { id: 30, name: 'No-Nonsense Full Back', guess },
-  { id: 32, name: 'Anchor', guess }, { id: 31, name: 'Defensive Midfielder', guess },
-  { id: 14, name: 'Central Midfielder' }, { id: 15, name: 'Deep Lying Playmaker (DLP)' }, { id: 16, name: 'Ball Winning Midfielder' },
-  { id: 17, name: 'Box To Box Midfielder' }, { id: 34, name: 'Roaming Playmaker (RP)' }, { id: 18, name: 'Advanced Playmaker (AP)' },
-  { id: 9, name: 'Wide Midfielder' }, { id: 10, name: 'Winger' }, { id: 11, name: 'Inverted Winger', guess }, { id: 12, name: 'Defensive Winger' },
-  { id: 13, name: 'Inside Forward (IF)' }, { id: 33, name: 'Attacking Midfielder' }, { id: 27, name: 'Shadow Striker' }, { id: 25, name: 'Trequartista' },
-  { id: 19, name: 'Poacher' }, { id: 20, name: 'Target Man' }, { id: 21, name: 'Deep Lying Forward' }, { id: 22, name: 'Advanced Forward (AF)' },
-  { id: 23, name: 'Complete Forward' }, { id: 24, name: 'Defensive Forward' },
+  { id: 0, short: 'GK', name: 'Goalkeeper' }, { id: 1, short: 'SK', name: 'Sweeper Keeper' },
+  { id: 2, short: 'CD', name: 'Central Defender' }, { id: 5, short: 'LD', name: 'Limited Defender' }, { id: 6, short: 'BPD', name: 'Ball Playing Defender' },
+  { id: 7, short: 'S', name: 'Sweeper', guess }, { id: 26, short: 'L', name: 'Libero' }, { id: 8, short: 'WCB', name: 'Wide Centre Back', guess },
+  { id: 3, short: 'FB', name: 'Full Back' }, { id: 4, short: 'WB', name: 'Wing Back' }, { id: 28, short: 'CWB', name: 'Complete Wing Back' },
+  { id: 29, short: 'IWB', name: 'Inverted Wing Back' }, { id: 30, short: 'NFB', name: 'No-Nonsense Full Back', guess },
+  { id: 32, short: 'A', name: 'Anchor', guess }, { id: 31, short: 'DM', name: 'Defensive Midfielder', guess },
+  { id: 14, short: 'CM', name: 'Central Midfielder' }, { id: 15, short: 'DLP', name: 'Deep Lying Playmaker' }, { id: 16, short: 'BWM', name: 'Ball Winning Midfielder' },
+  { id: 17, short: 'BBM', name: 'Box To Box Midfielder' }, { id: 34, short: 'RP', name: 'Roaming Playmaker' }, { id: 18, short: 'AP', name: 'Advanced Playmaker' },
+  { id: 9, short: 'WM', name: 'Wide Midfielder' }, { id: 10, short: 'W', name: 'Winger' }, { id: 11, short: 'IW', name: 'Inverted Winger', guess }, { id: 12, short: 'DW', name: 'Defensive Winger' },
+  { id: 13, short: 'IF', name: 'Inside Forward' }, { id: 33, short: 'AM', name: 'Attacking Midfielder' }, { id: 27, short: 'SS', name: 'Shadow Striker' }, { id: 25, short: 'T', name: 'Trequartista' },
+  { id: 19, short: 'P', name: 'Poacher' }, { id: 20, short: 'TM', name: 'Target Man' }, { id: 21, short: 'DLF', name: 'Deep Lying Forward' }, { id: 22, short: 'AF', name: 'Advanced Forward' },
+  { id: 23, short: 'CF', name: 'Complete Forward' }, { id: 24, short: 'DF', name: 'Defensive Forward' },
 ];
 const WIDE: Record<string, number[]> = { D: [3, 4, 28, 29, 30], DM: [4, 28], M: [9, 10, 11, 12], AM: [10, 11, 13, 18], ST: [13, 22, 24] };
 const CENTRE: Record<string, number[]> = {

@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-25 — Role taktik bisa diedit
+- Ketuk pemain di lapangan untuk membuka pilihan role; pindah = ketuk tempat kosong; bertukar lewat tombol Tukar posisi. Role tertulis di bawah nama.
 - Save karier → panel taktik: role tiap pemain bisa dipilih untuk klub dan timnas (`tacticRoles.ts`, `set_roles` di `taktik_fms.py`).
 
 ## 2026-12-25 — libgame v8: peran tetap
