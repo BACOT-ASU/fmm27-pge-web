@@ -27,7 +27,7 @@ hook_position:                      // 0x1599f0c(taktik, slot, keadaan): instruk
     mov w0, w9
     ret
 
-.macro around name, target, after          // fase hanya berlaku selama fungsi halaman ini berjalan
+.macro around name, target, begin, after          // fase hanya berlaku selama fungsi halaman ini berjalan
 .global \name
 \name:
     stp x29, x30, [sp, #-0x60]!
@@ -36,14 +36,18 @@ hook_position:                      // 0x1599f0c(taktik, slot, keadaan): instruk
     stp x2, x3, [sp, #0x20]
     stp x4, x5, [sp, #0x30]
     stp d0, d1, [sp, #0x40]
-    bl tactics_begin
+    adrp x9, phase_live             // bisa bersarang, jadi keadaan lama dikembalikan
+    ldrb w9, [x9, :lo12:phase_live]
+    str x9, [sp, #0x50]
+    bl \begin
     ldp x0, x1, [sp, #0x10]
     ldp x2, x3, [sp, #0x20]
     ldp x4, x5, [sp, #0x30]
     ldp d0, d1, [sp, #0x40]
     bl \target
     adrp x9, phase_live
-    strb wzr, [x9, :lo12:phase_live]
+    ldr x10, [sp, #0x50]
+    strb w10, [x9, :lo12:phase_live]
     .ifnb \after
     str x0, [sp, #0x10]
     bl \after
@@ -52,8 +56,30 @@ hook_position:                      // 0x1599f0c(taktik, slot, keadaan): instruk
     ldp x29, x30, [sp], #0x60
     ret
 .endm
-around hook_tactics_draw, g_tactics_draw, tactics_drawn
-around hook_tactics_update, g_tactics_update
+around hook_tactics_draw, g_tactics_draw, tactics_begin, tactics_drawn
+around hook_tactics_update, g_tactics_update, tactics_begin
+around hook_squad_draw, g_squad_draw, squad_begin, tactics_drawn
+around hook_squad_parts, g_squad_parts, squad_begin
+around hook_squad_update, g_squad_update, squad_begin
+around hook_squad_drag, g_squad_drag, drag_begin
+
+.global hook_squad_tab              // 0xfe4490: label tab terpilih di halaman Squad diganti tombol; x26 = label yang baru dialokasikan
+hook_squad_tab:
+    mov x0, x26
+    bl g_delete
+    ldp w8, w10, [sp, #0x28]        // lebar, tinggi
+    mov x0, x19
+    mov w1, w20
+    mov w2, w23
+    add w3, w8, w20
+    add w4, w10, w23
+    mov x5, x24                     // gaya tab biasa
+    add x6, sp, #0x30
+    fadd s0, s8, s8
+    fcvtzs w7, s0
+    bl tactics_tab
+    mov x26, x0
+    b g_squad_tab_add
 
 .global hook_tab                    // 0x1369cec: tab yang sedang terbuka; w20 = id tab
 hook_tab:
@@ -95,7 +121,13 @@ hook_tab:
 step hook_minus, -1, g_minus
 step hook_plus, 1, g_plus
 
-.global hook_ige_rows               // 0x109e98c: x0 bukan halaman, halaman ada di x19
-hook_ige_rows:
-    mov x0, x19
-    b ige_rows
+.global hook_ige_columns            // 0x109e8d0: g_columns(tabel, 1, 0) untuk baris centang; halaman di x19
+hook_ige_columns:
+    mov x3, x19
+    b ige_before_checkbox
+
+.global hook_rating_label           // 0x10a0588: g_rating_label(label, &teks); halaman di x19, w20 = 1 untuk PA
+hook_rating_label:
+    mov x2, x19
+    mov w3, w20
+    b ige_rating_label

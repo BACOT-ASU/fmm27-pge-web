@@ -22,24 +22,35 @@ INPUT_SHA = '7fad7f95'  # libgame v9
 
 GAME = {  # nama di kode C / sambungan → alamat
     'g_new': 0x30C26B0, 'g_text': 0x22B96E8, 'g_text_free': 0x226AFD4, 'g_font': 0xBCC208, 'g_label': 0xBC7518, 'g_columns': 0xBC2A4C,
-    'g_cell': 0xBC77E8, 'g_set_text': 0xBB3EDC, 'g_adjuster': 0xF45F10, 'g_check_text': 0x10A2A04, 'g_confirm': 0x10A0D4C, 'g_changed': 0x109EFF0,
+    'g_cell': 0xBC77E8, 'g_set_text': 0xBB3EDC, 'g_adjuster': 0xF45F10, 'g_confirm': 0x10A0D4C, 'g_changed': 0x109EFF0,
     'g_ige_page': 0x1099A98, 'g_minus': 0x10A0E3C, 'g_plus': 0x10A1044, 'g_ige_after': 0x109F824,
+    'g_stars': 0x109FDC8, 'g_rating_label': 0xBD9204, 'g_append': 0x22B9E40, 'g_set_ca': 0x1B202C0, 'g_set_pa': 0x1B202E0,
     'g_set_position': 0x1598910, 'g_role_reset': 0x1833014, 'g_same_tactic': 0x15990E4, 'g_position_rest': 0x1599F10, 'g_ui_begin': 0xE00000,
     'g_tactics_draw': 0x1377260, 'g_tactics_event': 0x1378328, 'g_tactics_update': 0x1378FCC, 'g_tab_add': 0x1369D34, 'g_tab_original': 0x1369CF0,
+    'g_squad_draw': 0xFE1D5C, 'g_squad_parts': 0xE83BDC, 'g_squad_event': 0xFE4DF4, 'g_squad_update': 0xFF5714, 'g_squad_drag': 0xFE739C,
+    'g_squad_tab_add': 0xFE44F0, 'g_squad_flag': 0x369A25C, 'g_slot_of': 0x159B9BC, 'g_slot_of_cell': 0x159B81C, 'g_cell_position': 0x159B994,
+    'g_line_has_centre': 0x15A2ED4, 'g_sort_slots': 0x159BAA0, 'g_delete': 0x30C26F0, 'g_label_new': 0xBD7618,
     'g_button': 0xBB32E8, 'g_button_scale': 0x136A8E4,
     # data: penunjuk di .got dan .rodata
     'g_styles_got': 0x31F9FB0, 'g_colour1_got': 0x31FA510, 'g_colour2_got': 0x31FA380, 'g_colour_selected_got': 0x31FA110, 'g_no_sound_got': 0x31FA9D0,
     'g_font_left': 0x5A4818, 'g_ige_widths': 0x64CC98,
 }
+WORDS = {0x109E938: (0x52800162, 0x528002A2)}  # baris centang Link Ability di IGE: 11 -> 21 (paling bawah)
 CALLS = {  # alamat bl → (fungsi asli, fungsi baru)
-    0xF27D7C: ('g_ige_page', 'ige_new_page'), 0x109E98C: ('g_check_text', 'hook_ige_rows'), 0x109F78C: ('g_minus', 'hook_minus'),
+    0xF27D7C: ('g_ige_page', 'ige_new_page'), 0x109E8D0: ('g_columns', 'hook_ige_columns'), 0x109F78C: ('g_minus', 'hook_minus'),
     0x109F318: ('g_plus', 'hook_plus'), 0x109F5D0: ('g_confirm', 'ige_confirm'), 0x109ACF8: ('g_changed', 'ige_changed'),
+    **{at: ('g_stars', 'ige_stars') for at in (0x109F9F8, 0x109FA44, 0x109FAE4, 0x109FB0C)}, 0x10A0588: ('g_rating_label', 'hook_rating_label'),
     0x137EE0C: ('g_set_position', 'tactics_drag'), 0x137EE48: ('g_role_reset', 'tactics_role'), 0x198F95C: ('g_same_tactic', 'tactics_same'),
+    0xFE797C: ('g_set_position', 'tactics_drag'), 0xFE79CC: ('g_role_reset', 'tactics_role'), 0xFE7998: ('g_sort_slots', 'squad_sort'),
+    0xFE5AF0: ('g_squad_drag', 'hook_squad_drag'), 0xFE5BE0: ('g_squad_drag', 'hook_squad_drag'), 0xFE63F0: ('g_slot_of_cell', 'squad_slot_of_cell'),
+    **{at: ('g_slot_of', 'squad_slot') for at in (0xFE76CC, 0xFE78E4, 0xFE7960, 0xFE79AC)}, 0x15A3434: ('g_line_has_centre', 'phase_line_has_centre'),
 }
-JUMPS = {0x1599F0C: (0x12001C28, 'hook_position'), 0x1369CEC: (0x52802E00, 'hook_tab')}  # alamat → (instruksi asli, fungsi baru)
-TABLE = {  # entri relokasi vtable halaman Tactics: letak di file → (letak vtable, fungsi asli, fungsi baru)
+JUMPS = {0x1599F0C: (0x12001C28, 'hook_position'), 0x1369CEC: (0x52802E00, 'hook_tab'), 0xFE4490: (bl(0xFE4490, GAME['g_label_new']), 'hook_squad_tab')}  # alamat → (instruksi asli, fungsi baru)
+TABLE = {  # entri relokasi vtable halaman Tactics dan Squad: letak di file → (letak vtable, fungsi asli, fungsi baru)
     0x1B62A8: (0x3116E08, 'g_tactics_draw', 'hook_tactics_draw'), 0x1B6308: (0x3116E28, 'g_tactics_event', 'tactics_event'),
     0x1B6320: (0x3116E30, 'g_tactics_update', 'hook_tactics_update'),
+    0x186AA0: (0x3105530, 'g_squad_draw', 'hook_squad_draw'), 0x186AB8: (0x3105538, 'g_squad_parts', 'hook_squad_parts'),
+    0x186B00: (0x3105550, 'g_squad_event', 'squad_event'), 0x186B18: (0x3105558, 'g_squad_update', 'hook_squad_update'),
 }
 
 
@@ -75,6 +86,9 @@ def patch(data):
     for at, (first, name) in JUMPS.items():
         assert word(at) == first, hex(at)
         struct.pack_into('<I', out, at, bl(at, new[name]) & ~0x80000000)
+    for at, (old, value) in WORDS.items():
+        assert word(at) == old, hex(at)
+        struct.pack_into('<I', out, at, value)
     for at, (where, old, name) in TABLE.items():
         assert struct.unpack_from('<QQq', data, at) == (where, 1027, GAME[old]), hex(at)
         struct.pack_into('<q', out, at + 16, new[name])

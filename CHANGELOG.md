@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25 — libgame v12: fase di halaman Tactics karier, CA/PA pasti (belum diuji di game)
+- `patch_libgame_dalam_game.py`: tab fase, geser, dan tukar pemain juga berlaku di halaman Squad (Tactics - Formation di karier).
+- IGE: panah bintang CA/PA memberi nilai pasti (5 bintang = 200), angkanya tampil, ada baris Current/Potential Ability per 1, dan centang Link Ability pindah ke paling bawah.
+
 ## 2026-12-25 — libgame v11: perbaikan v10 (belum diuji di game)
 - `patch_libgame_dalam_game.py`: tab Attributes di IGE tidak lagi membuat game menutup; tab Formation di Tactics memakai gaya tab biasa dan menggambar ulang halaman penuh saat diketuk.
 

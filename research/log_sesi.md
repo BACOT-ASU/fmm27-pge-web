@@ -944,8 +944,14 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Tab: penyebab pasti belum diketahui (HYPOTHESIS: gaya tab terpilih tidak bisa disentuh, atau kode balik 7 tidak menggambar ulang). v11 memakai gaya tab biasa dengan warna tulisan tab terpilih, dan kode balik 5 seperti tombol Relationships (`0x2004`) di halaman yang sama. Fase juga bertahan kalau game membuat ulang objek halaman.
 - SHA-256 v11 `e65447f3…eb7a`. Emulasi lolos; **belum diuji di game**.
 
+140. **Uji v11 di game (Bacad, 25 Des): IGE Attributes OK, tab Formation tetap tidak berubah.** Dibuat libgame v12.
+- Penyebab tab: di karier, Tactics - Formation digambar halaman Squad (`0x31054d0`, tanda `0x369a25c` = 1), bukan halaman `0x3116da8` yang ditambal v10/v11. Jadi dugaan log 139 (gaya tab, kode balik) tidak pernah teruji. v12 menambal kedua halaman; geser dan tukar pemain di halaman Squad mencari slot lewat posisi fase.
+- Permintaan Bacad: centang Link Ability dipindah ke baris paling bawah (21).
+- Permintaan Bacad: CA/PA akurat (PA dibuat bintang 5, aplikasi membaca 180). Penyebab VERIFIED (kode `0x109fdc8`): panah bintang memilih angka acak di dalam rentang; 5 bintang = 180–200. v12: panah memberi awal rentang (5 bintang = 200), angka tampil di samping teks bintang, dan ada baris Current/Potential Ability dengan − / + per 1. Angka yang dipilih ditulis persis saat Confirm.
+- SHA-256 v12 `2cbf0129…0537`. Emulasi lolos (geser + tukar di halaman Squad 240, jarak satu garis 60, mesin v12 = v9); **belum diuji di game**.
+
 ### Menunggu dari Bacad
-- Uji libgame v11: game terbuka; IGE pemain → Attributes geser ke bawah; Tactics → ketuk tab Formation, geser pemain di tiap fase, simpan, muat ulang, dan coba saat bertanding.
+- Uji libgame v12: game terbuka; IGE pemain → Attributes geser ke bawah; Tactics → ketuk tab Formation, geser pemain di tiap fase, simpan, muat ulang, dan coba saat bertanding.
 - Foto daftar pilihan role di Tactics untuk DC, DR, DMC, dan AMR, untuk memastikan enam nama role bertanda (?).
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.
 - ~~Foto halaman Tactics → Shape, Defence, dan Attack~~: diterima (poin 125). Berikutnya: save yang diekspor dengan pilihan yang sama seperti di foto, untuk mencocokkan bit lainnya.
