@@ -729,7 +729,7 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Morale Eriono 17 Jun: "Good" (acuan untuk pencarian Morale).
 
 ### 104. Hubungan & pengaruh terbukti di game (24 Des)
-- Screenshot Tactics 17 Jun: semua garis hijau, Relationships 10 → 16; termasuk pasangan baru (Anam-Suharto, Suharto-Feriawan, Saihitua-Anam, Ayaramatan-Furqon, Ayaramatan-Anam, Furqon-Suharto) dan yang tadinya kuning (Yudo-Suharto, Ayaramatan-Herlian). Edit tabel hubungan VERIFIED di game. Pasangan tanpa garis walau 99 (mis. Eriono-Herlian) = LIKELY posisi terlalu jauh.
+- Screenshot Tactics 17 Jun: semua garis hijau, Relationships 10 → 16; termasuk pasangan baru (Anam-Suharto, Suharto-Feriawan, Saihitua-Anam, Ayaramatan-Furqon, Ayaramatan-Anam, Furqon-Suharto) dan yang tadinya kuning (Yudo-Suharto, Ayaramatan-Herlian). Edit tabel hubungan VERIFIED di game. Pasangan tanpa garis walau 99 (mis. Eriono-Herlian): dugaan "posisi terlalu jauh" SALAH, lihat log 115 (urutan pasangan).
 - Pengaruh Anam (hierarki Influential), sebelum → sesudah: Professionalism hijau → hijau; Determination oranye → hijau; Morale oranye → hijau; Work Rate & Loyalty oranye → kuning-hijau. Kepribadian Professional → Dedicated.
 - Koreksi log 101: tanda bit bukan satu-satunya penentu panah; dengan 4 tanda menyala tingkat panah masih berbeda. Panah "Morale" ikut naik tanpa kita mengedit morale, jadi itu pengaruh ke morale tim, BUKAN morale pemain itu sendiri (di Squad, morale Anam tetap). Penentu tingkat: UNKNOWN; HYPOTHESIS hierarki.
 - Morale tiap pemain (kolom Squad) tetap belum ditemukan letaknya.
@@ -797,6 +797,15 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
   - Timnas senior: 26 pemain (13 di luar klub Bacad). Relasi 99 di 325/325 pasangan, morale 20 semua, keluhan 0 (asli 1), Pressure/big_matches/consistency 20.
   - Timnas muda: 23 pemain (11 dari klub Bacad). TIDAK diedit sebagai kelompok: relasi 16/253 pasangan, 12 pemain luar klub tetap seperti asli.
   - Panah pengaruh (Professionalism, Determination, Loyalty, Work Rate) hanya untuk klub Bacad, tidak untuk 13 pemain senior dari klub lain.
+
+### 115. Impor save berhasil; garis ke Eriono; nama kepribadian; reason (25 Des)
+- Hasil uji Bacad (5 foto, `save_hierarki_tetap.zip`): impor berhasil, hierarki 8 TL / 4 Influencers / 48 Others, panah Eriono penuh sesuai hierarki, morale klub dan timnas hijau.
+- Koreksi: halaman Player Relationships BISA menampilkan pemain klub lain (kotak "Not at club"). Pernyataan sebelumnya di chat bahwa hanya pemain klub sendiri yang tampil = salah.
+- Garis Tactics (VERIFIED dari kode + emulasi, cocok dengan 4 kasus di foto): cek posisi `0x1839ab4` tidak simetris. Sayap→striker digambar, striker→sayap tidak. Pasangan Novangga–Eriono tersimpan dengan Eriono di urutan kedua (ada garis); Dusay/Herlian/Agong tersimpan dengan Eriono di urutan pertama (tidak ada garis).
+- Perbaikan: `orderPair` di `saveFms.ts` menaruh pemain yang lebih ke tengah-depan di urutan kedua; dipakai `bondAll` dan editor per pemain. Emulasi save baru: klub 16 → 18 garis, timnas 17 → 18, Eriono tersambung ke kedua sayap di keduanya. Belum diuji di game.
+- Reason: relasi pribadi di record orang = jenis, sasaran, reason (u8, kode teks), nilai (i8, terpisah). Kalau tidak ada relasi pribadi, `0x183a9d0` membuat isi daftar dari tabel hubungan: nilai > 25 → reason 120 nilai 30, selain itu jenis 2 reason 105 nilai 30. Jadi reason = keluaran, bukan masukan garis. Eriono–Novangga dan Eriono–Dusay/Herlian/Agong sama-sama tidak punya relasi pribadi; kode garis (`0xf4d4c4`, `0xf4e0c0`, `0x18393c0`) tidak memanggil pencari relasi pribadi `0x1b05d0c` (dicek sampai dua tingkat panggilan).
+- Nama kepribadian: `0x1ae83a0` → `0x1ae6abc` memilih nama dari tanda sifat `0x1abbc40`. Tombol kami menyamakan Pressure, Professionalism, Determination, Loyalty = 20 untuk satu klub, jadi namanya ikut sama. 13/13 pemain di foto cocok: Leadership ≥ 15 = "Fearless Ldr.", di bawahnya "Fearless Pro" (ambang LIKELY, dari kecocokan data). Kepribadian belum diubah; menunggu pilihan Bacad.
+- Kiriman: `save_garis_eriono.zip` = save log 108 dengan urutan pasangan diperbaiki; hanya tabel hubungan yang berubah. Posisi save tetap 17 Jun 2030.
 
 ### Menunggu dari Bacad
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.

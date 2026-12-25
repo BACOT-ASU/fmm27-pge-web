@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readPlayer, writePlayer } from '../src/core/formats/people/fixedRecords';
 import { withPerson } from '../src/core/formats/people/peopleDat';
-import { addLikes, calmPlayers, findInfluence, readMood, findStatus, influenceValues, likes, findNationalSquads, findMorale, readMorale, setHierarchy, writeMorale, bondAll, clubMembers, findChemistry, maxInfluence, syncInfluence, readChemistry, setChemistry, parseSaveFms, savePersonName, savePlayerRecord, writeSavePerson, writeSavePlayerRecord } from '../src/core/formats/save/saveFms';
+import { addLikes, calmPlayers, findInfluence, readMood, findStatus, influenceValues, likes, findNationalSquads, findMorale, readMorale, setHierarchy, writeMorale, bondAll, orderPair, clubMembers, findChemistry, maxInfluence, syncInfluence, readChemistry, setChemistry, parseSaveFms, savePersonName, savePlayerRecord, writeSavePerson, writeSavePlayerRecord } from '../src/core/formats/save/saveFms';
 import { FIXTURES, pythonAvailable, runPythonJson, samplePath, sha256 } from './helpers';
 
 interface Golden { names: number; people: number; players: number; tables: number[]; sample: { i: number; uid: number; name: string; club: number; player: number; pers: number[]; pace?: number; number?: number; ca?: number }[] }
@@ -117,12 +117,12 @@ describe('hubungan di lapangan — data sintetis', () => {
     });
     return { bytes, people, playerOffsets: [], userManager: 4 } as unknown as Parameters<typeof findChemistry>[0];
   };
-  it('cari, ubah (urutan A/B bebas), tambah; tolak nilai & orang yang tidak sah', () => {
+  it('cari, ubah (urutan A/B mengikuti masukan), tambah; tolak nilai & orang yang tidak sah', () => {
     const s = make();
     expect(findChemistry(s)).toBe(100);
     setChemistry(s, 100, [{ a: 0, b: 2, value: 99 }]);
     expect(s.bytes.length).toBe(200);
-    expect(readChemistry(s, 100)[1]).toEqual({ a: 2, b: 0, value: 99 });
+    expect(readChemistry(s, 100)[1]).toEqual({ a: 0, b: 2, value: 99 });
     setChemistry(s, 100, [{ a: 3, b: 0, value: 50 }]);
     expect(s.bytes.length).toBe(210);
     expect(readChemistry(s, 100)).toHaveLength(4);
@@ -189,6 +189,13 @@ describe.skipIf(!sample)('relasi satu klub penuh (save asli)', () => {
     const set = new Set(team);
     const got = readChemistry(s, chem);
     expect(got.filter((p) => set.has(p.a) && set.has(p.b) && p.value === 99)).toHaveLength(1770);
+    // garis Tactics: penyerang tengah harus di urutan kedua terhadap pemain sayap (log 115)
+    const id = (n: string) => team.find((i) => savePersonName(s, i) === n)!;
+    const st = id('Gatot Eriono');
+    for (const n of ['Minhyeok Dusay', 'Rafi Herlian', 'Wahyu Agong']) {
+      expect(orderPair(s, st, id(n))).toEqual([id(n), st]);
+      expect(got.some((p) => p.a === id(n) && p.b === st)).toBe(true);
+    }
     expect(sha256(s.bytes.subarray(chem + 4 + got.length * 10))).toBe(sha256(orig.subarray(oldEnd)));
     expect(findChemistry(parseSaveFms(s.bytes.slice()))).toBe(chem);
     expect([...clubMembers(s, chem).keys()]).toEqual(team);

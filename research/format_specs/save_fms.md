@@ -19,6 +19,8 @@ tanpa menambal kode. Perlu daftar isi APK (`unzip -l`).
 - **Title manajer pengguna** (log 98, VERIFIED 4 save): `ff ff ff ff ff 00 00` + u16 n_terbuka + n × u8 nomor title + u16 n_aktif + n × u8 (satu per jenis; jenis 1 taktik, 2 spesialisasi, 3 man management, 4 squad building). Nomor = urutan manager_titles.json. ±70,8 MB (sebelum zstd). Skrip `scripts/save/titles_fms.py`. Menambah title terbuka menggeser isi file — DITERIMA game (uji log 99). Daftar ini = title yang boleh dipilih; ikon "diraih" & reaksi pemain disimpan di rekaman milestone sesudahnya (UNKNOWN).
 
 ## Hubungan pemain & pengaruh ke tim (log 101)
+Urutan pasangan berpengaruh pada garis Tactics (VERIFIED kode + emulasi, log 115): cek posisi `0x1839ab4` menerima sayap→striker, tidak striker→sayap. Pemain yang lebih ke tengah-depan ditulis kedua (`orderPair`). Reason relasi tidak dibaca oleh garis.
+
 Kode: `findChemistry`, `setChemistry`, `findInfluence`, `syncInfluence` di `src/core/formats/save/saveFms.ts`; Python `scripts/save/relasi_fms.py`.
 - Hubungan (VERIFIED): `u32 N` + N x (`u32 orang A, u32 orang B, u16 nilai 0-100`). Pasangan yang tidak ada = belum punya nilai. Letaknya dicari (70.867.445 di save D).
 - Pengaruh, tepat sesudahnya: `u16 klub, u8 N`, N x 24 byte: `u32 orang, i16 skor (LIKELY), u16 ?, u32 tanda, u32 hierarki (LIKELY: 4 Influential, 8 Other), u32 grup sosial (HYPOTHESIS), u32 alasan (HYPOTHESIS)`.

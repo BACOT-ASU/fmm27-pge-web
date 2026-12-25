@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-25 — Garis relasi striker–sayap
+- Save karier: urutan pasangan relasi diatur supaya garis sayap–striker digambar di Tactics (`orderPair`).
+
 ## 2026-12-25 — Manager Profile karier baru terbuka
 - `scripts/unlock/patch_libgame_unlockables.py`: Coaching Badge, Style, Reputation, dan Manager Titles terbuka saat membuat manajer baru (libgame v4). Diuji Bacad: karier baru oke.
 

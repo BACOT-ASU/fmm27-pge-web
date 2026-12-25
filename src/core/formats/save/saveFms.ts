@@ -234,7 +234,28 @@ export function readChemistry(s: SaveFms, offset: number): ChemistryPair[] {
   return r;
 }
 
-/** Ubah/tambah nilai pasangan. Pasangan baru ditambah di ujung tabel (isi sesudahnya bergeser; `s.bytes` diganti). */
+/** Peringkat tiap posisi untuk urutan pasangan (urutan PLAYER_POSITIONS); lihat orderPair. */
+const PAIR_RANK = [3, 0, 3, 0, 3, 3, 2, 4, 2, 1, 5, 1, 6, 3, 3];
+const PAIR_POSITION_MIN = 15;
+
+function pairRank(s: SaveFms, i: number): number {
+  const rec = savePlayerRecord(s, i);
+  if (!rec) return 3;
+  const { positions } = readPlayer(rec);
+  const floor = Math.min(PAIR_POSITION_MIN, Math.max(...positions));
+  const ranks = PAIR_RANK.filter((_, k) => positions[k]! >= floor);
+  return ranks.reduce((a, r) => a + r, 0) / ranks.length;
+}
+
+/**
+ * Urutan pasangan menentukan garis di layar Tactics (0x1839ab4, VERIFIED log 115): sayap→striker digambar, striker→sayap tidak;
+ * begitu juga bek tengah→gelandang dan sayap→gelandang serang. Pemain yang lebih ke tengah-depan ditaruh kedua.
+ */
+export function orderPair(s: SaveFms, a: number, b: number): [number, number] {
+  return pairRank(s, a) > pairRank(s, b) ? [b, a] : [a, b];
+}
+
+/** Ubah/tambah nilai pasangan; urutan a-b ditulis seperti masukan (lihat `orderPair`). Pasangan baru ditambah di ujung tabel (isi sesudahnya bergeser; `s.bytes` diganti). */
 export function setChemistry(s: SaveFms, offset: number, changes: ChemistryPair[]): void {
   const pairs = readChemistry(s, offset);
   const oldEnd = offset + 4 + pairs.length * CHEM_LEN;
@@ -244,7 +265,7 @@ export function setChemistry(s: SaveFms, offset: number, changes: ChemistryPair[
     if (s.people[c.a]!.playerIndex < 0 || s.people[c.b]!.playerIndex < 0) throw new Error('Hubungan hanya untuk pemain');
     const key = `${Math.min(c.a, c.b)}-${Math.max(c.a, c.b)}`;
     const old = at.get(key);
-    if (old) old.value = c.value;
+    if (old) Object.assign(old, c);
     else {
       const p = { ...c };
       at.set(key, p);
@@ -301,7 +322,10 @@ export function findInfluence(s: SaveFms, chem: number, i: number): number {
 /** Semua pasangan di antara `members` diberi nilai CHEMISTRY_MAX. Mengembalikan jumlah pasangan. */
 export function bondAll(s: SaveFms, chem: number, members: number[]): number {
   const pairs: ChemistryPair[] = [];
-  members.forEach((a, k) => members.slice(k + 1).forEach((b) => pairs.push({ a, b, value: CHEMISTRY_MAX })));
+  members.forEach((a, k) => members.slice(k + 1).forEach((c) => {
+    const [x, y] = orderPair(s, a, c);
+    pairs.push({ a: x, b: y, value: CHEMISTRY_MAX });
+  }));
   setChemistry(s, chem, pairs);
   return pairs.length;
 }

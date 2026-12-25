@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { dayYearToIso, PLAYER_ATTRS, PLAYER_POSITIONS, PLAYER_SIGNED_ATTRS, readPlayer, writePlayer } from '../../core/formats/people/fixedRecords';
 import { PERSONALITY, withPerson } from '../../core/formats/people/peopleDat';
-import { bondAll, CHEMISTRY_MAX, clubMembers, findChemistry, findMorale, addLikes, calmPlayers, findNationalSquads, findStatus, INFLUENCE_PERSONALITY, INFLUENCE_ROWS, influenceArrow, influenceValues, maxInfluence, MORALE_MAX, parseSaveFms, readChemistry, readMood, readMorale, savePersonName, savePlayerRecord, setChemistry, syncInfluence, writeMorale, writeSavePerson, writeSavePlayerRecord, type SaveFms } from '../../core/formats/save/saveFms';
+import { bondAll, CHEMISTRY_MAX, clubMembers, findChemistry, findMorale, addLikes, calmPlayers, findNationalSquads, findStatus, INFLUENCE_PERSONALITY, INFLUENCE_ROWS, influenceArrow, influenceValues, maxInfluence, MORALE_MAX, orderPair, parseSaveFms, readChemistry, readMood, readMorale, savePersonName, savePlayerRecord, setChemistry, syncInfluence, writeMorale, writeSavePerson, writeSavePlayerRecord, type SaveFms } from '../../core/formats/save/saveFms';
 import type { PickedFile } from '../../platform/types';
 import { webFileIO } from '../../platform/web/webFileIO';
 import { Btn, Card, errText, Msg, NumField, TextField } from '../common';
@@ -265,7 +265,10 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
       const pers = f.personality.map(num);
       if (pers.some((v, k) => v !== save.people[index]!.personality[k])) writeSavePerson(save, index, withPerson(save.people[index]!, { personality: pers }));
       const before = bonds();
-      const changed = Object.entries(f.bonds).filter(([m, v]) => v.trim() !== '' && v !== before[Number(m)]).map(([m, v]) => ({ a: index, b: Number(m), value: num(v) }));
+      const changed = Object.entries(f.bonds).filter(([m, v]) => v.trim() !== '' && v !== before[Number(m)]).map(([m, v]) => {
+        const [a, b] = orderPair(save, index, Number(m));
+        return { a, b, value: num(v) };
+      });
       if (changed.length) setChemistry(save, chem, changed);
       syncInfluence(save, chem, index);
       onSaved();
