@@ -28,11 +28,11 @@ GAME = {  # nama di kode C / sambungan → alamat
     'g_tactics_draw': 0x1377260, 'g_tactics_event': 0x1378328, 'g_tactics_update': 0x1378FCC, 'g_tab_add': 0x1369D34, 'g_tab_original': 0x1369CF0,
     'g_button': 0xBB32E8, 'g_button_scale': 0x136A8E4,
     # data: penunjuk di .got dan .rodata
-    'g_styles_got': 0x31F9FB0, 'g_colour1_got': 0x31FA510, 'g_colour2_got': 0x31FA380, 'g_no_sound_got': 0x31FA9D0,
+    'g_styles_got': 0x31F9FB0, 'g_colour1_got': 0x31FA510, 'g_colour2_got': 0x31FA380, 'g_colour_selected_got': 0x31FA110, 'g_no_sound_got': 0x31FA9D0,
     'g_font_left': 0x5A4818, 'g_ige_widths': 0x64CC98,
 }
 CALLS = {  # alamat bl → (fungsi asli, fungsi baru)
-    0xF27D7C: ('g_ige_page', 'ige_new_page'), 0x109E98C: ('g_check_text', 'ige_rows'), 0x109F78C: ('g_minus', 'hook_minus'),
+    0xF27D7C: ('g_ige_page', 'ige_new_page'), 0x109E98C: ('g_check_text', 'hook_ige_rows'), 0x109F78C: ('g_minus', 'hook_minus'),
     0x109F318: ('g_plus', 'hook_plus'), 0x109F5D0: ('g_confirm', 'ige_confirm'), 0x109ACF8: ('g_changed', 'ige_changed'),
     0x137EE0C: ('g_set_position', 'tactics_drag'), 0x137EE48: ('g_role_reset', 'tactics_role'), 0x198F95C: ('g_same_tactic', 'tactics_same'),
 }

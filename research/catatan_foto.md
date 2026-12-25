@@ -107,3 +107,7 @@ Manajer: Bayu Hardian, Gresik United, Gold Badge, Indonesia. Kelompok title: Peo
 - Daftar role untuk DC, DR, DMC, dan AMR (enam nama role masih dugaan).
 - Trait staf: Farid Ridwan, Ibnu Abas, Muhammad Yasir, Satria Tama.
 - Tactics saat bertanding dengan libgame v9, dan layar Tactics sesudah edit formasi/role dari aplikasi.
+
+## Uji libgame v10 (25 Des, log 139)
+- b70b81e9 (Gresik United, 17 Jun 2030, Tactics - Formation): tab Formation (terpilih, latar lebih terang), Shape, Defence, Attack, Set Pieces, Captain. Lapangan 4-1-2-2-1: AF Eriono; IF Herlian, IF Agong; AP Ayaramatan, RP Furqon; DLP Zamorano; WB Saihitua, BPD Anam, BPD Suharto, WB Feriawan; SK Hari Yudo. Tombol Relationships (18) dan Gegenpress di lapangan; Create Tactic, View, Team Report, Reserves, Actions di bawah. Tidak ada tulisan fase.
+- 8848c2af (IGE Gatot Eriono): tab Personal, Positions, Attributes, Preferred Moves. Personal: Person Name, Current/Potential Ability (bintang, World Class), Club + Release, Nationality, Date of Birth 6/9/2010, Wage £24K, Contract Expiry 29/5/2036, Happiness (Clear Unhappiness), Condition (Injure/Heal Player, + Recurring Inj.), Morale (Lower/Boost), Personality (Fearless Ldr.).

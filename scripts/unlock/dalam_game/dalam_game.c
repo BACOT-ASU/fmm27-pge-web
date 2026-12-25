@@ -14,7 +14,7 @@ extern void g_ige_page(void *, void *, int, u64, int, int);
 extern void g_set_position(u8 *, int, int, int); extern void g_role_reset(void *, void *, void *, void *, int); extern int g_same_tactic(u8 *, u8 *);
 extern u64 g_tactics_event(void *, u8 *, u64, u64);
 extern void g_button(void *, int, int, int, int, void *, str *, str *, void *, u64, u64, u64); extern void g_button_scale(void *);
-extern void *g_styles_got, *g_no_sound_got; extern u32 *g_colour1_got, *g_colour2_got; extern const char g_font_left[]; extern const u16 g_ige_widths[];
+extern void *g_styles_got, *g_no_sound_got; extern u32 *g_colour1_got, *g_colour2_got, *g_colour_selected_got; extern const char g_font_left[]; extern const u16 g_ige_widths[];
 
 #define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
 
@@ -91,6 +91,7 @@ int ige_changed(u8 *page) { return g_changed(page) | (ige.page == page && ige.ch
 enum { TAB = 0x1059, BASE = 0, ATTACK = 1, DEFEND = 2 };
 static u8 phase;
 u8 phase_live;           // = phase selama layar Tactics digambar/diperbarui; dibaca tombol di 0x1599f0c
+static u8 keep_phase;    // 1 = layar digambar ulang karena tab diketuk, jangan kembali ke formasi dasar
 static void *phase_page;
 
 static int code(int pos) {  // posisi -> garis | sisi << 3, -1 kalau bukan pemain lapangan
@@ -113,10 +114,14 @@ int phase_position(u8 *tactic, int i) {  // -1 = pakai daftar dasar
     return 4 << (c & 7) | 0x80 << (c >> 3 & 7);
 }
 
-void tactics_begin(void *page) { if (page != phase_page) { phase_page = page; phase = BASE; } phase_live = phase; }
+void tactics_begin(void *page) { if (page != phase_page) { phase_page = page; if (!keep_phase) phase = BASE; } phase_live = phase; }
+void tactics_drawn(void) { keep_phase = 0; }
 
 u64 tactics_event(void *page, u8 *event, u64 id, u64 value) {
-    if (id == 0x134 && *(s16 *)(event + 0x70) == TAB && page == phase_page) { phase = phase == DEFEND ? BASE : phase + 1; return 7; }
+    if (id == 0x134 && *(s16 *)(event + 0x70) == TAB) {
+        phase = phase == DEFEND ? BASE : phase + 1; keep_phase = 1;
+        return 5;  // gambar ulang penuh, sama seperti tombol Relationships (0x2004) di halaman ini
+    }
     return g_tactics_event(page, event, id, value);
 }
 
@@ -148,6 +153,8 @@ void *tactics_tab(void *page, int x1, int y1, int x2, int y2, void *font, str *l
     if (phase) g_text(&own, phase == ATTACK ? "In Poss." : "Out of Poss.", -1);
     g_button(b, x1, y1, x2, y2, font, phase ? &own : label, &none, g_no_sound_got, 0x134, TAB, 2);
     g_text_free(&none); if (phase) g_text_free(&own);
+    *(u32 *)(b + 0xa8) = *g_colour_selected_got;  // warna tulisan tab terpilih, seperti tab IGE
+    *(u32 *)(b + 0xb8) = *(u32 *)((u8 *)page + 0x2c);
     *(u32 *)(b + 0x12c) = 0; *(u16 *)(b + 0x128) = *(u16 *)(b + 0x12a) = border;
     g_button_scale(b);
     return b;

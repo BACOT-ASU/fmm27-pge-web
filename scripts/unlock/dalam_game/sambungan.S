@@ -27,7 +27,7 @@ hook_position:                      // 0x1599f0c(taktik, slot, keadaan): instruk
     mov w0, w9
     ret
 
-.macro around name, target          // fase hanya berlaku selama fungsi halaman ini berjalan
+.macro around name, target, after          // fase hanya berlaku selama fungsi halaman ini berjalan
 .global \name
 \name:
     stp x29, x30, [sp, #-0x60]!
@@ -44,10 +44,15 @@ hook_position:                      // 0x1599f0c(taktik, slot, keadaan): instruk
     bl \target
     adrp x9, phase_live
     strb wzr, [x9, :lo12:phase_live]
+    .ifnb \after
+    str x0, [sp, #0x10]
+    bl \after
+    ldr x0, [sp, #0x10]
+    .endif
     ldp x29, x30, [sp], #0x60
     ret
 .endm
-around hook_tactics_draw, g_tactics_draw
+around hook_tactics_draw, g_tactics_draw, tactics_drawn
 around hook_tactics_update, g_tactics_update
 
 .global hook_tab                    // 0x1369cec: tab yang sedang terbuka; w20 = id tab
@@ -61,7 +66,7 @@ hook_tab:
     mov w2, w24
     add w3, w21, w26
     add w4, w8, w24
-    mov x5, x27
+    mov x5, x28                     // gaya tab biasa: gaya tab terpilih (x27) kemungkinan tidak bisa disentuh
     ldr w7, [sp, #0x34]
     add x6, sp, #0x58
     bl tactics_tab
@@ -89,3 +94,8 @@ hook_tab:
 .endm
 step hook_minus, -1, g_minus
 step hook_plus, 1, g_plus
+
+.global hook_ige_rows               // 0x109e98c: x0 bukan halaman, halaman ada di x19
+hook_ige_rows:
+    mov x0, x19
+    b ige_rows

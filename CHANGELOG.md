@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-25 — libgame v11: perbaikan v10 (belum diuji di game)
+- `patch_libgame_dalam_game.py`: tab Attributes di IGE tidak lagi membuat game menutup; tab Formation di Tactics memakai gaya tab biasa dan menggambar ulang halaman penuh saat diketuk.
+
 ## 2026-12-25 — libgame v10: IGE lengkap dan formasi per fase di dalam game (belum diuji di game)
 - `patch_libgame_dalam_game.py`: In-Game Editor pemain mendapat 17 baris baru (tinggi, berat, atribut tersembunyi, kepribadian); tab Formation di Tactics bisa diketuk untuk mengatur formasi In Possession dan Out of Possession.
 

@@ -939,8 +939,13 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - **Spam crossing: belum ada di v10.** Tidak ada teks instruksi "sering crossing" di `libgame.so`; di halaman Attack hanya Early Crosses. Petunjuk: mesin punya 42 jenis instruksi pemain (`0x2c09280`) dan data kebiasaan per role (`0x2c0b038`); apakah salah satunya "sering crossing" = UNKNOWN. Look For Overlap sudah ada di game.
 - Halaman IGE staf (`0x31077f8`) dan klub (`0x3107f10`) belum dilengkapi.
 
+139. **Uji v10 di game (Bacad, 25 Des): gagal; diperbaiki jadi libgame v11.** Game terbuka dan halaman Tactics tampil (cara segmen baru jalan), tetapi tab Formation tidak mengganti fase, dan membuka tab Attributes di IGE membuat game menutup.
+- Crash IGE: di `0x109e98c` register x0 bukan halaman (halaman ada di x19). Uji emulator v10 salah karena mengisi x0 sendiri; sekarang uji dimulai dari kode asli `0x109e984` dengan x0 berisi sisa hitungan.
+- Tab: penyebab pasti belum diketahui (HYPOTHESIS: gaya tab terpilih tidak bisa disentuh, atau kode balik 7 tidak menggambar ulang). v11 memakai gaya tab biasa dengan warna tulisan tab terpilih, dan kode balik 5 seperti tombol Relationships (`0x2004`) di halaman yang sama. Fase juga bertahan kalau game membuat ulang objek halaman.
+- SHA-256 v11 `e65447f3…eb7a`. Emulasi lolos; **belum diuji di game**.
+
 ### Menunggu dari Bacad
-- Uji libgame v10: game terbuka; IGE pemain → Attributes geser ke bawah; Tactics → ketuk tab Formation, geser pemain di tiap fase, simpan, muat ulang, dan coba saat bertanding.
+- Uji libgame v11: game terbuka; IGE pemain → Attributes geser ke bawah; Tactics → ketuk tab Formation, geser pemain di tiap fase, simpan, muat ulang, dan coba saat bertanding.
 - Foto daftar pilihan role di Tactics untuk DC, DR, DMC, dan AMR, untuk memastikan enam nama role bertanda (?).
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.
 - ~~Foto halaman Tactics → Shape, Defence, dan Attack~~: diterima (poin 125). Berikutnya: save yang diekspor dengan pilihan yang sama seperti di foto, untuk mencocokkan bit lainnya.
