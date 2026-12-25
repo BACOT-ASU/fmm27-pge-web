@@ -1,4 +1,5 @@
 import { PLAYER_POSITIONS, readPlayer } from '../people/fixedRecords';
+import { POSITION_GRID } from './tacticGrid';
 import { savePlayerRecord, type SaveFms } from './saveFms';
 
 /**
@@ -10,7 +11,10 @@ import { savePlayerRecord, type SaveFms } from './saveFms';
 const MAGIC = [0x76, 0xb9, 0xf4, 0x07];
 const NAME = 4;
 const MAIN = 36;
+const FLAGS = 58;
 const SECOND = 69;
+const GRID = 91; // 11 × 24 titik (x, y) u16
+const GRID_VALUES = 48;
 const USER_PAIR_GAP = 1265; // taktik klub lalu taktik timnas milik manajer pengguna
 export const SLOTS = 11;
 
@@ -91,16 +95,32 @@ export function formationError(pos: readonly string[]): string | null {
   return null;
 }
 
-/** Hanya menulis 22 byte posisi kedua (formasi tanpa bola). */
-export function writeSecondFormation(s: SaveFms, offset: number, pos: readonly string[]): void {
-  const e = formationError(pos);
-  if (e) throw new Error(e);
-  if (!readTactic(s.bytes, offset)) throw new Error('Taktik tidak ditemukan di tempatnya.');
+function writePositions(b: Uint8Array, o: number, pos: readonly string[]): void {
   pos.forEach((p, i) => {
     const v = CODE.get(p)!;
-    s.bytes[offset + SECOND + i * 2] = v & 0xff;
-    s.bytes[offset + SECOND + i * 2 + 1] = v >> 8;
+    b[o + i * 2] = v & 0xff;
+    b[o + i * 2 + 1] = v >> 8;
   });
+}
+
+/**
+ * Menulis formasi utama (dengan bola) dan formasi kedua (tanpa bola). Slot utama yang berubah juga mendapat 24 titik
+ * lapangan milik posisi barunya, sama seperti saat pemain digeser di game. Peran dan instruksi tidak disentuh.
+ */
+export function writeFormations(s: SaveFms, offset: number, main: readonly string[], second: readonly string[]): void {
+  const e = formationError(main) ?? formationError(second);
+  if (e) throw new Error(e);
+  const old = readTactic(s.bytes, offset);
+  if (!old) throw new Error('Taktik tidak ditemukan di tempatnya.');
+  const b = s.bytes;
+  main.forEach((p, i) => {
+    if (p === old.main[i]) return;
+    b[offset + FLAGS + i] = 1;
+    const o = offset + GRID + i * GRID_VALUES * 2;
+    [...POSITION_GRID[p]!].forEach((c, k) => { b[o + k * 2] = parseInt(c, 36); b[o + k * 2 + 1] = 0; });
+  });
+  writePositions(b, offset + MAIN, main);
+  writePositions(b, offset + SECOND, second);
 }
 
 /** Garis relasi bisa digambar antara dua posisi ini? CL–CR satu lini hanya kalau tengahnya kosong. */

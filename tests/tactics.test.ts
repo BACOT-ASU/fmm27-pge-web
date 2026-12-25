@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { findNationalSquads, parseSaveFms, savePersonName, type SaveFms } from '../src/core/formats/save/saveFms';
-import { canLink, findLineup, findUserTactics, formationError, writeSecondFormation } from '../src/core/formats/save/tactics';
+import { canLink, findLineup, findUserTactics, formationError, writeFormations } from '../src/core/formats/save/tactics';
 import { pythonAvailable, runPythonJson, samplePath, sha256 } from './helpers';
 
 const F41221 = 'GK DR DL DCR DCL DMC MCR MCL AMR AML STC'.split(' ');
@@ -27,9 +27,9 @@ describe('taktik di save — data sintetis', () => {
     const [club, nation] = findUserTactics(s);
     expect(club).toEqual({ offset: 100, name: '4-1-2-2-1', main: F41221, second: F41221 });
     expect(nation!.offset).toBe(1365);
-    writeSecondFormation(s, 100, F41221);
+    writeFormations(s, 100, F41221, F41221);
     expect(s.bytes).toEqual(before);
-    writeSecondFormation(s, 100, F4141);
+    writeFormations(s, 100, F41221, F4141);
     expect(findUserTactics(s)[0]).toMatchObject({ main: F41221, second: F4141 });
     expect(s.bytes.subarray(0, 169)).toEqual(before.subarray(0, 169));
     expect(s.bytes.subarray(191)).toEqual(before.subarray(191));
@@ -37,8 +37,8 @@ describe('taktik di save — data sintetis', () => {
   it('formasi tidak sah ditolak', () => {
     const s = make();
     expect(formationError(F4141)).toBeNull();
-    for (const bad of [F4141.slice(1), ['GK', ...F4141.slice(0, 10)], [...F4141.slice(0, 10), 'ML'], [...F4141.slice(0, 10), 'XX']]) expect(() => writeSecondFormation(s, 100, bad)).toThrow();
-    expect(() => writeSecondFormation(s, 101, F4141)).toThrow();
+    for (const bad of [F4141.slice(1), ['GK', ...F4141.slice(0, 10)], [...F4141.slice(0, 10), 'ML'], [...F4141.slice(0, 10), 'XX']]) expect(() => writeFormations(s, 100, F41221, bad)).toThrow();
+    expect(() => writeFormations(s, 101, F41221, F4141)).toThrow();
   });
   it('garis mengikuti posisi, dua arah', () => {
     expect(canLink('STC', 'AML', F41221)).toBe(true);
@@ -62,9 +62,18 @@ describe.skipIf(!sample)('taktik (save asli)', () => {
     expect(names(findLineup(s, own, t[0]!.main))).toEqual('Yudo Feriawan Saihitua Suharto - Zamorano Furqon Ayaramatan Agong Herlian Rishandy'.split(' '));
     const nation = findNationalSquads(s, s.people[own[0]!]!.nation)[0]!;
     expect(names(findLineup(s, nation, t[1]!.main))).toEqual('Yudo Wandik Gemilang Anam Idzes Kubia Alamsyah Ayaramatan Novangga Dusay Eriono'.split(' '));
-    writeSecondFormation(s, t[0]!.offset, F4141);
+    writeFormations(s, t[0]!.offset, F41221, F4141);
+    expect(t[0]!.main).toEqual(F41221);
     const p = t[0]!.offset + 69;
     expect(sha256(s.bytes.subarray(0, p))).toBe(sha256(orig.subarray(0, p)));
     expect(sha256(s.bytes.subarray(p + 22))).toBe(sha256(orig.subarray(p + 22)));
+    // formasi utama: hanya posisi, titik lapangan, dan posisi kedua; dikembalikan = identik dengan berkas asal
+    writeFormations(s, t[0]!.offset, F4141, F4141);
+    expect(findUserTactics(s)[0]!.main).toEqual(F4141);
+    expect(sha256(s.bytes.subarray(0, t[0]!.offset + 36))).toBe(sha256(orig.subarray(0, t[0]!.offset + 36)));
+    expect(sha256(s.bytes.subarray(t[0]!.offset + 91 + 11 * 96))).toBe(sha256(orig.subarray(t[0]!.offset + 91 + 11 * 96)));
+    expect(sha256(s.bytes)).not.toBe(sha256(orig));
+    writeFormations(s, t[0]!.offset, F41221, F41221);
+    expect(sha256(s.bytes)).toBe(sha256(orig));
   }, 60000);
 });

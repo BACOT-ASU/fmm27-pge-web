@@ -2,6 +2,7 @@
 
 ## 2026-12-25 — Formasi dengan bola / tanpa bola (percobaan)
 - Save karier: editor formasi tanpa bola untuk klub dan timnas, dengan garis relasi yang mengikuti posisi (`tactics.ts`, `FormationPanel.tsx`).
+- Tampilan Keduanya berisi dua lapangan bergaris; formasi dengan bola juga bisa diedit (`tacticGrid.ts`).
 - `scripts/unlock/patch_libgame_formasi_oop.py`: mesin pertandingan memakai formasi tanpa bola dari taktik (libgame v6, belum diuji di game).
 
 ## 2026-12-25 — Garis dua arah + trait staf

@@ -835,7 +835,15 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Bacad menanyakan letak aplikasi: `https://fmm27-pge-web.bcdsu1.workers.dev`. Build Cloudflare untuk commit `1c84045` berhasil.
 - Tes otomatis GitHub gagal karena `tests/saveFms.test.ts` membaca save contoh walau filenya tidak ada. Diperbaiki; penerbitan situs tidak terpengaruh.
 
+### 120. Editor formasi: garis di Keduanya, edit di semua tampilan (25 Des)
+- Masukan Bacad (foto): di "Keduanya" tidak ada garis; "Dengan bola" dan "Keduanya" tidak bisa diubah; belum selengkap FM 27 PC.
+- "Keduanya" sekarang dua lapangan (dengan bola, tanpa bola), masing-masing bergaris dan bisa diedit. "Dengan bola" juga bisa diedit. Ada tombol Batalkan.
+- Temuan (VERIFIED): saat pemain digeser, game (`0x1598910`) menulis posisi, tanda `+58`, dan 24 titik lapangan (`+91`, 96 byte per slot). Isi 24 titik tetap per posisi; tabel di `tacticGrid.ts`. Cocok 1.419 dari 1.419 slot di save contoh. Peran dan instruksi tidak ditulis fungsi itu.
+- Uji: edit lewat browser (Furqon MCR→AMC, sayap turun) = blok save sama dengan hasil fungsi game; edit lalu dikembalikan = file identik. Belum diuji: impor ke game, dan peran pemain sesudah posisinya diubah lewat aplikasi.
+- Instruksi tim ada di `+1147` (A, u64) dan `+1155` (B, u64). Pengubah ke mesin `0xb6d638` diemulasi per bit: mobile memakai 31 dari 84 nomor instruksi mesin; 53 lainnya tidak dihasilkan dari satu bit mobile mana pun. Apakah mesin menjalankan yang 53 = UNKNOWN. Nama tiap bit belum diketahui, jadi belum dibuat editornya.
+
 ### Menunggu dari Bacad
+- Foto halaman Tactics → Shape, Defence, dan Attack untuk taktik klub (dan pilihan yang muncul saat tiap kotak diketuk), untuk menamai bit instruksi.
 - Uji libgame v6: (1) pertandingan jalan normal tanpa crash, (2) sayap turun saat tidak pegang bola sesudah formasi tanpa bola diatur di aplikasi, (3) ekspor save sesudahnya untuk cek formasi kedua masih ada.
 - Uji libgame v5 (garis dua arah) dan trait staf hasil edit; foto Trainable Player Traits milik Farid Ridwan, Ibnu Abas, Muhammad Yasir, Satria Tama untuk mencocokkan nama.
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.

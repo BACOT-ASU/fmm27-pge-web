@@ -13,7 +13,7 @@ Sumber: pembacaan kode dan emulasi (log 115, 117). Belum ada bagian yang diuji d
 - Layar editor in/out possession: tidak ditemukan kelas halaman maupun teksnya.
 
 ## Susunan taktik di save / file .tac (VERIFIED, penulis `0x159f2c4`)
-- `+0` penanda `76 b9 f4 07`, `+4` nama 32 byte, `+36` 11 × u16 posisi utama, `+58` 11 byte tanda, `+69` 11 × u16 posisi kedua, sisanya opaque.
+- `+0` penanda `76 b9 f4 07`, `+4` nama 32 byte, `+36` 11 × u16 posisi utama, `+58` 11 byte tanda, `+69` 11 × u16 posisi kedua, `+91` 11 × 24 titik (x, y) u16 yang tetap per posisi, `+1147` dan `+1155` instruksi tim (u64 A dan B), `+1163` 11 × u64 dan `+1251` 11 byte per slot (arti belum diketahui).
 - Posisi u16 = garis (GK 1, D 4, DM 8, M 0x10, AM 0x20, ST 0x40) | sisi (L 0x80, CL 0x100, C 0x200, CR 0x400, R 0x800).
 - Taktik manajer pengguna: dua taktik berjarak 1.265 byte, klub lalu timnas (LIKELY urutannya, dari `[0x31f9f48]` + jenis tim × 0x1798).
 - Slot taktik tersimpan: `fm_tactic1.tac` sampai `fm_tactic4.tac` (`0x19eaa98`).
@@ -21,6 +21,12 @@ Sumber: pembacaan kode dan emulasi (log 115, 117). Belum ada bagian yang diuji d
 
 ## Patch v6 (log 118)
 - `0xb6eadc` → `0x11f6b88`: posisi kedua yang berbeda dipakai sebagai posisi out of possession; posisi dobel diabaikan; role dikosongkan supaya `0x2f3fd8c` mengisi role yang sah. Emulasi lolos, di game belum diuji.
+
+## Instruksi tim: bit taktik → nomor instruksi mesin (emulasi `0xb6d638`, VERIFIED; namanya UNKNOWN)
+- A: 1→3, 2→2, 3→1, 5→73, 6→72, 7→63+67, 8→62, 9→61+66, 10→77, 11→76, 19→21, 20→23, 21→22, 22→24.
+- B: 0→20, 2→19, 3→58, 5→57, 7→78, 8→9, 9→25, 10→17, 11→15, 12→13, 13→5, 14→48, 16→47, 17→52, 19→51.
+- Pilihan tunggal (dari `0x159d914` dan `0x1385a48`): A 0–3, A 4–6, A 7–9, A 10–11, A 12–18, A 19–23, B 0–2, B 3–5, B 10–11, B 12–13, B 14–16, B 17–19.
+- Taktik klub Bacad di save contoh: A 0, 5, 9, 11, 16, 23; B 1, 4, 6, 9, 10, 16, 17.
 
 ## Belum dibuat
 - Tombol dengan bola / tanpa bola di halaman Tactics game.
