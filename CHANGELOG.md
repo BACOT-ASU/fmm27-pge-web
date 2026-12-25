@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25 — Formasi dengan bola / tanpa bola (percobaan)
+- Save karier: editor formasi tanpa bola untuk klub dan timnas, dengan garis relasi yang mengikuti posisi (`tactics.ts`, `FormationPanel.tsx`).
+- `scripts/unlock/patch_libgame_formasi_oop.py`: mesin pertandingan memakai formasi tanpa bola dari taktik (libgame v6, belum diuji di game).
+
 ## 2026-12-25 — Garis dua arah + trait staf
 - `scripts/unlock/patch_libgame_garis.py`: garis relasi di Tactics dicek dua arah untuk semua posisi (libgame v5, belum diuji di game).
 - Save karier: trait yang bisa diajarkan staf bisa diedit (`staffTraits.ts`, `scripts/save/trait_staf_fms.py`). Sebagian besar nama trait masih perkiraan.

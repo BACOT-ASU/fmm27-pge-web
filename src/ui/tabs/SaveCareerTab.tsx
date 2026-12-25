@@ -4,6 +4,7 @@ import { PERSONALITY, withPerson } from '../../core/formats/people/peopleDat';
 import { bondAll, CHEMISTRY_MAX, clubMembers, findChemistry, findMorale, addLikes, calmPlayers, findNationalSquads, findStatus, INFLUENCE_PERSONALITY, INFLUENCE_ROWS, influenceArrow, influenceValues, maxInfluence, MORALE_MAX, orderPair, parseSaveFms, readChemistry, readMood, readMorale, savePersonName, savePlayerRecord, setChemistry, syncInfluence, writeMorale, writeSavePerson, writeSavePlayerRecord, type SaveFms } from '../../core/formats/save/saveFms';
 import type { PickedFile } from '../../platform/types';
 import { webFileIO } from '../../platform/web/webFileIO';
+import { FormationPanel } from './FormationPanel';
 import { StaffTraitsPanel } from './StaffTraitsPanel';
 import { Btn, Card, errText, Msg, NumField, TextField } from '../common';
 
@@ -22,6 +23,7 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [morale, setMorale] = useState<number[] | null>(null);
   const [moraleValue, setMoraleValue] = useState(String(MORALE_MAX));
+  const [formation, setFormation] = useState(false);
   const [squads, setSquads] = useState<number[][]>([]);
   /** Kelompok yang diedit sekaligus: klub utama, klub + reserve, atau skuad timnas ke-n. */
   const [group, setGroup] = useState<'club' | 'all' | number>('club');
@@ -182,6 +184,8 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
               <Msg text={msg} kind="ok" />
             </div>
           )}
+          {!q && isOwn && !formation && <div className="mt-3"><Btn onClick={() => setFormation(true)}>Buka formasi dengan / tanpa bola</Btn></div>}
+          {!q && isOwn && formation && <FormationPanel save={save} chem={chem} club={mates} national={squads[0] ?? []} onSaved={() => setEdits((n) => n + 1)} />}
           {!q && !national && club !== null && club >= 0 && <StaffTraitsPanel key={club} save={save} club={club} onSaved={() => setEdits((n) => n + 1)} />}
           {!q && <h4 className="mt-3 text-xs font-semibold text-slate-400">{!isOwn ? 'Pemain klub ini' : national ? 'Pemain timnas' : 'Pemain klubmu'} ({list.length})</h4>}
           <ul className="mt-1">

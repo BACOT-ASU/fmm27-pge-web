@@ -9,10 +9,19 @@ Sumber: pembacaan kode dan emulasi (log 115, 117). Belum ada bagian yang diuji d
 ## Formasi per keadaan di mesin pertandingan (dari kode)
 - Taktik mesin: slot in possession `+0x120` (0x48 per slot), out of possession `+0x440`, peta antar keduanya `+0x7b4`. Pengisi: `0x2f476ec`, `0x2f4779c`, `0x2f476c8`.
 - `0xb6e600` mengubah taktik mobile menjadi taktik mesin. Posisi per slot dari `0xb6ec88` (dipanggil di `0xb6eadc`): 32 bit bawah = in possession, 32 bit atas = out of possession. Sekarang keduanya diturunkan dari posisi dan role yang sama.
-- Taktik mobile hanya punya satu formasi: `0x1599f0c` selalu dipanggil dengan keadaan 0. Array posisi kedua di `+0x30` LIKELY posisi asal, bukan formasi out possession.
+- Taktik mobile hanya punya satu formasi: `0x1599f0c` selalu dipanggil dengan keadaan 0. Daftar posisi kedua di `+0x30` ada dan ikut tersimpan, tetapi game asli selalu menyamakannya (log 118).
 - Layar editor in/out possession: tidak ditemukan kelas halaman maupun teksnya.
 
-## Kemungkinan tahap
-1. Formasi out possession otomatis lewat aturan di `0xb6eadc` (mis. AML/AMR turun jadi ML/MR). HYPOTHESIS: bisa jalan; risiko crash dan kecocokan role UNKNOWN.
-2. Formasi kedua yang bisa dipilih pengguna + tombol tampilan. Butuh tempat simpan baru dan ubahan layar.
-3. Layar lengkap seperti PC. Butuh halaman baru di kode biner.
+## Susunan taktik di save / file .tac (VERIFIED, penulis `0x159f2c4`)
+- `+0` penanda `76 b9 f4 07`, `+4` nama 32 byte, `+36` 11 × u16 posisi utama, `+58` 11 byte tanda, `+69` 11 × u16 posisi kedua, sisanya opaque.
+- Posisi u16 = garis (GK 1, D 4, DM 8, M 0x10, AM 0x20, ST 0x40) | sisi (L 0x80, CL 0x100, C 0x200, CR 0x400, R 0x800).
+- Taktik manajer pengguna: dua taktik berjarak 1.265 byte, klub lalu timnas (LIKELY urutannya, dari `[0x31f9f48]` + jenis tim × 0x1798).
+- Slot taktik tersimpan: `fm_tactic1.tac` sampai `fm_tactic4.tac` (`0x19eaa98`).
+- `0x1598910` (geser pemain) menulis kedua daftar untuk slot itu; `0x159baa0` (urut ulang slot) memindahkan keduanya bersama.
+
+## Patch v6 (log 118)
+- `0xb6eadc` → `0x11f6b88`: posisi kedua yang berbeda dipakai sebagai posisi out of possession; posisi dobel diabaikan; role dikosongkan supaya `0x2f3fd8c` mengisi role yang sah. Emulasi lolos, di game belum diuji.
+
+## Belum dibuat
+- Tombol dengan bola / tanpa bola di halaman Tactics game.
+- Instruksi tim per fase dan instruksi selengkap PC: apakah mesin menerima semuanya dari versi mobile = UNKNOWN (pengubah instruksi `0xb6d638`).

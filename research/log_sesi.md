@@ -821,9 +821,19 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - **In/out possession** (dari kode, belum diuji): mesin pertandingan punya formasi terpisah untuk dua keadaan itu, tetapi layar editornya tidak ditemukan di versi mobile. Rincian: `research/format_specs/taktik_ip_oop.md`. Menunggu pilihan Bacad.
 - Pressure: Bacad belum menjawab, jadi tetap 20.
 
+### 118. Formasi tanpa bola: patch libgame v6 + editor di aplikasi (25 Des)
+- Keputusan Bacad: Pressure tetap 20. Tetap mau formasi dan instruksi seperti FM PC; menambah atau mengubah halaman boleh.
+- Temuan (VERIFIED di kode dan save): tiap taktik sudah punya dua daftar 11 posisi, `+8` (utama) dan `+0x30` (kedua). Keduanya tersimpan di save dan file `.tac`. Di 129 taktik pada save contoh, isinya selalu sama. Semua 590 panggilan `0x1599f0c` hanya membaca yang utama. Ini mengoreksi dugaan log 117 (posisi asal).
+- Patch `scripts/unlock/patch_libgame_formasi_oop.py`: panggilan di `0xb6eadc` lewat kode di `0x11f6b88`. Kalau posisi kedua berbeda, posisi itu jadi posisi tanpa bola di mesin pertandingan, dan role tanpa bolanya diisi mesin (`0x2f3fd8c`). Masuk v5 `d9d5d7c2…`, keluar v6 `662ed37f…`, 31 instruksi berubah.
+- Uji: emulasi `0xb6e600`. Formasi sama = hasil identik dengan v5. 36 pasang formasi acak (396 slot): 0 gagal, posisi dengan bola tidak berubah, semua slot punya role. BELUM diuji di game.
+- Editor: tab Save karier → "Buka formasi dengan / tanpa bola" (klub dan timnas, tampilan dengan bola / tanpa bola / keduanya). Garis relasi ikut posisi; aturan dari `0x1839ab4` (97 pasangan, 32 kombinasi cocok). Klub 18 dan timnas 18 garis, sama dengan emulasi game. Menulis hanya 22 byte posisi kedua.
+- Susunan 11 pemain di save = 11 × u32 indeks orang urut slot taktik, `ffffffff` = kosong. Cocok 11/11 dengan foto klub dan timnas.
+- Batas: tampilan Tactics di game masih satu formasi. Menggeser pemain di game menyamakan lagi posisi keduanya; memilih formasi bawaan mengganti seluruhnya. Tombol di dalam game dan instruksi tim per fase belum dibuat.
+- Kiriman: `patch_formasi_libgame_v6.zip`.
+
 ### Menunggu dari Bacad
+- Uji libgame v6: (1) pertandingan jalan normal tanpa crash, (2) sayap turun saat tidak pegang bola sesudah formasi tanpa bola diatur di aplikasi, (3) ekspor save sesudahnya untuk cek formasi kedua masih ada.
 - Uji libgame v5 (garis dua arah) dan trait staf hasil edit; foto Trainable Player Traits milik Farid Ridwan, Ibnu Abas, Muhammad Yasir, Satria Tama untuk mencocokkan nama.
-- Pilihan: percobaan formasi out possession otomatis, atau tidak.
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
 - ~~Keputusan koefisien~~ dan ~~screenshot reputasi~~: diterima (poin 48).
