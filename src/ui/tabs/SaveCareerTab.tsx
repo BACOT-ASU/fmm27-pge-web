@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { dayYearToIso, PLAYER_ATTRS, PLAYER_POSITIONS, PLAYER_SIGNED_ATTRS, readPlayer, writePlayer } from '../../core/formats/people/fixedRecords';
 import { PERSONALITY, withPerson } from '../../core/formats/people/peopleDat';
-import { bondAll, CHEMISTRY_MAX, clubMembers, findChemistry, findMorale, addLikes, calmPlayers, findNationalSquads, findStatus, INFLUENCE_PERSONALITY, INFLUENCE_ROWS, influenceArrow, influenceValues, maxInfluence, MORALE_MAX, orderPair, parseSaveFms, readChemistry, readMood, readMorale, savePersonName, savePlayerRecord, setChemistry, syncInfluence, writeMorale, writeSaveBirthday, writeSavePerson, writeSavePlayerRecord, type SaveFms } from '../../core/formats/save/saveFms';
+import { bondAll, CHEMISTRY_MAX, clubMembers, findChemistry, findMorale, addLikes, calmPlayers, findNationalSquads, findStatus, INFLUENCE_PERSONALITY, INFLUENCE_ROWS, influenceArrow, influenceValues, maxInfluence, MORALE_MAX, orderPair, parseSaveFms, readChemistry, readMood, readMorale, savePersonName, savePlayerRecord, setChemistry, syncInfluence, writeMorale, ageOn, readGameDate, writeSaveBirthday, writeSavePerson, writeSavePlayerRecord, type SaveFms } from '../../core/formats/save/saveFms';
 import type { PickedFile } from '../../platform/types';
 import { webFileIO } from '../../platform/web/webFileIO';
 import { FormationPanel } from './FormationPanel';
@@ -48,6 +48,7 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
     return () => { alive = false; };
   }, [file]);
 
+  const today = save ? readGameDate(save.bytes) : null;
   const list = useMemo(() => {
     if (!save) return [];
     const ql = q.trim().toLowerCase();
@@ -193,7 +194,7 @@ export function SaveCareerTab({ file }: { file: PickedFile }) {
               <li key={x.i}>
                 <button type="button" onClick={() => setOpen(x.i)} className="flex min-h-10 w-full items-center justify-between gap-2 rounded px-2 text-left text-sm hover:bg-slate-800">
                   <span>{x.no ? `${x.no}. ` : ''}{x.name}</span>
-                  <span className="text-xs text-slate-500">{x.pos} · CA {x.ca}{x.mor === null ? '' : ` · morale ${x.mor}`}</span>
+                  <span className="shrink-0 whitespace-nowrap text-xs text-slate-500">{x.pos}{today ? ` · ${ageOn(dayYearToIso(save.people[x.i]!.dobDay, save.people[x.i]!.dobYear), today)} th` : ''} · CA {x.ca}{x.mor === null ? '' : ` · morale ${x.mor}`}</span>
                 </button>
               </li>
             ))}
@@ -287,6 +288,8 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
     }
   }
 
+  const today = useMemo(() => readGameDate(save.bytes), [save.bytes]);
+  const age = today && /^\d{4}-\d{2}-\d{2}$/.test(f.dob) ? ageOn(f.dob, today) : -1;
   const arrows = onInfluence ? influenceValues(save, chem, index) : null;
   const status = useMemo(() => findStatus(save), [save, save.bytes]); // eslint-disable-line react-hooks/exhaustive-deps
   const mood = status >= 0 ? readMood(save, status, index) : null;
@@ -339,7 +342,7 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
         <NumField label="Free kick / set piece" value={f.attrs.set_pieces ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, set_pieces: v } })} />
       </div>
       <div className="mt-2 grid grid-cols-2 items-end gap-2">
-        <TextField type="date" label="Tanggal lahir" value={f.dob} onChange={(v) => setF({ ...f, dob: v })} />
+        <TextField type="date" label={`Tanggal lahir${age >= 0 ? ` · ${age} tahun` : ''}`} value={f.dob} onChange={(v) => setF({ ...f, dob: v })} />
         <NumField label="Nomor punggung" value={f.squadNumber} onChange={(v) => setF({ ...f, squadNumber: v })} />
         <NumField label="CA (1–200)" value={f.ca} onChange={(v) => setF({ ...f, ca: v })} />
         <NumField label="PA (1–200)" value={f.pa} onChange={(v) => setF({ ...f, pa: v })} />

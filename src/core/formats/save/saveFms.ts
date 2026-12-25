@@ -187,6 +187,27 @@ export function writeSavePerson(s: SaveFms, i: number, r: PersonRecord): void {
  * Tabel kekompakan: u32 N + N × (u32 orang A, u32 orang B, u16 nilai 0–100). Garis di layar Tactics: 36–39 kuning, ≥83 hijau
  * (VERIFIED 10/10 garis, log 101). Dicari dari belakang tabel nama; harus tepat satu calon yang memuat pemain klub manajer.
  */
+/**
+ * Tanggal di dalam karier (YYYY-MM-DD) dari kepala save: 3 teks nama klub, 8 byte, 3 teks nama negara, 8 byte, lalu
+ * u16 hari ke- (0 = 1 Januari, 9 bit bawah) dan u16 tahun. null kalau susunannya lain.
+ */
+export function readGameDate(b: Uint8Array): string | null {
+  let p = 0;
+  for (let k = 0; k < 6; k++) {
+    if (p + 4 > b.length) return null;
+    const n = u32(b, p);
+    if (n > 200) return null;
+    p += 4 + n + (k % 3 === 2 ? 8 : 0);
+  }
+  if (p + 4 > b.length) return null;
+  const day = (b[p]! | (b[p + 1]! << 8)) & 0x1ff;
+  const year = b[p + 2]! | (b[p + 3]! << 8);
+  return day < 366 && year >= 2020 && year < 2200 ? dayYearToIso(day, year) : null;
+}
+
+/** Umur (tahun penuh) pada tanggal `today`; keduanya YYYY-MM-DD. */
+export const ageOn = (born: string, today: string): number => Number(today.slice(0, 4)) - Number(born.slice(0, 4)) - (today.slice(5) < born.slice(5) ? 1 : 0);
+
 /** Ganti tanggal lahir (YYYY-MM-DD) orang ke-i; hanya 4 byte record orang yang berubah. */
 export function writeSaveBirthday(s: SaveFms, i: number, iso: string): void {
   const { day, year } = isoToDayYear(iso);

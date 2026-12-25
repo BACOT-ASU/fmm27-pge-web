@@ -893,6 +893,9 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Permintaan Bacad: ganti role dengan mengetuk pemain di lapangan, lalu memilih dari daftar yang muncul. Daftar 11 kotak pilihan dihapus. Mengetuk pemain lain sekarang memilih pemain itu; bertukar posisi lewat tombol Tukar posisi.
 - Laporan Bacad (foto HP): saat mengetuk pemain, halaman bergulir ke pilihan role dan lapangan tertutup. Pilihan role sekarang panel kecil di bawah layar; halaman hanya digeser kalau lapangan tertutup panel.
 
+### 130. Umur pemain di editor (25 Des)
+- Permintaan Bacad: umur juga terlihat. Tanggal karier ada di kepala save sesudah enam teks nama (offset 96 di save Gresik): u16 hari ke- (0 = 1 Januari), u16 tahun. Cocok dengan save 15 dan 17 Jun 2030 (VERIFIED). Umur dihitung dari tanggal itu dan ikut berubah saat tanggal lahir diganti; cocok dengan layar game (Eriono 19, Zamorano 29).
+
 ### Menunggu dari Bacad
 - Foto daftar pilihan role di Tactics untuk DC, DR, DMC, dan AMR, untuk memastikan enam nama role bertanda (?).
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.

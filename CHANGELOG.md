@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-25 — Umur pemain
+- Save karier: umur tampil di samping tanggal lahir dan di daftar pemain, dihitung dari tanggal di dalam karier (`readGameDate`).
+
 ## 2026-12-25 — Role taktik bisa diedit
 - Ketuk pemain di lapangan untuk membuka pilihan role (panel kecil di bawah layar, lapangan tetap terlihat); pindah = ketuk tempat kosong; bertukar lewat tombol Tukar posisi. Role tertulis di bawah nama.
 - Save karier → panel taktik: role tiap pemain bisa dipilih untuk klub dan timnas (`tacticRoles.ts`, `set_roles` di `taktik_fms.py`).

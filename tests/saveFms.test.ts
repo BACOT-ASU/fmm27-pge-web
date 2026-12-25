@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { dayYearToIso, readPlayer, writePlayer } from '../src/core/formats/people/fixedRecords';
 import { withPerson } from '../src/core/formats/people/peopleDat';
-import { addLikes, calmPlayers, findInfluence, readMood, findStatus, influenceValues, likes, findNationalSquads, findMorale, readMorale, setHierarchy, writeMorale, bondAll, orderPair, clubMembers, findChemistry, maxInfluence, syncInfluence, readChemistry, setChemistry, parseSaveFms, savePersonName, savePlayerRecord, writeSaveBirthday, writeSavePerson, writeSavePlayerRecord } from '../src/core/formats/save/saveFms';
+import { ageOn, readGameDate, addLikes, calmPlayers, findInfluence, readMood, findStatus, influenceValues, likes, findNationalSquads, findMorale, readMorale, setHierarchy, writeMorale, bondAll, orderPair, clubMembers, findChemistry, maxInfluence, syncInfluence, readChemistry, setChemistry, parseSaveFms, savePersonName, savePlayerRecord, writeSaveBirthday, writeSavePerson, writeSavePlayerRecord } from '../src/core/formats/save/saveFms';
 import { FIXTURES, pythonAvailable, runPythonJson, samplePath, sha256 } from './helpers';
 
 interface Golden { names: number; people: number; players: number; tables: number[]; sample: { i: number; uid: number; name: string; club: number; player: number; pers: number[]; pace?: number; number?: number; ca?: number }[] }
@@ -52,6 +52,15 @@ describe('save karier .fms — fixture sintetis', () => {
     expect(readPlayer(savePlayerRecord(back, 0)!).attrs.pace).toBe(20);
     expect(back.people[1]!.personality).toEqual([20, 20, 20, 20, 20, 20, 20, 20]);
     expect(readPlayer(savePlayerRecord(back, 1)!).attrs.pace).toBe(15);
+  });
+  it('tanggal karier dan umur', () => {
+    const text = (t: string) => [t.length, 0, 0, 0, ...new TextEncoder().encode(t)];
+    const pad = [1, 2, 3, 4, 5, 6, 7, 8];
+    const head = [...text('Gresik United FC'), ...text('Gresik'), ...text('GRE'), ...pad, ...text('Indonesia'), ...text('Indonesia'), ...text('IDN'), ...pad];
+    expect(readGameDate(Uint8Array.from([...head, 167, 0, 0xee, 7]))).toBe('2030-06-17');
+    expect(readGameDate(Uint8Array.from([...head, 167, 0, 0, 0]))).toBeNull();
+    expect(readGameDate(Uint8Array.from(head))).toBeNull();
+    expect([ageOn('2010-09-06', '2030-06-17'), ageOn('2001-02-07', '2030-06-17'), ageOn('2010-06-17', '2030-06-17'), ageOn('2010-06-18', '2030-06-17')]).toEqual([19, 29, 20, 19]);
   });
   it('tanggal lahir: hanya 4 byte, tanggal salah ditolak', () => {
     const s = parseSaveFms(orig.slice(), SMALL);
