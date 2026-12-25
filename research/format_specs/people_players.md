@@ -159,3 +159,9 @@ Baca VERIFIED · Tulis ulang identik VERIFIED · Arti field sebagian LIKELY · U
 ## player_history.dat (23 Nov, log 70)
 - 8 byte kepala; indeks N × (u32 nomor urut people.dat, u8 jumlah entri), urut naik (N = 132.495 di 27.1.0); 8 byte; entri M × 20 byte (riwayat musim, arti rinci UNKNOWN). VERIFIED (ukuran pas).
 - players.dat offset 4 = posisi awal entri pemain (kumulatif), 0xFFFFFFFF = tanpa riwayat. VERIFIED.
+
+## Rekaman staf (non-player) di memori game (log 142)
+Letak di memori = letak di database + 6 untuk atribut. VERIFIED dari kode IGE dan nama di layar kecuali disebut lain.
+- +4 CA, +6 PA (1–200); +8, +0xa, +0xc reputasi (1–10000); +0x25/26/27 formasi Preferred/Attacking/Defensive.
+- Atribut 1–20: +0x15 Financial Control, +0x19 Discipline, +0x1b Judging Ability, +0x1c Judging Potential, +0x1d People Management, +0x1f Motivating, +0x23 Tactical Knowledge. +0x14, 16, 17, 18, 1a, 1e, 20, 21, 22, 24: nama belum diketahui.
+- Rekaman orang: +8 nomor orang, +0x24 klub, +0x40 pemain, +0x44 non-player, +0x48 pelatih, +0x4c scout, +0x50 physio, +0x71..+0x78 kepribadian.

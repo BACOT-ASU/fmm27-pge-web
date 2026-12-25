@@ -63,43 +63,42 @@ around hook_squad_parts, g_squad_parts, squad_begin
 around hook_squad_update, g_squad_update, squad_begin
 around hook_squad_drag, g_squad_drag, drag_begin
 
-.global hook_squad_tab              // 0xfe4490: label tab terpilih di halaman Squad diganti tombol; x26 = label yang baru dialokasikan
-hook_squad_tab:
-    mov x0, x26
-    bl g_delete
-    ldp w8, w10, [sp, #0x28]        // lebar, tinggi
-    mov x0, x19
-    mov w1, w20
-    mov w2, w23
-    add w3, w8, w20
-    add w4, w10, w23
-    mov x5, x24                     // gaya tab biasa
-    add x6, sp, #0x30
-    fadd s0, s8, s8
-    fcvtzs w7, s0
-    bl tactics_tab
-    mov x26, x0
-    b g_squad_tab_add
+.macro pitch name, target, full     // gambar lapangan penuh, lalu tombol fase; lebar penuh ada di register pemanggil
+.global \name
+\name:
+    stp x29, x30, [sp, #-0x40]!
+    mov x29, sp
+    stp x0, x1, [sp, #0x10]
+    stp x2, x3, [sp, #0x20]
+    str x4, [sp, #0x30]
+    bl \target
+    ldp x0, x1, [sp, #0x10]
+    ldp x2, x3, [sp, #0x20]
+    ldr x4, [sp, #0x30]
+    mov w5, \full
+    bl phase_buttons
+    ldp x29, x30, [sp], #0x40
+    ret
+.endm
+pitch hook_squad_pitch, g_squad_pitch, w25
+pitch hook_tactics_pitch, g_tactics_pitch, w24
 
-.global hook_tab                    // 0x1369cec: tab yang sedang terbuka; w20 = id tab
-hook_tab:
-    mov w8, #0x1059
-    cmp w20, w8
-    b.ne 2f
-    ldr w8, [sp, #0x44]
-    mov x0, x19
-    mov w1, w26
-    mov w2, w24
-    add w3, w21, w26
-    add w4, w8, w24
-    mov x5, x28                     // gaya tab biasa: gaya tab terpilih (x27) kemungkinan tidak bisa disentuh
-    ldr w7, [sp, #0x34]
-    add x6, sp, #0x58
-    bl tactics_tab
-    mov x23, x0
-    b g_tab_add
-2:  mov w0, #0x170
-    b g_tab_original
+.global text_width                  // (gaya, &teks) -> lebar tulisan
+text_width:
+    stp x29, x30, [sp, #-0x20]!
+    mov x29, sp
+    str x1, [sp, #0x10]
+    bl g_style_font
+    ldr x1, [sp, #0x10]
+    fmov s0, #1.0
+    bl g_text_width
+    ldp x29, x30, [sp], #0x20
+    ret
+
+.global formation_name              // (formasi, &teks): fungsi asli menaruh hasil lewat x8
+formation_name:
+    mov x8, x1
+    b g_formation_name
 
 .macro step name, delta, original   // tombol - / + di IGE: (halaman, id, &nilai)
 .global \name
@@ -131,3 +130,15 @@ hook_rating_label:
     mov x2, x19
     mov w3, w20
     b ige_rating_label
+
+.global hook_checkbox               // 0x109e94c: baris centang Link Ability selalu paling bawah
+hook_checkbox:
+    adrp x9, ige_checkbox_row
+    ldrh w2, [x9, :lo12:ige_checkbox_row]
+    b g_checkbox
+
+.global hook_staff_label            // 0x1097cd4: g_rating_label(label, &teks); halaman di x19, w20 = 1 untuk PA
+hook_staff_label:
+    mov x2, x19
+    mov w3, w20
+    b staff_rating_label

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""IGE lebih lengkap dan formasi In/Out Possession langsung di dalam game (log 138). Untuk libgame.so 27.1.0 versi Netflix.
+"""IGE lebih lengkap dan formasi In/Out Possession langsung di dalam game (log 138, 142). Untuk libgame.so 27.1.0 versi Netflix.
 
 Pakai: patch_libgame_dalam_game.py <libgame.so hasil patch_libgame_formasi_oop.py (v9)> <libgame.so keluar>
 Butuh clang, ld.lld, llvm-objcopy, llvm-nm (kodenya di dalam_game/dalam_game.c dan dalam_game/sambungan.S).
@@ -26,16 +26,21 @@ GAME = {  # nama di kode C / sambungan → alamat
     'g_ige_page': 0x1099A98, 'g_minus': 0x10A0E3C, 'g_plus': 0x10A1044, 'g_ige_after': 0x109F824,
     'g_stars': 0x109FDC8, 'g_rating_label': 0xBD9204, 'g_append': 0x22B9E40, 'g_set_ca': 0x1B202C0, 'g_set_pa': 0x1B202E0,
     'g_set_position': 0x1598910, 'g_role_reset': 0x1833014, 'g_same_tactic': 0x15990E4, 'g_position_rest': 0x1599F10, 'g_ui_begin': 0xE00000,
-    'g_tactics_draw': 0x1377260, 'g_tactics_event': 0x1378328, 'g_tactics_update': 0x1378FCC, 'g_tab_add': 0x1369D34, 'g_tab_original': 0x1369CF0,
+    'g_tactics_draw': 0x1377260, 'g_tactics_event': 0x1378328, 'g_tactics_update': 0x1378FCC, 'g_squad_pitch': 0xFF319C, 'g_tactics_pitch': 0x1379E54,
     'g_squad_draw': 0xFE1D5C, 'g_squad_parts': 0xE83BDC, 'g_squad_event': 0xFE4DF4, 'g_squad_update': 0xFF5714, 'g_squad_drag': 0xFE739C,
-    'g_squad_tab_add': 0xFE44F0, 'g_squad_flag': 0x369A25C, 'g_slot_of': 0x159B9BC, 'g_slot_of_cell': 0x159B81C, 'g_cell_position': 0x159B994,
-    'g_line_has_centre': 0x15A2ED4, 'g_sort_slots': 0x159BAA0, 'g_delete': 0x30C26F0, 'g_label_new': 0xBD7618,
-    'g_button': 0xBB32E8, 'g_button_scale': 0x136A8E4,
+    'g_squad_flag': 0x369A25C, 'g_slot_of': 0x159B9BC, 'g_slot_of_cell': 0x159B81C, 'g_cell_position': 0x159B994,
+    'g_line_has_centre': 0x15A2ED4, 'g_sort_slots': 0x159BAA0,
+    'g_button': 0xBB32E8, 'g_margin': 0x15A2798, 'g_style_font': 0xBDC50C, 'g_text_width': 0xB99124, 'g_checkbox': 0xBC6A60,
+    'g_people': 0x3BDE1D0, 'g_person': 0x1A654F4, 'g_person_name': 0x1A8BB34, 'g_relation_add': 0x18389F8, 'g_relation_change': 0x183C484,
+    'g_staff_page': 0x1092F90, 'g_staff_event': 0x1095C28, 'g_staff_confirm': 0x10983C4, 'g_direction': 0xBD2C84, 'g_staff_stars': 0x1097514,
+    'g_staff_coach': 0x1094690, 'g_staff_scout': 0x1094A80, 'g_staff_physio': 0x1094E40, 'g_staff_manager': 0x1095200,
+    'g_nonplayer': 0x1A8C130, 'g_coach': 0x1A8C160, 'g_dropdown': 0xF45BE8, 'g_formation': 0x15B3554, 'g_formation_name': 0x15B3004,
+    'g_trait_name': 0x1AF2218,
     # data: penunjuk di .got dan .rodata
-    'g_styles_got': 0x31F9FB0, 'g_colour1_got': 0x31FA510, 'g_colour2_got': 0x31FA380, 'g_colour_selected_got': 0x31FA110, 'g_no_sound_got': 0x31FA9D0,
+    'g_styles_got': 0x31F9FB0, 'g_colour1_got': 0x31FA510, 'g_colour2_got': 0x31FA380, 'g_no_sound_got': 0x31FA9D0,
     'g_font_left': 0x5A4818, 'g_ige_widths': 0x64CC98,
+    'g_relations_got': 0x31FBE58, 'g_formations_got': 0x31F9F48, 'g_traits_got': 0x31FA050, 'g_picked_formation': 0x3214D44,
 }
-WORDS = {0x109E938: (0x52800162, 0x528002A2)}  # baris centang Link Ability di IGE: 11 -> 21 (paling bawah)
 CALLS = {  # alamat bl → (fungsi asli, fungsi baru)
     0xF27D7C: ('g_ige_page', 'ige_new_page'), 0x109E8D0: ('g_columns', 'hook_ige_columns'), 0x109F78C: ('g_minus', 'hook_minus'),
     0x109F318: ('g_plus', 'hook_plus'), 0x109F5D0: ('g_confirm', 'ige_confirm'), 0x109ACF8: ('g_changed', 'ige_changed'),
@@ -44,13 +49,19 @@ CALLS = {  # alamat bl → (fungsi asli, fungsi baru)
     0xFE797C: ('g_set_position', 'tactics_drag'), 0xFE79CC: ('g_role_reset', 'tactics_role'), 0xFE7998: ('g_sort_slots', 'squad_sort'),
     0xFE5AF0: ('g_squad_drag', 'hook_squad_drag'), 0xFE5BE0: ('g_squad_drag', 'hook_squad_drag'), 0xFE63F0: ('g_slot_of_cell', 'squad_slot_of_cell'),
     **{at: ('g_slot_of', 'squad_slot') for at in (0xFE76CC, 0xFE78E4, 0xFE7960, 0xFE79AC)}, 0x15A3434: ('g_line_has_centre', 'phase_line_has_centre'),
+    0x109E94C: ('g_checkbox', 'hook_checkbox'), 0xFE8BE4: ('g_squad_pitch', 'hook_squad_pitch'), 0x13780F4: ('g_tactics_pitch', 'hook_tactics_pitch'),
+    0x10939A4: ('g_staff_coach', 'staff_coach'), 0x1093990: ('g_staff_scout', 'staff_scout'), 0x109397C: ('g_staff_physio', 'staff_physio'),
+    0x10939B8: ('g_staff_manager', 'staff_manager'), 0x1095EB0: ('g_staff_confirm', 'staff_confirm'), 0x1097CD4: ('g_rating_label', 'hook_staff_label'),
+    **{at: ('g_staff_page', 'staff_new_page') for at in (0x10058DC, 0x1013628, 0x123D924)},
+    **{at: ('g_staff_stars', 'staff_stars') for at in (0x1096CBC, 0x1096CE4, 0x1096D50, 0x1096D78)},
 }
-JUMPS = {0x1599F0C: (0x12001C28, 'hook_position'), 0x1369CEC: (0x52802E00, 'hook_tab'), 0xFE4490: (bl(0xFE4490, GAME['g_label_new']), 'hook_squad_tab')}  # alamat → (instruksi asli, fungsi baru)
-TABLE = {  # entri relokasi vtable halaman Tactics dan Squad: letak di file → (letak vtable, fungsi asli, fungsi baru)
+JUMPS = {0x1599F0C: (0x12001C28, 'hook_position')}  # alamat → (instruksi asli, fungsi baru)
+TABLE = {  # entri relokasi vtable halaman Tactics, Squad, dan IGE staf: letak di file → (letak vtable, fungsi asli, fungsi baru)
     0x1B62A8: (0x3116E08, 'g_tactics_draw', 'hook_tactics_draw'), 0x1B6308: (0x3116E28, 'g_tactics_event', 'tactics_event'),
     0x1B6320: (0x3116E30, 'g_tactics_update', 'hook_tactics_update'),
     0x186AA0: (0x3105530, 'g_squad_draw', 'hook_squad_draw'), 0x186AB8: (0x3105538, 'g_squad_parts', 'hook_squad_parts'),
     0x186B00: (0x3105550, 'g_squad_event', 'squad_event'), 0x186B18: (0x3105558, 'g_squad_update', 'hook_squad_update'),
+    0x18C9F8: (0x3107878, 'g_staff_event', 'staff_event'),
 }
 
 
@@ -86,9 +97,6 @@ def patch(data):
     for at, (first, name) in JUMPS.items():
         assert word(at) == first, hex(at)
         struct.pack_into('<I', out, at, bl(at, new[name]) & ~0x80000000)
-    for at, (old, value) in WORDS.items():
-        assert word(at) == old, hex(at)
-        struct.pack_into('<I', out, at, value)
     for at, (where, old, name) in TABLE.items():
         assert struct.unpack_from('<QQq', data, at) == (where, 1027, GAME[old]), hex(at)
         struct.pack_into('<q', out, at + 16, new[name])

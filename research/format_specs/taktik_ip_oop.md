@@ -50,7 +50,9 @@ Sumber: pembacaan kode dan emulasi (log 115, 117). Belum ada bagian yang diuji d
 - Nama kelompok dari foto (log 125): A 12–18 = Team Mentality, urut Contain … Overload (LIKELY: 7 pilihan, bit 16 = Control sama dengan foto); A 0–3 = Passing Style, A 19–23 = Passing Focus (LIKELY: jumlah pilihan 4 dan 5; bit 0 dan 23 = Mixed). Kelompok lain: UNKNOWN.
 - Taktik klub Bacad di save contoh: A 0, 5, 9, 11, 16, 23; B 1, 4, 6, 9, 10, 16, 17.
 
-## Patch v12: fase di halaman Tactics (log 138–140; tab v10/v11 tidak muncul, v12 belum diuji di game)
+## Patch v12: fase di halaman Tactics (log 138–140; tab v10/v11 tidak muncul, v12 oke di game)
+Sejak v13 (log 142, belum diuji di game) fase dipilih lewat tiga tombol di jalur kiri lapangan (id 0x134, nilai 0x6b00–0x6b02), bukan lewat tab Formation.
+
 - Skrip: `scripts/unlock/patch_libgame_dalam_game.py` + `scripts/unlock/dalam_game/`. Tab pertama (`0x1369cec`) menjadi tombol bernilai `0x1059`; ditangkap di pembungkus `0x1378328`, kode balik 5 = gambar ulang penuh.
 - Fase hanya berlaku selama `0x1377260` (gambar) dan `0x1378fcc` (perbarui) berjalan, dan hanya untuk pemanggil `0x1599f0c` di kode layar (`0xe00000`–`0x1480000`).
 - Geser: `0x137eb28` → `0x1598910` dan `0x1833014` dibungkus; di fase hanya daftar kedua yang berubah.

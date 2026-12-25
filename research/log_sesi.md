@@ -950,8 +950,19 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Permintaan Bacad: CA/PA akurat (PA dibuat bintang 5, aplikasi membaca 180). Penyebab VERIFIED (kode `0x109fdc8`): panah bintang memilih angka acak di dalam rentang; 5 bintang = 180–200. v12: panah memberi awal rentang (5 bintang = 200), angka tampil di samping teks bintang, dan ada baris Current/Potential Ability dengan − / + per 1. Angka yang dipilih ditulis persis saat Confirm.
 - SHA-256 v12 `2cbf0129…0537`. Emulasi lolos (geser + tukar di halaman Squad 240, jarak satu garis 60, mesin v12 = v9); **belum diuji di game**.
 
+141. **Uji v12 di game (Bacad, 25 Des): "sudah oke".** Fase In Poss. / Out of Poss. jalan di Tactics - Formation karier. Isi 5 foto di `catatan_foto.md`.
+- Tulisan "Out of Poss." berwarna merah: penyebabnya warna tulisan tab diganti sendiri oleh v12. Di v13 warna dibiarkan dari gaya tombol.
+
+142. **Permintaan Bacad (25 Des): tombol Base / In Poss. / Out of Poss. di samping lapangan (meniru tombol Relationships), edit coach dan staff lengkap, dan relasi ke pemain lain bisa diedit di IGE.** Dibuat libgame v13.
+- Tombol fase: tiga tombol di jalur hijau kiri lapangan, dipasang dengan cara yang sama seperti tombol Relationships (`0xf4b700`: tambah lewat vtable halaman +0x10) sesudah lapangan digambar penuh (`0xfe8be4` Squad, `0x13780f4` Tactics). Tab Formation kembali seperti aslinya.
+- Relasi (VERIFIED kode): daftar pasangan di `0x3a0e718` = vektor penunjuk ke {u32 orang A, u32 orang B, i16 nilai}. Fungsi asli dipakai: tambah pasangan `0x18389f8`, ubah nilai `0x183c484` (dibatasi −100..100). Garis: > 25 dan > 50 dua tingkat positif, < −25 dan < −50 dua tingkat negatif (`0x183c340`).
+- Relasi di IGE: tab Attributes, bawah kepribadian, satu baris per rekan seklub + pemain lain yang sudah punya relasi (paling banyak 60), − / + per 10. Belum bisa: pasangan baru dengan pemain timnas dari klub lain (yang sudah punya relasi bisa).
+- Staf: baris baru CA, PA (per 5), Reputation (per 250), formasi Preferred/Attacking/Defensive, 7 atribut yang namanya sudah pasti, 8 kepribadian, dan 3 trait yang bisa diajarkan (pelatih; nama dari teks game). CA/PA/reputasi/formasi/atribut hanya muncul kalau staf punya rekaman manajer. Halaman manajer: panah bintang CA/PA memberi nilai pasti dan angkanya tampil. 10 atribut lain belum ditampilkan karena namanya HYPOTHESIS.
+- Bug yang ketahuan saat uji: tingkat penunjuk data trait salah, dan angka di atas 999 terpotong; dua-duanya diperbaiki sebelum dikirim.
+- SHA-256 v13 `1d7dde2d…8fab`. Emulasi lolos (tombol dan ketukan di kedua halaman, relasi sampai tertulis, staf 4 jenis, uji v12 diulang, mesin v13 = v9 di 12 taktik); **belum diuji di game**.
+
 ### Menunggu dari Bacad
-- Uji libgame v12: game terbuka; IGE pemain → Attributes geser ke bawah; Tactics → ketuk tab Formation, geser pemain di tiap fase, simpan, muat ulang, dan coba saat bertanding.
+- Uji libgame v13: tiga tombol di kiri lapangan (letak, ukuran tulisan, ketuk); IGE pemain → Attributes → Relationships (ubah, Confirm, cek garis di Tactics); Edit Staff untuk pelatih, scout, physio, dan manajer (baris baru, Confirm, buka lagi).
 - Foto daftar pilihan role di Tactics untuk DC, DR, DMC, dan AMR, untuk memastikan enam nama role bertanda (?).
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.
 - ~~Foto halaman Tactics → Shape, Defence, dan Attack~~: diterima (poin 125). Berikutnya: save yang diekspor dengan pilihan yang sama seperti di foto, untuk mencocokkan bit lainnya.

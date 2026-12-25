@@ -115,3 +115,10 @@ Manajer: Bayu Hardian, Gresik United, Gold Badge, Indonesia. Kelompok title: Peo
 ## Uji libgame v11 (25 Des, log 140)
 - 93350915 (Gresik United, Tactics - Formation): sama dengan b70b81e9, tetapi Relationships menyala (garis hijau antar pemain). Tab Formation masih bergaya terpilih yang lama, tidak ada fase.
 - fc5512af (IGE Gatot Eriono, tab Attributes, digeser ke bawah): 17 baris baru tampil lengkap, teks tidak terpotong; Weight 85, Injury Prone 1, Big Matches 20, Versatility 14, Set Pieces 20, Penalties 20, Flair 5, Adaptability 10, Ambition 10, Determination 20, Loyalty 20, Pressure 20, Professional. 20, Sportsmanship 10, Temperament 10. Bacad melingkari centang Link Ability and Attribute Changes: minta dipindah ke paling bawah.
+
+## Uji libgame v12 (25 Des, log 141)
+- cca89998 (Staff Profile, Nova Arianto): Assistant Manager Gresik United, Gold Badge, Male, Indonesian; Reputation 3,5 bintang, lahir 16/12/1981, umur 48, International Uncapped, Formation 4-1-2-2-1, Specialism Youth, Aptitude Natural. Trainable Player Traits: Comes Deep To Get Ball / Playing Style / Basic. Tombol: Offer Job, Take Coaching Exam, Sack Assistant, Demote, Edit.
+- 5d97b490 (Edit Staff Details, Nova Arianto): Person Name, Date of Birth 16/12/1981, Nationality Indonesian, Coaching Style Youth, Coaching Badge Gold, Aptitude Natural; Cancel / Confirm. Tidak ada baris lain.
+- a94f161d (Tactics, In Poss.): Saihitua FL, Herlian FC, Eriono FC, Agong FC, Feriawan FR; Ayaramatan dan Furqon AMC; Zamorano MC; Anam dan Suharto DC. Tulisan tab putih.
+- 51b01d6c (Tactics, Out of Poss.): kira-kira 4-1-4-1, Eriono AMC, Herlian ML, Agong MR. Tulisan tab merah. Jumlah Relationships 18, di fase lain 20 (ikut fase).
+- e5c6c891 (Tactics, Formation dasar): AF Eriono, IF Herlian/Agong, AP Ayaramatan, RP Furqon, DLP Zamorano, WB Saihitua/Feriawan, BPD Anam/Suharto, SK Hari Yudo. Tombol Relationships (18) dan Gegenpress di lapangan. Tiga titik merah Bacad di jalur hijau kiri = letak tombol yang diminta.

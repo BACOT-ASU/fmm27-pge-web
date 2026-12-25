@@ -1,6 +1,10 @@
 # Changelog
 
-## 2026-12-25 — libgame v12: fase di halaman Tactics karier, CA/PA pasti (belum diuji di game)
+## 2026-12-25 — libgame v13: tombol fase di samping lapangan, relasi di IGE, Edit Staff lengkap (belum diuji di game)
+- `patch_libgame_dalam_game.py`: tombol Base / In Poss. / Out of Poss. di kiri lapangan; tab Formation kembali asli.
+- IGE pemain: relasi ke rekan seklub dan pemain lain yang sudah punya relasi. IGE staf: CA/PA, reputasi, formasi, atribut, kepribadian, dan trait yang diajarkan; bintang CA/PA manajer memberi nilai pasti.
+
+## 2026-12-25 — libgame v12: fase di halaman Tactics karier, CA/PA pasti (oke di game)
 - `patch_libgame_dalam_game.py`: tab fase, geser, dan tukar pemain juga berlaku di halaman Squad (Tactics - Formation di karier).
 - IGE: panah bintang CA/PA memberi nilai pasti (5 bintang = 200), angkanya tampil, ada baris Current/Potential Ability per 1, dan centang Link Ability pindah ke paling bawah.
 
