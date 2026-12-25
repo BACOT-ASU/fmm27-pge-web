@@ -1,5 +1,5 @@
 import { FormatError } from '../../binary/cursor';
-import { PLAYER_LEN, readPlayer, writePlayer } from '../people/fixedRecords';
+import { dayYearToIso, isoToDayYear, PLAYER_LEN, readPlayer, writePlayer } from '../people/fixedRecords';
 import { parsePerson, withPerson, type PersonRecord } from '../people/peopleDat';
 
 /**
@@ -187,6 +187,13 @@ export function writeSavePerson(s: SaveFms, i: number, r: PersonRecord): void {
  * Tabel kekompakan: u32 N + N × (u32 orang A, u32 orang B, u16 nilai 0–100). Garis di layar Tactics: 36–39 kuning, ≥83 hijau
  * (VERIFIED 10/10 garis, log 101). Dicari dari belakang tabel nama; harus tepat satu calon yang memuat pemain klub manajer.
  */
+/** Ganti tanggal lahir (YYYY-MM-DD) orang ke-i; hanya 4 byte record orang yang berubah. */
+export function writeSaveBirthday(s: SaveFms, i: number, iso: string): void {
+  const { day, year } = isoToDayYear(iso);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || year < 1900 || year > 2100 || dayYearToIso(day, year) !== iso) throw new Error('Tanggal lahir tidak valid.');
+  writeSavePerson(s, i, withPerson(s.people[i]!, { dobDay: day, dobYear: year }));
+}
+
 export const CHEMISTRY_MAX = 99;
 const CHEM_LEN = 10;
 export interface ChemistryPair { a: number; b: number; value: number }

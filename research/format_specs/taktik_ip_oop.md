@@ -39,6 +39,7 @@ Sumber: pembacaan kode dan emulasi (log 115, 117). Belum ada bagian yang diuji d
 - A: 1→3, 2→2, 3→1, 5→73, 6→72, 7→63+67, 8→62, 9→61+66, 10→77, 11→76, 19→21, 20→23, 21→22, 22→24.
 - B: 0→20, 2→19, 3→58, 5→57, 7→78, 8→9, 9→25, 10→17, 11→15, 12→13, 13→5, 14→48, 16→47, 17→52, 19→51.
 - Pilihan tunggal (dari `0x159d914` dan `0x1385a48`): A 0–3, A 4–6, A 7–9, A 10–11, A 12–18, A 19–23, B 0–2, B 3–5, B 10–11, B 12–13, B 14–16, B 17–19.
+- Nama kelompok dari foto (log 125): A 12–18 = Team Mentality, urut Contain … Overload (LIKELY: 7 pilihan, bit 16 = Control sama dengan foto); A 0–3 = Passing Style, A 19–23 = Passing Focus (LIKELY: jumlah pilihan 4 dan 5; bit 0 dan 23 = Mixed). Kelompok lain: UNKNOWN.
 - Taktik klub Bacad di save contoh: A 0, 5, 9, 11, 16, 23; B 1, 4, 6, 9, 10, 16, 17.
 
 ## Belum dibuat

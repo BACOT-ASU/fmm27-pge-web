@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { dayYearToIso, PLAYER_ATTRS, PLAYER_POSITIONS, PLAYER_SIGNED_ATTRS, readPlayer, writePlayer } from '../../core/formats/people/fixedRecords';
 import { PERSONALITY, withPerson } from '../../core/formats/people/peopleDat';
-import { bondAll, CHEMISTRY_MAX, clubMembers, findChemistry, findMorale, addLikes, calmPlayers, findNationalSquads, findStatus, INFLUENCE_PERSONALITY, INFLUENCE_ROWS, influenceArrow, influenceValues, maxInfluence, MORALE_MAX, orderPair, parseSaveFms, readChemistry, readMood, readMorale, savePersonName, savePlayerRecord, setChemistry, syncInfluence, writeMorale, writeSavePerson, writeSavePlayerRecord, type SaveFms } from '../../core/formats/save/saveFms';
+import { bondAll, CHEMISTRY_MAX, clubMembers, findChemistry, findMorale, addLikes, calmPlayers, findNationalSquads, findStatus, INFLUENCE_PERSONALITY, INFLUENCE_ROWS, influenceArrow, influenceValues, maxInfluence, MORALE_MAX, orderPair, parseSaveFms, readChemistry, readMood, readMorale, savePersonName, savePlayerRecord, setChemistry, syncInfluence, writeMorale, writeSaveBirthday, writeSavePerson, writeSavePlayerRecord, type SaveFms } from '../../core/formats/save/saveFms';
 import type { PickedFile } from '../../platform/types';
 import { webFileIO } from '../../platform/web/webFileIO';
 import { FormationPanel } from './FormationPanel';
@@ -238,6 +238,7 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
   const initial = () => { const pv = readPlayer(savePlayerRecord(save, index)!); return {
     bonds: bonds(),
     morale: String(readMorale(save, morale, index) ?? ''),
+    dob: dayYearToIso(save.people[index]!.dobDay, save.people[index]!.dobYear),
     ca: String(pv.ca), pa: String(pv.pa),
     attrs: Object.fromEntries(PLAYER_ATTRS.map((k) => [k, String(pv.attrs[k])])) as Record<string, string>,
     positions: pv.positions.map(String),
@@ -268,6 +269,8 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
       }
       if (f.morale !== '' && num(f.morale) !== readMorale(save, morale, index)) writeMorale(save, morale, index, num(f.morale));
       writeSavePlayerRecord(save, index, writePlayer(savePlayerRecord(save, index)!, patch));
+      const person = save.people[index]!;
+      if (f.dob !== dayYearToIso(person.dobDay, person.dobYear)) writeSaveBirthday(save, index, f.dob);
       const pers = f.personality.map(num);
       if (pers.some((v, k) => v !== save.people[index]!.personality[k])) writeSavePerson(save, index, withPerson(save.people[index]!, { personality: pers }));
       const before = bonds();
@@ -337,6 +340,7 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
         <NumField label="Free kick / set piece" value={f.attrs.set_pieces ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, set_pieces: v } })} />
       </div>
       <div className={`mt-2 ${grid}`}>
+        <TextField type="date" label="Tanggal lahir" value={f.dob} onChange={(v) => setF({ ...f, dob: v })} />
         <NumField label="CA (1–200)" value={f.ca} onChange={(v) => setF({ ...f, ca: v })} />
         <NumField label="PA (1–200)" value={f.pa} onChange={(v) => setF({ ...f, pa: v })} />
         <NumField label="Kaki kiri (1–20)" value={f.leftFoot} onChange={(v) => setF({ ...f, leftFoot: v })} />
@@ -345,7 +349,7 @@ function SavePlayerEditor({ save, index, chem, morale, mates, onInfluence, onCal
         <NumField label="Berat (kg)" value={f.weight} onChange={(v) => setF({ ...f, weight: v })} />
         <NumField label="Nomor punggung" value={f.squadNumber} onChange={(v) => setF({ ...f, squadNumber: v })} />
       </div>
-      <h5 className="mt-3 text-xs font-semibold text-slate-400">Atribut. Tanpa tanda = 1–20 (tampil apa adanya di game, termasuk injury_proneness). Bertanda * = −100..100; di game tampil ≈ dasar pemain + nilai/10.</h5>
+      <h5 className="mt-3 text-xs font-semibold text-slate-400">Atribut. Tanpa tanda = 1–20, tampil apa adanya di game. Bertanda * = −100 sampai 100: 0 = angka dasar pemain itu, +10 ≈ naik 1 angka di game, −10 ≈ turun 1. injury_proneness: makin tinggi makin mudah cedera.</h5>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {PLAYER_ATTRS.map((k) => (
           <NumField key={k} label={`${k}${PLAYER_SIGNED_ATTRS.has(k) ? ' *' : ''}`} value={f.attrs[k] ?? ''} onChange={(v) => setF({ ...f, attrs: { ...f.attrs, [k]: v } })} />

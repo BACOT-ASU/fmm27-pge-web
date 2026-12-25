@@ -863,9 +863,16 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Uji: 36 formasi acak dimuat pemuat asli (libgame v5 dan v7) tanpa berubah urutan; hasil aplikasi = skrip Python (klub dan timnas); edit lewat browser hanya mengubah tiga tempat itu. Belum diuji di game.
 - Tidak butuh libgame v7. Belum diketahui: arti byte depan tabel susunan untuk klub pengguna (nilainya nomor formasi bawaan, 2 = 4-1-2-2-1); tidak diubah.
 
+### 125. Tanggal lahir, arti atribut, dan foto instruksi tim (25 Des)
+- Permintaan Bacad: tanggal lahir/umur bisa diedit. Ditambahkan di editor pemain Save karier (`writeSaveBirthday`, 4 byte record orang +20). Belum diuji di game.
+- injury_proneness: makin tinggi makin mudah cedera (LIKELY, dari nilai pemain nyata di save: Tomiyasu 18, Militão 17, Ansu Fati 16, Reece James/Botman/Fofana 15; Kimmich 4, Rice/Pickford 5, F. Valverde 6).
+- Atribut bertanda * = −100..100: angka dasar pemain + nilai/10 (LIKELY, lihat `research/kalibrasi/kalibrasi_atribut.md`). Teks di aplikasi diperjelas.
+- Bacad baru mengatur menyerang/bertahan untuk klub, sedangkan pertandingan berikutnya timnas. Taktik klub dan timnas adalah dua data terpisah (jarak 1265 byte), jadi pertandingan timnas belum menguji v7.
+- Foto Tactics (17 Jun 2030) diterima. Isi kotak: Shape = Team Mentality 7 pilihan (Contain, Defensive, Counter, Balanced, Control, Attacking, Overload), Width 3, Passing Tempo 3, Creative Freedom 3; Defence = Defensive Line 3, Closing Down 3, Tackling 3, Offside Trap 2, Time Wasting 2; Attack = Early Crosses/Look For Overlap, Shoot On Sight/Work Into Box, Run At Defence/Through Balls, Passing Style 4, Passing Focus 5, Goalkeeper Distribution 3. Pilihan klub: Control, Narrow, Fast, garis Balanced, All Over, Cautious, Offside Yes, Time Wasting No, Mixed, Mixed, Mixed.
+
 ### Menunggu dari Bacad
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.
-- Foto halaman Tactics → Shape, Defence, dan Attack untuk taktik klub (dan pilihan yang muncul saat tiap kotak diketuk), untuk menamai bit instruksi.
+- ~~Foto halaman Tactics → Shape, Defence, dan Attack~~: diterima (poin 125). Berikutnya: save yang diekspor dengan pilihan yang sama seperti di foto, untuk mencocokkan bit lainnya.
 - Uji libgame v7 dengan save yang formasinya diatur di aplikasi: (1) Tactics dan layar sebelum pertandingan menampilkan formasi dasar, (2) pertandingan jalan tanpa crash dan pemain berpindah saat menyerang/bertahan, (3) ekspor save sesudahnya.
 - Uji libgame v5 (garis dua arah) dan trait staf hasil edit; foto Trainable Player Traits milik Farid Ridwan, Ibnu Abas, Muhammad Yasir, Satria Tama untuk mencocokkan nama.
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.

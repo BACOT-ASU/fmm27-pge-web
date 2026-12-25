@@ -19,11 +19,11 @@ export function Btn({ children, onClick, kind = 'plain', disabled, full }: { chi
   );
 }
 
-export function TextField({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string }) {
+export function TextField({ label, value, onChange, placeholder, type = 'text' }: { type?: 'text' | 'date'; label: string; value: string; onChange: (v: string) => void; placeholder?: string }) {
   return (
     <label className="block text-xs text-slate-400">
       {label}
-      <input value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100" />
+      <input type={type} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100" />
     </label>
   );
 }

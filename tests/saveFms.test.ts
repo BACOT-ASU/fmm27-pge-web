@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { readPlayer, writePlayer } from '../src/core/formats/people/fixedRecords';
+import { dayYearToIso, readPlayer, writePlayer } from '../src/core/formats/people/fixedRecords';
 import { withPerson } from '../src/core/formats/people/peopleDat';
-import { addLikes, calmPlayers, findInfluence, readMood, findStatus, influenceValues, likes, findNationalSquads, findMorale, readMorale, setHierarchy, writeMorale, bondAll, orderPair, clubMembers, findChemistry, maxInfluence, syncInfluence, readChemistry, setChemistry, parseSaveFms, savePersonName, savePlayerRecord, writeSavePerson, writeSavePlayerRecord } from '../src/core/formats/save/saveFms';
+import { addLikes, calmPlayers, findInfluence, readMood, findStatus, influenceValues, likes, findNationalSquads, findMorale, readMorale, setHierarchy, writeMorale, bondAll, orderPair, clubMembers, findChemistry, maxInfluence, syncInfluence, readChemistry, setChemistry, parseSaveFms, savePersonName, savePlayerRecord, writeSaveBirthday, writeSavePerson, writeSavePlayerRecord } from '../src/core/formats/save/saveFms';
 import { FIXTURES, pythonAvailable, runPythonJson, samplePath, sha256 } from './helpers';
 
 interface Golden { names: number; people: number; players: number; tables: number[]; sample: { i: number; uid: number; name: string; club: number; player: number; pers: number[]; pace?: number; number?: number; ca?: number }[] }
@@ -52,6 +52,17 @@ describe('save karier .fms — fixture sintetis', () => {
     expect(readPlayer(savePlayerRecord(back, 0)!).attrs.pace).toBe(20);
     expect(back.people[1]!.personality).toEqual([20, 20, 20, 20, 20, 20, 20, 20]);
     expect(readPlayer(savePlayerRecord(back, 1)!).attrs.pace).toBe(15);
+  });
+  it('tanggal lahir: hanya 4 byte, tanggal salah ditolak', () => {
+    const s = parseSaveFms(orig.slice(), SMALL);
+    const at = s.people[1]!.offset;
+    for (const iso of ['2008-02-29', '2009-12-31', '2010-01-01']) {
+      writeSaveBirthday(s, 1, iso);
+      const p = parseSaveFms(s.bytes.slice(), SMALL).people[1]!;
+      expect(dayYearToIso(p.dobDay, p.dobYear)).toBe(iso);
+    }
+    s.bytes.forEach((v, k) => { if (v !== orig[k]) expect(k >= at + 20 && k < at + 24).toBe(true); });
+    for (const bad of ['', '2009-02-29', '2009-13-01', '1700-01-01', 'abc']) expect(() => writeSaveBirthday(s, 1, bad)).toThrow();
   });
   it.skipIf(!pythonAvailable)('golden: sama dengan scripts/save/riset_save_fms.py', () => {
     checkGolden(orig, runPythonJson<Golden>('save_json.py', [fixture, 'kecil']), SMALL);
