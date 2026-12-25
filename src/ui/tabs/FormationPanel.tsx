@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { readChemistry, savePersonName, type SaveFms } from '../../core/formats/save/saveFms';
-import { canLink, findLineup, findRoles, findUserTactics, formationError, LINE_ORDER, readTactic, SIDE_ORDER, writeFormations } from '../../core/formats/save/tactics';
+import { canLink, findLineup, findRoles, findUserTactics, formationError, LINE_ORDER, positionLabel, positionSpot, readTactic, SIDE_ORDER, writeFormations } from '../../core/formats/save/tactics';
 import { Btn, errText, Msg } from '../common';
 
 type Shape = 'base' | 'attack' | 'defend';
@@ -40,14 +40,14 @@ function Pitch({ label, shown, ghost, lines, names, pick, onTap }: { label: stri
       })}
       {onTap && SPOTS.filter((p) => !shown.includes(p)).map((p) => {
         const [x, y] = xy(p);
-        return <circle key={p} role="button" aria-label={p} cx={x} cy={y} r="6" fill={pick === null ? '#ffffff08' : '#ffffff22'} stroke="#ffffff55" strokeWidth="0.3" onClick={() => onTap(p)} />;
+        return <circle key={p} role="button" aria-label={positionSpot(p)} cx={x} cy={y} r="6" fill={pick === null ? '#ffffff08' : '#ffffff22'} stroke="#ffffff55" strokeWidth="0.3" onClick={() => onTap(p)} />;
       })}
       {shown.map((p, i) => {
         const [x, y] = xy(p);
         return (
-          <g key={i} role={onTap ? 'button' : 'img'} aria-label={`${names[i]} ${p}`} onClick={() => onTap?.(p)}>
+          <g key={i} role={onTap ? 'button' : 'img'} aria-label={`${names[i]} ${positionSpot(p)}`} onClick={() => onTap?.(p)}>
             <circle cx={x} cy={y} r="5.5" fill={pick === i ? '#f59e0b' : ghost && p !== ghost[i] ? '#b45309' : '#0f766e'} stroke="#fff" strokeWidth="0.4" />
-            <text x={x} y={y + 1.1} textAnchor="middle" fontSize="3" fill="#fff">{p}</text>
+            <text x={x} y={y + 1.1} textAnchor="middle" fontSize="3" fill="#fff">{positionLabel(p)}</text>
             <text x={x} y={y + 8.8} textAnchor="middle" fontSize="3" fill="#fff">{names[i]}</text>
           </g>
         );
@@ -84,7 +84,7 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
   const forms: Record<Shape, string[]> = { base: main, attack: phaseOf('attack'), defend: phaseOf('defend') };
   const dirty = SHAPES.some((k) => draft[k]);
   const baseEditable = (found?.offset ?? -1) >= 0;
-  const surname = (i: number) => (!lineup ? main[i]! : lineup[i]! < 0 ? '(kosong)' : (savePersonName(save, lineup[i]!).split(' ').pop() ?? ''));
+  const surname = (i: number) => (!lineup ? positionLabel(main[i]!) : lineup[i]! < 0 ? '(kosong)' : (savePersonName(save, lineup[i]!).split(' ').pop() ?? ''));
   const slotOf = new Map(lineup?.map((p, i) => [p, i]) ?? []);
   const pairs = chem < 0 ? [] : readChemistry(save, chem).filter((p) => p.value >= YELLOW && slotOf.has(p.a) && slotOf.has(p.b));
   const linesOf = (f: string[]) => pairs.flatMap((p) => {
@@ -154,7 +154,7 @@ export function FormationPanel({ save, chem, club, national, onSaved }: { save: 
       </div>
       {!lineup && <p className="mt-1 text-xs text-slate-400">Susunan 11 pemain tidak ditemukan, jadi garis relasi tidak digambar.</p>}
       {(view !== 'base' || baseEditable) && <p className="mt-2 text-xs text-slate-400">{pick === null ? 'Ketuk pemain, lalu ketuk tempat barunya. Ketuk pemain lain untuk bertukar.' : `${names[pick.slot]} dipilih. Ketuk tempat barunya.`}</p>}
-      {view !== 'base' && <p className="mt-1 text-xs text-slate-500">Kuning = posisi di formasi dasar. Untuk menyerang: winger melebar di STL/STR, inside forward masuk di STCL/STCR. Pemain yang pindah dari posisi dasar memakai peran bawaan posisi barunya.</p>}
+      {view !== 'base' && <p className="mt-1 text-xs text-slate-500">Kuning = posisi di formasi dasar. Saat menyerang: supaya winger tetap melebar, taruh di ujung kiri/kanan baris paling depan; supaya inside forward masuk kotak penalti, taruh di sebelah kiri/kanan ST tengah. Pemain yang pindah dari posisi dasar memakai peran bawaan posisi barunya.</p>}
       <div className="mt-2 flex flex-wrap gap-2">
         <Btn onClick={() => { setDraft({}); setPick(null); setMsg(null); }} disabled={!dirty}>Batalkan</Btn>
         <Btn kind="primary" onClick={apply} disabled={!dirty || SHAPES.some((k) => formationError(forms[k]) !== null)}>Simpan formasi</Btn>

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-25 — Istilah posisi seperti di game
+- Editor formasi memakai label game (DC, DMC, MC, AMC, ST), bukan kode dalam (DCL, STCR).
+
 ## 2026-12-25 — Tanggal lahir bisa diedit
 - Save karier: tanggal lahir pemain bisa diubah (`writeSaveBirthday`). Penjelasan atribut bertanda * dan injury_proneness diperjelas. Kolom disusun berpasangan: tanggal lahir–nomor, CA–PA, kaki kiri–kanan, tinggi–berat. Editor formasi mengingatkan bahwa taktik klub dan timnas terpisah.
 

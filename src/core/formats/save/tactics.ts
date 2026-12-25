@@ -26,6 +26,10 @@ export const LINE_ORDER = ['ST', 'AM', 'M', 'DM', 'D'] as const;
 export const SIDE_ORDER = ['L', 'CL', 'C', 'CR', 'R'] as const;
 const CODE = new Map<string, number>([['GK', 1]]);
 for (const l of LINE_ORDER) for (const s of SIDE_ORDER) CODE.set(l + s, LINES[l]! | SIDES[s]!);
+/** Label posisi seperti di Tactics game: DCL/DC/DCR semuanya DC, penyerang tengah ST (log 126). */
+export const positionLabel = (p: string) => p.replace(/C[LR]$/, 'C').replace(/^STC$/, 'ST');
+/** Label ditambah sisinya, untuk membedakan dua posisi berlabel sama. */
+export const positionSpot = (p: string) => positionLabel(p) + (p.endsWith('CR') ? ' kanan' : p.endsWith('CL') ? ' kiri' : '');
 const NAME_OF = new Map([...CODE].map(([k, v]) => [v, k]));
 
 /** Posisi yang bisa tersambung garis relasi, dibaca dari 0x1839ab4 (gabungan dua arah, 97 pasangan). */

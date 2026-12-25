@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { findNationalSquads, parseSaveFms, savePersonName, type SaveFms } from '../src/core/formats/save/saveFms';
-import { canLink, findLineup, findRoles, findUserTactics, formationError, slotOrder, writeFormations, writePhases } from '../src/core/formats/save/tactics';
+import { canLink, findLineup, findRoles, findUserTactics, formationError, positionLabel, positionSpot, slotOrder, writeFormations, writePhases } from '../src/core/formats/save/tactics';
 import { pythonAvailable, runPythonJson, samplePath, sha256 } from './helpers';
 
 const F41221 = 'GK DR DL DCR DCL DMC MCR MCL AMR AML STC'.split(' ');
@@ -79,6 +79,10 @@ describe('taktik di save — data sintetis', () => {
       expect(dv.getUint32(lineup + k * 4, true)).toBe(500 + order[k]!);
       expect([b[roles + k * 3], b[100 + 1251 + k]]).toEqual([order[k], order[k]]);
     }
+  });
+  it('label posisi seperti di game', () => {
+    expect(F41221.map(positionLabel)).toEqual('GK DR DL DC DC DMC MC MC AMR AML ST'.split(' '));
+    expect(['STCR', 'STCL', 'STC', 'AMCL', 'STR'].map(positionSpot)).toEqual(['ST kanan', 'ST kiri', 'ST', 'AMC kiri', 'STR']);
   });
   it('formasi tidak sah ditolak', () => {
     const s = make();
