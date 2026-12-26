@@ -995,10 +995,13 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 148. **File dari APK terpasang diterima (26 Des): `sicomps.fmf` = v12 `e9ca6da8…` dan `db_archive_2707.fmf` = v16 `7e0a640f…`, sama persis dengan build kita. Liga reserve bertingkat dibuat lewat libgame (masuk v16); sicomps dan db tidak berubah.**
 - Pola negara lain (dari `comps.dbc`): Belanda punya Dutch U21 Premier/First Division dengan promosi, degradasi, dan playoff, tetapi aturannya bertanda versi 1 dan klubnya punya record sendiri (8 klub). Dari kode (`0x2aff2f0`): versi 2 = mobile saja, 3 = fmc, 4 = PC, 5 = fmc + mobile, 1 = PC + fmc, 6 = mati, kosong = semua. Jadi aturan Belanda LIKELY tidak dipakai di mobile. Korea dan Argentina memakai kompetisi reserve tanpa tanda versi, tetapi isinya mengikuti liga tim utama.
 - Kode (`setup_leagues`, `0x28229c0`): tiap musim tim reserve dikumpulkan, liga reserve lama dihapus, lalu dibuat lagi menurut tingkat liga tim utama.
-- v16: untuk Indonesia (U21/reserve) tingkat itu diganti tingkat reserve sendiri dari klasemen musim lalu. 3 teratas naik, 3 terbawah turun; Group 1 = 18 tim, Group 2 = 20, Group 3 = sisanya. Klub yang turun ke Liga 4 keluar; klub yang naik dari Liga 4 mulai di Group 3; tempat kosong diisi tim berikutnya. Musim pertama karier (belum ada klasemen) mengikuti kasta tim utama. Tim reserve tidak pernah masuk liga tim utama.
+- v16: untuk Indonesia (U21/reserve) tingkat itu diganti tingkat reserve sendiri dari klasemen musim lalu. 3 teratas naik, 3 terbawah turun; Group 1 = 18 tim, Group 2 = 20, Group 3 = sisanya. Musim pertama karier (belum ada klasemen) mengikuti kasta tim utama. Tim reserve tidak pernah masuk liga tim utama.
 - Karier lama: berlaku mulai pergantian musim berikutnya (LIKELY; aturan dan klasemen reserve ikut tersimpan di save).
 - Emulasi kode asli + tambahan: 12 musim acak, ukuran tetap 18/20/23, tepat 3 naik 3 turun, negara lain tidak berubah: 0 gagal. Belum diuji di game.
 - SHA-256 v16 final `b937822d…49f0`, 52.546.342 byte (menggantikan `fcacc782…` di poin 145). Dikirim sebagai satu zip.
+
+149. **Koreksi Bacad (26 Des): Liga 4 hanya punya tim, tidak ada liganya.** Dicek di `sicomps.fmf` v12: Liga Nusantara tidak punya aturan degradasi, dan Liga 4 hanya dirujuk Piala Indonesia dan `nation_idn_comps`. Jadi tidak ada klub yang turun ke atau naik dari Liga 4.
+- Liga reserve: 61 tim tetap (18/20/23), hanya bertukar tempat antar tiga grup. Kode v16 tidak perlu diubah; penanganan klub keluar/masuk hanya cadangan.
 
 ### Menunggu dari Bacad
 - Uji liga reserve (v16): sesudah ganti musim, bandingkan Indonesian Reserves Group 1–3 dengan klasemen akhir musim lalu (3 teratas naik, 3 terbawah turun).
