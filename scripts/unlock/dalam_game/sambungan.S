@@ -251,3 +251,8 @@ hook_reserve_level:
     mov w8, w0
     ldp x29, x30, [sp], #0x10
     ret
+
+.global hook_menu_rows              // 0x143033c: tinggi baris panel menu; panel di x19
+hook_menu_rows:
+    mov x2, x19
+    b menu_row_height

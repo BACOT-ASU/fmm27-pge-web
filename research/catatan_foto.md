@@ -130,3 +130,15 @@ Manajer: Bayu Hardian, Gresik United, Gold Badge, Indonesia. Kelompok title: Peo
 - f91736fb (profil Muhammad Yasir): Trainable Player Traits: Marks Opponent Tightly / Defensive / Basic; Dictates Tempo / Playing Style / Basic; Stops Play / Playing Style / Basic. Sama dengan nama di `staffTraits.ts`.
 - 9ca759a6 (profil Eriono): panah merah kecil ke bawah di Dribbling, Passing, Shooting, Tackling, Creativity, Movement.
 - fdd0a8d7 (IGE Eriono, Attributes): baris Relationships dengan nilai 90 dan 99, daftarnya panjang ke bawah.
+
+## Uji v16 (26 Des, karier Gresik United)
+- c83ae581 (Tactics - Formation, 17 Jun 2030): tombol Base biru, In Poss. dan Out of Poss. gelap; Bacad menandai jaraknya tidak sama.
+- 9519eb54 (IGE pemain, tab Relationships): judul Hari Yudo, nilai 20, All 20; petak rekan setim hitam dengan tulisan hampir hitam, hanya yang terpilih putih.
+- 8957ed24 (Settings Menu): Save Game, Settings, Match Settings, Narratives, Hall of Fame, Achievements, Scrapbook, Manual, Support & Legal, Exit Game terpotong di bawah.
+- f5403257 (Edit Staff Basuki): petak Player Traits - Advanced semuanya hitam, tidak ada tanda terpilih.
+- a3a2ed80 (Staff Profile Basuki, Assistant Manager): Reputation 3,5 bintang, formasi 4-2-3-1 DM, Attacking, Natural; trait Shoots With Power (Basic), Likes To Round Keeper (Basic), Hits Free Kicks With Power (Advanced).
+- f04bc730 (Reserves Group 1, 17 Jun 2030): 10 Bali United 47, 11 Java United 45, 12 PSM 40, 13 De Red 38, 14 Persik 36, 15 PSIM 35, 16 Barito 34, 17 Borneo 32, 18 Madura United 24.
+- 161d452f (Reserves Group 2, 19 laga): 1 Pesik 41, 2 PSIS 39, 3 Donggala United 37, 4 Persibangga 37, 5 Persijap 34, 6 Persis 33, 7 Isenmulang Kalteng 31, 8 Persela 31, 9 Persiba 26.
+- b06d8c4c (Season Review 2029/30): Super League Gresik United (runner-up Persib); Championship Persijap (Bhayangkara); Liga Nusantara kosong; Piala Indonesia Gresik United (PSS); Piala Liga Gresik United (Persebaya).
+- accd9dfc (Domestic Competitions, 20 Jun 2030): juara Reserves Group 1 Gresik United, Group 2 Pesik, Group 3 Persinga; Liga Nusantara "-".
+- 568670f2, 70b759c5, b5f7cede (Reserves Group 1 musim baru): Arema, Bali, Borneo, Dewa, Gresik, Java, Madura, Persebaya, Persela, Persib, Persija, Persijap, Persik, Persinab, Persita, PSIM, PSM, PSS.

@@ -1003,6 +1003,15 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 149. **Koreksi Bacad (26 Des): Liga 4 hanya punya tim, tidak ada liganya.** Dicek di `sicomps.fmf` v12: Liga Nusantara tidak punya aturan degradasi, dan Liga 4 hanya dirujuk Piala Indonesia dan `nation_idn_comps`. Jadi tidak ada klub yang turun ke atau naik dari Liga 4.
 - Liga reserve: 61 tim tetap (18/20/23), hanya bertukar tempat antar tiga grup. Kode v16 tidak perlu diubah; penanganan klub keluar/masuk hanya cadangan.
 
+150. **Uji v16 oleh Bacad (26 Des, 12 foto) dan perbaikannya di v17.** Zip terpasang dan tombol gelap, simbol, Match Settings, serta tab Relationships muncul. Lima masalah:
+- Jarak tombol Base/In/Out tidak sama dan terlalu jauh. Di foto celahnya 53 dan 67 piksel. v17: jarak sama, letak 10/20/30% tinggi lapangan.
+- Nama di Relationships gelap, dan trait pelatih tidak bertanda. Sebab (VERIFIED dari kode dan warna di foto): `0xbad088` mewarnai gambar yang sedang terpasang, jadi warnanya menumpuk. Petak `0xf44a30` sudah diwarnai game sekali, lalu kode kita mewarnainya lagi sampai hitam. v17 memasang gambar asli (`0xbb3ac0`) sebelum mewarnai. Judul trait diberi "(blue = can teach)".
+- Menu setelan terpotong. Sebab: dasar daftar 760 satuan, layar 720; menu asli 9 baris jadi tidak pernah terlihat. v17: dasar 716 dan tinggi baris 62 (dari 70) hanya untuk menu setelan.
+- Match Settings menutup game. Sebab: halaman `0x11d0de0` memanggil "apakah ini replay" (`0xb615a4`) 6 kali, v16 baru menjaga 3. Di luar pertandingan penampilnya kosong. v17 menjaga keenamnya. Uji lama tidak menggambar isi halaman, jadi lolos.
+- Liga reserve tidak naik-turun (Barito dan De Red keluar, Madura bertahan = masih ikut kasta tim utama). Sebab: aturan menulis jenis 2 (U21), tetapi di mobile `0x28209f0` mengubah semua jenis menjadi 0 (Reserves) dan mask menjadi 0x201. Kode v16 hanya menerima jenis 2, dan ujinya juga memakai 2. v17 menerima jenis 0.
+- Teramati di foto Season Review 2029/30: Liga Nusantara tidak punya juara ("-"). Belum diperiksa.
+151. **Permintaan Bacad (26 Des):** (a) Shape punya setelan terpisah untuk Base dan In/Out Possession; (b) team talk saat jeda babak bisa memarahi atau memuji lebih dari satu pemain.
+
 ### Menunggu dari Bacad
 - Uji liga reserve (v16): sesudah ganti musim, bandingkan Indonesian Reserves Group 1–3 dengan klasemen akhir musim lalu (3 teratas naik, 3 terbawah turun).
 - Uji libgame v16: tombol fase gelap, simbol Overlap + Cross, tab Relationships di IGE, petak trait pelatih, Options → Match Settings (buka, Confirm, X), Full Match (jalan utuh, halaman lain masih bisa dibuka, lama pertandingan).

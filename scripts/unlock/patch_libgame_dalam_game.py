@@ -21,6 +21,7 @@ BSS_START, BSS_MEMSZ = 0x32131A8, 0xA31D30
 INPUT_SHA = '7fad7f95'  # libgame v9
 
 GAME = {  # nama di kode C / sambungan → alamat
+    'g_row_height': 0xBC7A94, 'g_image_dir': 0x226B518, 'g_button_images': 0xBB3AC0,
     'g_sort_reserves': 0x2830550, 'g_nation_uid': 0xDC4CBC, 'g_team_uid': 0xDC3F5C, 'g_club': 0xDC4BA0, 'g_club_team': 0xDC740C,
     'g_division': 0xDC47DC, 'g_comp': 0xDC3DFC, 'g_stage': 0x23BA56C,
     'g_new': 0x30C26B0, 'g_text': 0x22B96E8, 'g_text_free': 0x226AFD4, 'g_font': 0xBCC208, 'g_label': 0xBC7518, 'g_columns': 0xBC2A4C,
@@ -49,6 +50,7 @@ GAME = {  # nama di kode C / sambungan → alamat
     'g_scale': 0x3213D18, 'g_match_prefs': 0x3BDE6F0, 'g_viewer': 0x321C868, 'g_screens': 0x36907D0, 'g_screen_now': 0x3320F18,
 }
 CALLS = {  # alamat bl → (fungsi asli, fungsi baru)
+    0x143033C: ('g_row_height', 'hook_menu_rows'),
     0x2823CA0: ('g_sort_reserves', 'hook_reserve_order'),
     0xF27D7C: ('g_ige_page', 'ige_new_page'), 0x109E8D0: ('g_columns', 'hook_ige_columns'), 0x109F78C: ('g_minus', 'hook_minus'),
     0x109F318: ('g_plus', 'hook_plus'), 0x109F5D0: ('g_confirm', 'ige_confirm'), 0x109ACF8: ('g_changed', 'ige_changed'),
@@ -70,12 +72,13 @@ CALLS = {  # alamat bl → (fungsi asli, fungsi baru)
     # Match Settings dari menu Options karier, dan pilihan Full Match
     0x13E6BF8: ('g_options_item', 'options_item'), 0x11D1B40: ('g_label', 'settings_label'), 0x11D1C00: ('g_match_option', 'settings_option'),
     0x11D2BB0: ('g_checkbox', 'settings_checkbox'), 0x11D0F1C: ('g_match_mode', 'settings_mode'), 0x11D287C: ('g_match_page', 'settings_done'),
-    **{at: ('g_replay', 'settings_replay') for at in (0x11D19DC, 0x11D1CC0, 0x11D27E0)}, 0x110E048: ('g_frames_left', 'frames_left'),
+    **{at: ('g_replay', 'settings_replay') for at in (0x11D19DC, 0x11D1CC0, 0x11D1F7C, 0x11D206C, 0x11D2334, 0x11D27E0)}, 0x110E048: ('g_frames_left', 'frames_left'),
     **{at: ('g_in_highlight', 'in_highlight') for at in (0xB64DB8, 0xEB16EC, 0xF46454, 0x10C8DE0, 0x10CDEE8, 0x110D870)},
 }
 WORDS = {  # halaman Attack: tiap tombol (0x100, 0x200, 0x300) mengganti pilihan lama; tombol yang sudah menyala dimatikan
     0x13860CC: (0xCA13010A, 0xAA13012A), 0x13860D0: (0xAA130129, 0xEB0A011F),
     0x13860D4: (0xEA13011F, 0x9A8A0133), 0x13860D8: (0x9A8A0133, 0xD503201F),
+    0x143029C: (0x52805F0A, 0x5280598A),  # dasar daftar menu 760 -> 716, layar tingginya 720
     0x109A2B4: (0x52800086, 0x528000A6),  # IGE pemain: lima tab
     0x1A7C6CC: (0x3829691F, 0xD503201F),  # pilihan highlight di luar 0/1 dibaca sebagai 0 tanpa ditimpa
 }

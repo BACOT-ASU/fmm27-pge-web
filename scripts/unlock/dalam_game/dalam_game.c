@@ -39,7 +39,12 @@ extern u64 g_ige_event(u8 *, void *, u64, u64); extern int g_trait_complex(u64);
 // ---------- tombol berwarna ----------
 enum { BLUE = 0xff5e9fe8u, DARK = 0xff2a2a2au, WHITE = 0xffffffffu, INK = 0xff101010u };
 static void refresh(u8 *b) { if (b[0x10] & 2) (*(void (**)(void *))(PTR(b, 0) + 0x10))(b); }
+extern void g_image_dir(str *, void *, int), g_button_images(u8 *, str *, void *, void *);
 static void paint(u8 *b, u32 fill, u32 text) {  // tombol bergaya tab_horizontal_recolour_selected
+    u8 *style = g_font(g_styles_got, "tab_horizontal_recolour_selected", 0);
+    if (style) {  // pewarnaan menumpuk pada gambar yang ada, jadi gambar aslinya dipasang lagi dulu (seperti di pembuat tombol 0xbb37e0)
+        str dir; g_image_dir(&dir, style, 0); g_button_images(b, &dir, style + 0xe8, style); g_text_free(&dir);
+    }
     g_recolour(b + 0x1d0, fill);
     if (*(u32 *)(b + 0xa8) != text) { refresh(b); *(u32 *)(b + 0xa8) = text; }
     refresh(b);
@@ -322,7 +327,7 @@ static int phase_tapped(u8 *event, u64 id) {  // kode balik 5 = gambar ulang pen
 // Dipanggil sesudah lapangan digambar penuh: tiga tombol di jalur hijau kiri. x, w = lapangan tanpa jalur; full = lebar dengan jalur.
 void phase_buttons(u8 *page, int x, int y, int w, int h, int full) {
     static const char NAME[3][13] = {"Base", "In Poss.", "Out of Poss."};
-    static const u8 TOP[3] = {10, 26, 44};
+    static const u8 TOP[3] = {10, 20, 30};
     int margin = (s16)g_margin(full), wide = margin;
     if (margin * 20 >= full) x -= margin; else wide = full / 9;  // layar tanpa jalur: di tepi kiri lapangan
     int pad = wide / 24 + 1, height = h * 8 / 100;
@@ -431,7 +436,7 @@ static int staff_block(u8 *page, void *table, void *font, int row, int from, int
 }
 static void trait_paint(u8 *b, int k) { paint(b, staff.mask >> TRAITS[k] & 1 ? BLUE : DARK, WHITE); }
 static int staff_traits(u8 *page, void *table, void *font, int row) {  // petak pilihan: biru = diajarkan; Basic dulu, lalu Advanced
-    static const char TITLE[2][25] = {"Player Traits - Basic", "Player Traits - Advanced"};
+    static const char TITLE[2][48] = {"Player Traits - Basic (blue = can teach)", "Player Traits - Advanced (blue = can teach)"};
     int n = columns_for(table, 150, 3, 5), width = to_units(*(s16 *)((u8 *)table + 0xc)) / n - 3;
     for (int hard = 0; hard < 2; hard++) {
         str s = 0; int col = 0;
@@ -589,6 +594,10 @@ void *settings_checkbox(void *table, int col, int row, str *text, void *style, v
     g_text_free(&s);
     return b;
 }
+void menu_row_height(void *table, int height, u8 *menu) {  // menu setelan punya sepuluh baris: dirapatkan supaya muat tanpa terpotong
+    extern void g_row_height(void *, int);
+    g_row_height(table, menu[0xcc] == 7 && height == 70 ? 62 : height);
+}
 static u64 open_settings(void) { void *page = g_new(0x678); g_match_settings(page, g_screens[0x460 / 8]); return 0xa; }
 void *options_item(void *table, u16 *row, void *handler, str *text, void *image, u64 index, u64 x) {
     void *item = g_options_item(table, row, handler, text, image, index, x);
@@ -600,9 +609,10 @@ void *options_item(void *table, u16 *row, void *handler, str *text, void *image,
 }
 
 // ---------- E. liga reserve Indonesia ----------
+// Aturan menulis jenis U21 (2), tetapi di mobile 0x28209f0 mengubah semuanya menjadi Reserves (0).
 // setup_leagues (0x28229c0) membuat ulang liga reserve tiap musim menurut kasta tim utama. Di sini kasta itu diganti tingkat reserve sendiri,
 // dihitung dari klasemen musim lalu yang masih ada saat daftar tim diurutkan.
-enum { INDONESIA = 113, U21 = 2, SWAP = 3, MAX_RESERVES = 200, MAX_LEAGUES = 8 };
+enum { INDONESIA = 113, RESERVES = 0, U21 = 2, SWAP = 3, MAX_RESERVES = 200, MAX_LEAGUES = 8 };
 static const u8 RESERVE_SIZE[2] = {18, 20};  // sisanya di tingkat 3
 extern void g_sort_reserves(u8 **, u8 **, u64, u64); extern int g_nation_uid(u8 *), g_team_uid(u8 *);
 extern void *g_club(u8 *), *g_club_team(void *, int, int, int, int), *g_division(void *); extern u8 *g_comp(void *), *g_stage(u8 *, void *);
@@ -620,8 +630,8 @@ void reserve_order(u8 **begin, u8 **end, u64 a, u64 b, u8 *rules, u64 type) {
     g_sort_reserves(begin, end, a, b);
     reserve_count = 0;
     u8 *nation = PTR(PTR(rules, 0x1f8), 0x18);
-    if ((u8)type != U21 || rules[0x23e] || !nation || g_nation_uid(nation) != INDONESIA) return;
-    u8 *parent = PTR(PTR(PTR(rules, 0x1f0), 0x40), U21 * 8);
+    if (((u8)type != RESERVES && (u8)type != U21) || !nation || g_nation_uid(nation) != INDONESIA) return;
+    u8 *parent = PTR(PTR(PTR(rules, 0x1f0), 0x40), (u8)type * 8);
     if (!parent) return;
     u8 **leagues = (u8 **)PTR(parent, 0xd8); long n = (u8 **)PTR(parent, 0xe0) - leagues;
     if (n < 2 || n > MAX_LEAGUES || end - begin > MAX_RESERVES) return;  // karier baru: ikut kasta tim utama
