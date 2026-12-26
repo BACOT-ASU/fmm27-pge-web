@@ -205,8 +205,21 @@ def merge_top(P, G):
             fx.append(e)
 
 
-# v16 (+1) … v19 (+4) sudah terpasang di HP Bacad → v20 memakai +5 agar versi selalu berbeda.
-XSVC_STEP = 5
+# v16 (+1) … v20 (+5) sudah terpasang di HP Bacad → v21 memakai +6 agar versi selalu berbeda.
+XSVC_STEP = 6
+
+
+def shift_deciding_stage(fs):
+    """Fase grup disisipkan sebagai stage 0, jadi penunjuk babak penentu di tingkat kompetisi ikut naik satu:
+    `sfal` sfar 2 `indx` (babak penentu juara) dan `Tp3t` `stag` (babak yang meloloskan klub promosi). Log 162."""
+    n = 0
+    for lst, key in (('sfal', 'indx'), ('Tp3t', 'stag')):
+        for it in get(fs, lst)[1]:
+            if lst == 'sfal' and get(it[1], 'sfar')[1][0] != 2:
+                continue
+            old = get(it[1], key)[1][0]
+            setf(it[1], key, u8(old + 1)); n += 1
+    assert n == 4, n
 
 
 def bump(d):
@@ -246,7 +259,7 @@ def apply(files, ori_files, grup_awal=None):
     setf(s1, 'indx', u8(1)); local_tems(s1, 0)
     setf(s2, 'indx', u8(2)); local_tems(s2, 0)
     setf(C['fields'], 'stgs', (0x0b, [(0x0a, s0), (0x0a, s1), (0x0a, s2)]))
-    merge_top(C, G)
+    merge_top(C, G); shift_deciding_stage(C['fields'])
     save(n2, C)
     rep['championship'] = 'grup 2 × 10 di induk; juara grup → Champions Playoff + promosi; peringkat 2 → Promotion Playoff; ' \
                           'peringkat 9 → Relegation Playoff; juru kunci degradasi'
@@ -268,7 +281,7 @@ def apply(files, ori_files, grup_awal=None):
             setf(it[1], 'stag', u8(2))
     setf(s2, 'indx', u8(2)); local_tems(s2, 1)
     setf(L['fields'], 'stgs', (0x0b, [(0x0a, s0), (0x0a, s1), (0x0a, s2)]))
-    merge_top(L, GB)
+    merge_top(L, GB); shift_deciding_stage(L['fields'])
     save(n3, L)
     rep['liga_nusantara'] = '3 grup (23 klub) di induk; 2 teratas tiap grup + 2 peringkat-3 terbaik → 8 besar (2 × 4); ' \
                             'final & perebutan tempat 3; 3 promosi'

@@ -67,3 +67,8 @@ Penerapan: `scripts/unify_idn_leagues_v2710.py` (Championship 2 × 10, Liga Nusa
 - **Liga senior biasa (`type 1`) dengan fase grup di stage 0** (bra_nat_third_1439, uru_second_1440, usa_mls_1443): `strq` kosong, `tems` = [{id 1}] tanpa comp, `ngps`, `grrl`, `gnty`, `gpdt`, `ngrt` = tim per grup. Pola `strq` → diri sendiri + `tems` dengan comp hanya di kompetisi spesial `type 4` (J1 2026) — dipakai v16/v17, liga tidak jalan (log 85).
 - **Grup tidak sama besar**: `ngrt` stage = grup terkecil, `gpdt` = [{gpid, ngrt ukuran grup, rank, sche[]}] (bra_nat_third_21_teams, inter_u20_africa_champ). Tanpa ini Liga Nusantara 23/3 tidak termuat (v18, log 87).
 - **Isi grup per tim (musim tertentu)**: `gptm` di stage = [{gpid, year, team {id 'team', Ttea (uid<<32)|uid, DBID}, UGGT True}] (comp_wc_world_cup_2026_1441). Hanya berlaku untuk tahun itu (tahun mulai game 2026); musim berikutnya mengikuti aturan grup biasa (log 89).
+
+## Penunjuk babak penentu di tingkat kompetisi (log 162)
+- `sfal` [{sfar 2, indx, sths}]: `indx` = nomor stage penentu juara (LIKELY, dari pola 125 berkas bawaan).
+- `Tp3t` [{id 35, stag, sbsn, CpTT}]: `stag` = nomor stage dengan babak gugur bernama `sbsn` (163 dari 167 kasus bawaan).
+- Kalau stage disisipkan atau dihapus, kedua penunjuk ini wajib ikut digeser.

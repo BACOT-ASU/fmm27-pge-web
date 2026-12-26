@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-26 — sicomps v13: juara Liga Nusantara dan Championship (belum diuji di game)
+- Penunjuk babak penentu juara ikut digeser ke babak final. Sebelumnya Liga Nusantara menunjuk 8 besar dan Championship menunjuk fase grup.
+- `scripts/patch_sicomps_babak_penentu.py` (baru), `unify_idn_leagues_v2710.py`.
+
 ## 2026-12-26 — libgame v17: Shape per fase, team talk banyak pemain, taktik langsung terbuka (belum diuji di game)
 - `patch_libgame_dalam_game.py`: Shape punya Base / In Possession / Out of Possession; team talk bisa memuji dan memarahi lebih dari satu pemain; bahasa bisa diganti di karier aktif.
 - Saat pertandingan, menu taktik, tombol mentality cepat, dan pergantian cepat langsung mem-pause dan terbuka tanpa menunggu bola mati.

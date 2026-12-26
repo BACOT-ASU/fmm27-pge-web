@@ -1023,9 +1023,17 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 158. **Menu taktik terbuka seketika saat pertandingan (v17, belum diuji di game).** Di halaman pertandingan (`0x10c7a0c`), taktik 0x1042, mentality cepat 0x1048, dan pergantian cepat 0x1091 hanya menyimpan permintaan (viewer +0x173a) dan status 6; halaman baru dibuka (`0x10c8760`) saat viewer +0x1716 = 1, yaitu di bola mati. v17 menyalakan tanda itu begitu tombol diketuk (kecuali jeda, selesai, replay, dan pertandingan tersimpan). Mesin memeriksa perintah di setiap langkah (`0x2c782ac`), jadi perubahan diterima di tengah bola hidup. Batasnya: mesin menghitung sampai 80 langkah (± 20 detik jam pertandingan) di depan gambar, jadi hasilnya bisa baru terlihat sesudah bagian itu lewat. Pergantian pemain di tengah bola hidup juga jalan saat itu juga.
 159. Tombol mentality cepat berlaku untuk semua fase sampai taktik disetel lagi di menu taktik (bit 84–87 titipan). Sesudah tiap perintah, v17 mengembalikan nilai fase yang sedang berjalan.
 160. **Paket v17 dikirim:** libgame `e3995ed5…d444f`, 52.551.290 B, berisi poin 150–159. Semua rangkaian uji emulasi lulus; belum diuji di game.
-161. Season Review 2029/30 menampilkan Liga Nusantara tanpa juara ("-"): belum diselidiki.
+161. Season Review 2029/30 menampilkan Liga Nusantara tanpa juara ("-"): lihat poin 162.
+
+162. **Penyebab juara Liga Nusantara kosong (26 Des).** Saat fase grup disatukan ke induk (build v16 db/sicomps v8), semua babak bergeser satu nomor, tetapi dua penunjuk di tingkat kompetisi tidak ikut: `sfal` sfar 2 `indx` (babak penentu juara) dan `Tp3t` `stag` (babak yang meloloskan klub promosi).
+- Liga Nusantara: menunjuk babak 8 besar (stage 1), padahal final di stage 2 → juara "-". Championship: menunjuk fase grup (stage 0), padahal Champions Playoff di stage 1 → juara yang tercatat LIKELY diambil dari klasemen grup, bukan pemenang final (juara Persijap di foto perlu diragukan).
+- Bukti di data: 163 dari 167 `Tp3t` id 35 bawaan menunjuk babak gugur; dari 125 `sfal` sfar 2 tanpa `comp` di luar liga kita, 85 menunjuk babak gugur dan hanya 1 menunjuk fase grup. Arti `sfal` disimpulkan dari pola data, belum dari kode game (LIKELY).
+- Perbaikan: `unify_idn_leagues_v2710.shift_deciding_stage` (untuk build baru) dan `scripts/patch_sicomps_babak_penentu.py` (langsung pada v12). Hanya dua berkas aturan dan dua baris versi di comps.txt berubah; berkas lain identik. sicomps v13 `b0155aa2…077a`, 51.835.595 B.
+- Karier lama memakai aturan yang ikut tersimpan (LIKELY, `docs/PASANG_v16.md`), jadi perbaikan ini untuk karier baru. Belum diuji di game.
+163. **Paket v18 dikirim:** libgame v17 (tidak berubah) + sicomps v13 dalam satu zip.
 
 ### Menunggu dari Bacad
+- Uji sicomps v13 (karier baru): akhir musim, Season Review menampilkan juara Liga Nusantara = pemenang final, dan juara Championship = pemenang Champions Playoff.
 - Uji v17: (1) jarak tombol fase, nama di Relationships, Match Settings, tanda trait; (2) Shape → tiga pilihan fase; (3) Game Options → Language → Confirm di karier aktif (simpan dulu); (4) saat bola hidup tekan menu taktik dan tombol cepat; (5) team talk jeda: puji/marahi beberapa pemain; (6) liga reserve sesudah ganti musim.
 - Uji liga reserve (v16): sesudah ganti musim, bandingkan Indonesian Reserves Group 1–3 dengan klasemen akhir musim lalu (3 teratas naik, 3 terbawah turun).
 - Uji libgame v16: tombol fase gelap, simbol Overlap + Cross, tab Relationships di IGE, petak trait pelatih, Options → Match Settings (buka, Confirm, X), Full Match (jalan utuh, halaman lain masih bisa dibuka, lama pertandingan).
