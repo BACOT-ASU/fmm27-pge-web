@@ -351,3 +351,9 @@ hook_shape_choice:
 hook_shape_label:
     add w2, w2, #1
     b g_label
+
+.global hook_quick_mentality        // 0x11af890: salinan taktik mesin ada di sp + 0x1088
+hook_quick_mentality:
+    add x1, sp, #1, lsl #12
+    add x1, x1, #0x88
+    b quick_mentality

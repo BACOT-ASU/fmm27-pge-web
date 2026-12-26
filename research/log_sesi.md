@@ -1020,7 +1020,13 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 156. **Ganti bahasa di dalam karier (v17, belum diuji di game).** Kuncinya hanya `0x12ec248` (tanda "karier dimuat"). CONFIRM memakai jalur yang sama dengan awal karier (`0x19e4a80` teks, `0x1a81e3c` nama), tanpa menutup karier.
 157. **Permintaan Bacad (26 Des):** saat pertandingan, membuka menu ubah taktik dan tombol cepat Counter/Attacking/Overload harus langsung mem-pause dan langsung berlaku; bawaan game menunggu bola mati.
 
+158. **Menu taktik terbuka seketika saat pertandingan (v17, belum diuji di game).** Di halaman pertandingan (`0x10c7a0c`), taktik 0x1042, mentality cepat 0x1048, dan pergantian cepat 0x1091 hanya menyimpan permintaan (viewer +0x173a) dan status 6; halaman baru dibuka (`0x10c8760`) saat viewer +0x1716 = 1, yaitu di bola mati. v17 menyalakan tanda itu begitu tombol diketuk (kecuali jeda, selesai, replay, dan pertandingan tersimpan). Mesin memeriksa perintah di setiap langkah (`0x2c782ac`), jadi perubahan diterima di tengah bola hidup. Batasnya: mesin menghitung sampai 80 langkah (± 20 detik jam pertandingan) di depan gambar, jadi hasilnya bisa baru terlihat sesudah bagian itu lewat. Pergantian pemain di tengah bola hidup juga jalan saat itu juga.
+159. Tombol mentality cepat berlaku untuk semua fase sampai taktik disetel lagi di menu taktik (bit 84–87 titipan). Sesudah tiap perintah, v17 mengembalikan nilai fase yang sedang berjalan.
+160. **Paket v17 dikirim:** libgame `e3995ed5…d444f`, 52.551.290 B, berisi poin 150–159. Semua rangkaian uji emulasi lulus; belum diuji di game.
+161. Season Review 2029/30 menampilkan Liga Nusantara tanpa juara ("-"): belum diselidiki.
+
 ### Menunggu dari Bacad
+- Uji v17: (1) jarak tombol fase, nama di Relationships, Match Settings, tanda trait; (2) Shape → tiga pilihan fase; (3) Game Options → Language → Confirm di karier aktif (simpan dulu); (4) saat bola hidup tekan menu taktik dan tombol cepat; (5) team talk jeda: puji/marahi beberapa pemain; (6) liga reserve sesudah ganti musim.
 - Uji liga reserve (v16): sesudah ganti musim, bandingkan Indonesian Reserves Group 1–3 dengan klasemen akhir musim lalu (3 teratas naik, 3 terbawah turun).
 - Uji libgame v16: tombol fase gelap, simbol Overlap + Cross, tab Relationships di IGE, petak trait pelatih, Options → Match Settings (buka, Confirm, X), Full Match (jalan utuh, halaman lain masih bisa dibuka, lama pertandingan).
 - Crossing (v15/v16): nyalakan Overlap + Cross, matikan Work Into Box, lalu lihat letak dan jumlah crossing di pertandingan.

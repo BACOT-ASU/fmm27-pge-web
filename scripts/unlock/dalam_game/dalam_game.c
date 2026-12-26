@@ -809,16 +809,50 @@ void shape_convert(u64 *out, u8 *tactic) {
     if (at == SHAPE_RECORDS) { at = shape_next; shape_next = (at + 1) % SHAPE_RECORDS; shapes[at] = r; }
     out[1] |= (u64)(SHAPE_MARK << 4 | (at + 1)) << 52;
 }
-void shape_take_phase(u8 *team) {  // dipanggil mesin tiap kali tim mendapat atau kehilangan bola
+static int shape_apply(u8 *team) {  // hasil: 1 kalau taktik sudah disiapkan ulang
     u8 *tactic = team + 0x1808; u64 *now = (u64 *)(tactic + 0xe0); u32 mark = now[1] >> 52;
-    if (mark >> 4 == SHAPE_MARK && mark & 15) {
-        shape_record *r = shapes + (mark & 15) - 1; int p = *(u32 *)(PTR(team, 0x288) + 0x728) ? DEFEND : ATTACK, changed = 0;
-        for (int i = 0; r->mental[0] && i < 2; i++) {
-            u64 mask = (r->v[0][i] ^ r->v[1][i]) | (r->v[0][i] ^ r->v[2][i]), want = (now[i] & ~mask) | (r->v[p][i] & mask);
-            changed |= want != now[i]; now[i] = want;
-        }
-        if (r->mental[0] && tactic[0x105] != r->mental[p]) { tactic[0x105] = r->mental[p]; changed = 1; }
-        if (changed) g_tactic_prepare(tactic);
+    if (mark >> 4 != SHAPE_MARK || !(mark & 15)) return 0;
+    shape_record *r = shapes + (mark & 15) - 1; int p = *(u32 *)(PTR(team, 0x288) + 0x728) ? DEFEND : ATTACK, changed = 0;
+    if (!r->mental[0]) return 0;  // catatan hilang (tidak terjadi dalam satu sesi)
+    int mental = now[1] >> 20 & 15; if (!mental) mental = r->mental[p];  // tombol mentality cepat berlaku untuk semua fase
+    for (int i = 0; i < 2; i++) {
+        u64 mask = (r->v[0][i] ^ r->v[1][i]) | (r->v[0][i] ^ r->v[2][i]), want = (now[i] & ~mask) | (r->v[p][i] & mask);
+        changed |= want != now[i]; now[i] = want;
     }
-    g_take_phase(team);
+    if (tactic[0x105] != mental) { tactic[0x105] = mental; changed = 1; }
+    if (changed) g_tactic_prepare(tactic);
+    return changed;
+}
+void shape_take_phase(u8 *team) { shape_apply(team); g_take_phase(team); }  // dipanggil mesin tiap kali tim mendapat atau kehilangan bola
+extern void g_commands(u8 *, void *, void *, void *, void *, int);
+void shape_commands(u8 *match, void *a, void *b, void *c, void *d, int e) {  // perintah taktik menyalin ulang nilai Base: kembalikan ke fase sekarang
+    u8 *teams[2]; u64 before[2][3];
+    for (int i = 0; i < 2; i++) {
+        u8 *side = PTR(match, 0x15370 + 8 * i), *team = teams[i] = side ? PTR(side, 0x640) : 0;
+        if (team) before[i][0] = *(u64 *)(team + 0x18e8), before[i][1] = *(u64 *)(team + 0x18f0), before[i][2] = team[0x190d];
+    }
+    g_commands(match, a, b, c, d, e);
+    for (int i = 0; i < 2; i++) {
+        u8 *team = teams[i]; if (!team) continue;
+        int fresh = before[i][0] != *(u64 *)(team + 0x18e8) || before[i][1] != *(u64 *)(team + 0x18f0) || before[i][2] != team[0x190d];
+        if (PTR(team, 0x288)) fresh &= !shape_apply(team);
+        if (fresh) g_tactic_prepare(team + 0x1808);  // supaya perintah langsung berlaku
+    }
+}
+int quick_mentality(u8 *mobile, u8 *snapshot) {  // halaman tombol cepat (Contain … Overload): snapshot = salinan taktik mesin yang akan dikirim
+    int m = g_mentality(mobile); u64 *two = (u64 *)(snapshot + 0xe8);
+    if (*two >> 56 == SHAPE_MARK) *two = (*two & ~0xf00000ull) | (u64)m << 20;
+    return m;
+}
+
+// ---------- H. Menu taktik saat pertandingan terbuka seketika ----------
+// Aslinya permintaan (taktik, tombol mentality, pergantian) disimpan dan baru dibuka saat bola mati (viewer +0x1716 = siap dibuka).
+extern void g_page_refresh(void *);
+void open_at_once(void *page) {
+    u8 *v = g_viewer, *match = v ? PTR(v, 0x16c0) : 0;
+    if (match && v[0x1739] == 6 && !(match[0x28] & 0x20) && !(match[0x154f0] & 4)) {
+        int phase = match[0x1555a];  // 1, 3, 9 = jeda atau selesai: biarkan jalur asli
+        if (phase != 1 && phase != 3 && phase != 9) v[0x1716] = 1;
+    }
+    g_page_refresh(page);
 }

@@ -78,5 +78,11 @@ Dari kode (VERIFIED), belum diuji di game:
 - Penampil +0x1760 = pemakai pindah dari lapangan saat highlight; Full Match tidak menghapus tanda ini supaya halaman lain tetap bisa dibuka.
 - Simbol di halaman Attack: `0x1386b60(halaman, x, y, &nama gambar)`, gambar di `/gui_images/icons/formation/overlays/`.
 
+## Shape per fase dan perintah taktik (log 155–159; emulasi, belum diuji di game)
+- Taktik mobile: A (+0x468) bit 12–18 mentality; B (+0x470) bit 17–19 width, 14–16 tempo, 0–2 creative freedom. Bit A 40–48 (In) dan 49–57 (Out) dipakai v17: mentality 3 bit, width 2, tempo 2, freedom 2; 0 = ikut Base.
+- Taktik mesin (tim +0x1808): instruksi +0xe0 (84 bit), mentality +0x105; `0x2f4204c` menghitung turunannya. Titipan v17 di u64 +0xe8: bit 52–63 nomor catatan, bit 20–23 mentality dari tombol cepat.
+- Perintah saat bertanding: daftar di match +0x147f0, dijalankan `0x2c782ac` pada langkah yang nomornya sama, di semua keadaan bola. Nama kelas: `TEAM_TACTIC_CREATOR_CHANGE`, `PLAYER_TACTICS_CREATOR_POSITION_CHANGE`, `SUBSTITUTION`, dan lainnya.
+- Menu tertunda di viewer: +0x1739 status (4 jalan, 6 menunggu), +0x173a jenis (0 taktik, 1 pergantian, 2 mentality), +0x1716 siap dibuka, +0x1762 tanda menunggu.
+
 ## Belum dibuat
 - Instruksi tim per fase dan instruksi selengkap PC: apakah mesin menerima semuanya dari versi mobile = UNKNOWN (pengubah instruksi `0xb6d638`).

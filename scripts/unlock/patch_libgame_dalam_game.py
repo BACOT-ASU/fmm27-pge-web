@@ -45,7 +45,7 @@ GAME = {  # nama di kode C / sambungan → alamat
     'g_replay': 0xB615A4, 'g_in_highlight': 0xB65F24, 'g_frames_left': 0xB66700, 'g_match_mode': 0x1A7C6B4,
     'g_team_talk': 0x19A9410, 'g_talk_apply': 0x19B0B2C, 'g_talk_row': 0xF4F1B8, 'g_text_item': 0xBD7618,
     'g_editing': 0x140562C, 'g_instructions_draw': 0x137FDA4, 'g_instructions_event': 0x1385A48, 'g_instructions': 0xB6D638,
-    'g_mentality': 0x15A3904, 'g_tactic_prepare': 0x2F4204C, 'g_take_phase': 0x2CE3A80,
+    'g_mentality': 0x15A3904, 'g_tactic_prepare': 0x2F4204C, 'g_take_phase': 0x2CE3A80, 'g_commands': 0x2C782AC, 'g_page_refresh': 0xF24B5C,
     # data: penunjuk di .got dan .rodata
     'g_styles_got': 0x31F9FB0, 'g_colour1_got': 0x31FA510, 'g_colour2_got': 0x31FA380, 'g_no_sound_got': 0x31FA9D0,
     'g_font_left': 0x5A4818, 'g_ige_widths': 0x64CC98,
@@ -61,6 +61,8 @@ CALLS = {  # alamat bl → (fungsi asli, fungsi baru)
         0x1381808, 0x1381840, 0x13819AC, 0x13819E4, 0x1381AA0, 0x1381AD8, 0x1381B94, 0x1381BCC)},
     **{at: ('g_label', 'hook_shape_label') for at in (0x1380A34, 0x13811D8, 0x1381564, 0x13818F0)},
     0xB6EBCC: ('g_instructions', 'shape_convert'), **{at: ('g_take_phase', 'shape_take_phase') for at in (0x2EA55E4, 0x2EA562C, 0x2EB33F8)},
+    **{at: ('g_commands', 'shape_commands') for at in (0x2EA7B48, 0x2EA99E8, 0x2EAB7EC, 0x2EABBD8, 0x2EAC04C)},
+    0x11AF890: ('g_mentality', 'hook_quick_mentality'), 0x10C7C80: ('g_page_refresh', 'open_at_once'),
     # team talk: puji/marahi lebih dari satu pemain
     0x19A12A4: ('g_talk_apply', 'hook_talk_tone'), 0x1395FA8: ('g_talk_row', 'hook_talk_row'), 0x1108AC8: ('g_talk_row', 'hook_talk_card'),
     0x1394E58: ('g_text_item', 'hook_talk_hint'), 0x110886C: ('g_button', 'hook_talk_count'),

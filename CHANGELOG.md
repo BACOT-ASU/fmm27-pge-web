@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 — libgame v17: Shape per fase, team talk banyak pemain, taktik langsung terbuka (belum diuji di game)
+- `patch_libgame_dalam_game.py`: Shape punya Base / In Possession / Out of Possession; team talk bisa memuji dan memarahi lebih dari satu pemain; bahasa bisa diganti di karier aktif.
+- Saat pertandingan, menu taktik, tombol mentality cepat, dan pergantian cepat langsung mem-pause dan terbuka tanpa menunggu bola mati.
+- Perbaikan v16: jarak tombol fase, nama di Relationships, crash Match Settings, tanda trait pelatih, promosi/degradasi liga reserve.
+
 ## 2026-12-26 — libgame v16: tab Relationships, petak trait, Match Settings, Full Match (belum diuji di game)
 - `patch_libgame_dalam_game.py`: tombol fase berdasar gelap; simbol Overlap + Cross di lapangan; relasi 0–20 di tab IGE sendiri; Edit Staff dua kolom dengan petak trait Basic / Advanced.
 - Menu Options karier punya Match Settings, dan Highlights punya pilihan Full Match.
