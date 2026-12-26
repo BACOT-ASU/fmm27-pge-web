@@ -46,6 +46,7 @@ GAME = {  # nama di kode C / sambungan → alamat
     'g_team_talk': 0x19A9410, 'g_talk_apply': 0x19B0B2C, 'g_talk_row': 0xF4F1B8, 'g_text_item': 0xBD7618,
     'g_editing': 0x140562C, 'g_instructions_draw': 0x137FDA4, 'g_instructions_event': 0x1385A48, 'g_instructions': 0xB6D638,
     'g_mentality': 0x15A3904, 'g_tactic_prepare': 0x2F4204C, 'g_take_phase': 0x2CE3A80, 'g_commands': 0x2C782AC, 'g_page_refresh': 0xF24B5C,
+    'g_language': 0x19E46EC, 'g_load_names': 0x1A81E3C, 'g_drop_world': 0x144D12C, 'g_load_world': 0x144CE04, 'g_club_names': 0x19F376C, 'g_rules_mode': 0xB4DB14,
     # data: penunjuk di .got dan .rodata
     'g_styles_got': 0x31F9FB0, 'g_colour1_got': 0x31FA510, 'g_colour2_got': 0x31FA380, 'g_no_sound_got': 0x31FA9D0,
     'g_font_left': 0x5A4818, 'g_ige_widths': 0x64CC98,
@@ -53,6 +54,9 @@ GAME = {  # nama di kode C / sambungan → alamat
     'g_scale': 0x3213D18, 'g_match_prefs': 0x3BDE6F0, 'g_viewer': 0x321C868, 'g_screens': 0x36907D0, 'g_screen_now': 0x3320F18,
 }
 CALLS = {  # alamat bl → (fungsi asli, fungsi baru)
+    # ganti bahasa di tengah karier, gender nama klub tambahan, babak penentu juara di karier lama
+    0x146B714: ('g_load_names', 'language_names'), 0x146B724: ('g_drop_world', 'language_drop'), 0x146B72C: ('g_load_world', 'language_reload'),
+    0x1A09EA8: ('g_club_names', 'club_names'), 0x2379B34: ('g_rules_mode', 'hook_rules'),
     # Shape per fase: baris pilihan fase paling atas, isi tabel turun satu baris; mesin mengganti instruksi saat bola berpindah
     0x13809D0: ('g_columns', 'hook_shape_first'),
     **{at: ('g_choice', 'hook_shape_choice') for at in (
@@ -99,7 +103,7 @@ WORDS = {  # halaman Attack: tiap tombol (0x100, 0x200, 0x300) mengganti pilihan
     0x109A2B4: (0x52800086, 0x528000A6),  # IGE pemain: lima tab
     0x1A7C6CC: (0x3829691F, 0xD503201F),  # pilihan highlight di luar 0/1 dibaca sebagai 0 tanpa ditimpa
 }
-JUMPS = {0x1599F0C: (0x12001C28, 'hook_position'), 0x1395804: (0xAA0003F4, 'hook_talk_pick')}  # alamat → (instruksi asli, fungsi baru)
+JUMPS = {0x1599F0C: (0x12001C28, 'hook_position'), 0x1395804: (0xAA0003F4, 'hook_talk_pick'), 0xB83710: (0x39401409, 'staff_level')}  # alamat → (instruksi asli, fungsi baru)
 LINKS = {0x2825338: (0x39530408, 'hook_reserve_level')}  # seperti JUMPS, tetapi bl
 TABLE = {  # entri relokasi vtable halaman Tactics, Squad, dan IGE staf: letak di file → (letak vtable, fungsi asli, fungsi baru)
     0x1B62A8: (0x3116E08, 'g_tactics_draw', 'hook_tactics_draw'), 0x1B6308: (0x3116E28, 'g_tactics_event', 'tactics_event'),

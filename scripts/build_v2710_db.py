@@ -374,7 +374,14 @@ def build(ori_path, b7b_path, out_dir, modder_db=None, verbose=True):
         rA, _, _ = recs(bA)
         _, endB, nB = recs(bB)
         assert nB == n_old, (name, nB, n_old)
-        add = b''.join(rA[u] for u in clone_uids)
+        def neutral(rec):  # penanda gender nama: klub bawaan 0 di bahasa selain Inggris, klon dari APK lama 255 (log 164)
+            rec = bytearray(rec); p = 4
+            for ff in (1, 1, 0, 0):
+                p += 4 + struct.unpack_from('<I', rec, p)[0] + (1 if ff else 0)
+                if ff and rec[p - 1] == 255:
+                    rec[p - 1] = 0
+            return bytes(rec)
+        add = b''.join(rA[u] if name.startswith('eng') else neutral(rA[u]) for u in clone_uids)
         lng_out[name] = bB[:8] + struct.pack('<I', nB + len(clone_uids)) + bB[12:endB] + add + bB[endB:]
         assert struct.unpack_from('<I', lng_out[name], 8)[0] == len(C2)
 

@@ -357,3 +357,12 @@ hook_quick_mentality:
     add x1, sp, #1, lsl #12
     add x1, x1, #0x88
     b quick_mentality
+
+.global hook_rules                  // 0x2379b34: awal pembacaan aturan; kompetisi di x19
+hook_rules:
+    stp x29, x30, [sp, #-0x10]!
+    mov x29, sp
+    mov x0, x19
+    bl fix_rules
+    ldp x29, x30, [sp], #0x10
+    b g_rules_mode

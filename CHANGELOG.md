@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26 — libgame v18: crash sebelum pertandingan, ganti bahasa di karier, juara di karier lama (belum diuji di game)
+- Shape per fase tidak lagi membaca taktik kosong (sebab crash v17 sebelum susunan pemain tampil).
+- Ganti bahasa di karier aktif tidak lagi membuang dunia permainan.
+- Penunjuk babak juara Championship dan Liga Nusantara dibetulkan saat save dibaca.
+- Reputasi staf 10000 = 5 bintang. Semua teks tambahan tersedia dalam bahasa Indonesia dan Inggris.
+
 ## 2026-12-26 — sicomps v13: juara Liga Nusantara dan Championship (belum diuji di game)
 - Penunjuk babak penentu juara ikut digeser ke babak final. Sebelumnya Liga Nusantara menunjuk 8 besar dan Championship menunjuk fase grup.
 - `scripts/patch_sicomps_babak_penentu.py` (baru), `unify_idn_leagues_v2710.py`.

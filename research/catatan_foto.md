@@ -143,3 +143,6 @@ Manajer: Bayu Hardian, Gresik United, Gold Badge, Indonesia. Kelompok title: Peo
 - accd9dfc (Domestic Competitions, 20 Jun 2030): juara Reserves Group 1 Gresik United, Group 2 Pesik, Group 3 Persinga; Liga Nusantara "-".
 - 568670f2, 70b759c5, b5f7cede (Reserves Group 1 musim baru): Arema, Bali, Borneo, Dewa, Gresik, Java, Madura, Persebaya, Persela, Persib, Persija, Persijap, Persik, Persinab, Persita, PSIM, PSM, PSS.
 - b5e5f625 (Settings - Game di dalam karier, 17 Jun 2030): Language "English" abu-abu/terkunci; Currency UK Pound Sterling, Wage Weekly, Automatic Weekly Save, Display Attribute changes, Display Post Match Training menyala, Player Attribute Highlighting Recommended Role, Team Talks Enabled. Tab: Game, User Interface, Accessibility, Unlockables.
+
+## Uji v17 (26 Des, karier Gresik United, bahasa Indonesia)
+- 93c59dd1 (Staff Profile Nova Arianto, asisten, 17 Jun 2030; popup "Edit Detail Staf"): Tanggal Lahir 16/12/1981, Kewarganegaraan Indonesia, Gaya Melatih Pemain Muda, Lencana Kepelatihan Emas, Ketangkasan Natural, Current Ability 64, Potential Ability 70, Reputation 10000 (tampil 4 bintang). Label tambahan kita masih Inggris; judul popup hitam di atas gelap. Tombol Batal/Konfirmasi; di belakangnya Tawarkan Pekerjaan, Ikuti Ujian Kepelatihan, Pecat Asisten, Demosi, Edit.
