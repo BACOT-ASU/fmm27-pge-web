@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 — libgame v19: Confirm Match Settings, timer tambahan waktu, Shape dua fase (belum diuji di game)
+- Confirm di Match Settings tidak lagi crash di karier.
+- Timer tambahan waktu di tampilan Piala Dunia terus maju melewati 1 menit (bug bawaan game).
+- Shape hanya punya In Possession dan Out of Possession.
+
 ## 2026-12-26 — libgame v18: crash sebelum pertandingan, ganti bahasa di karier, juara di karier lama (belum diuji di game)
 - Shape per fase tidak lagi membaca taktik kosong (sebab crash v17 sebelum susunan pemain tampil).
 - Ganti bahasa di karier aktif tidak lagi membuang dunia permainan.

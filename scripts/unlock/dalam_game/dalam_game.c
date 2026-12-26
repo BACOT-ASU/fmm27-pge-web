@@ -588,6 +588,12 @@ u64 frames_left(u8 *viewer) { return full_match(viewer) ? 0 : g_frames_left(view
 int settings_mode(void) { int m = g_match_prefs[MODE]; return m <= FULL_MATCH ? m : 0; }
 int settings_replay(void) { return g_viewer ? g_replay() : 0; }  // dari menu karier tidak ada pertandingan
 void settings_done(void *page, int flag) { if (g_viewer) g_match_page(page, flag); else g_close_page(g_screen_now); }
+extern u64 **g_match_info(void *); extern void *g_session(void), g_settings_report(void);
+void settings_report(void) {  // Confirm mencatat id pertandingan; di karier penunjuknya kosong dan game crash (log 169)
+    if (!g_viewer) return;
+    u64 **info = g_match_info(g_session());
+    if (info && info[0]) g_settings_report();
+}
 void *settings_label(void *table, int col, int row, str *s, void *font) {  // baris Highlights: empat kolom supaya muat tiga pilihan
     static const u16 FOUR[4] = {50, 40, 40, 40};
     g_columns(table, 4, FOUR); return g_label(table, col, row, s, font);
@@ -733,9 +739,10 @@ void talk_count(str *text, u64 id) {  // tombol di halaman team talk; id 0x3ed/0
     if ((id == 0x3ed || kind) && talks[kind].count > 1) { g_append(text, " (", -1); append_number(text, talks[kind].count); g_append(text, ")", -1); }
 }
 
-// ---------- G. Shape per fase: Base, In Possession, Out of Possession ----------
+// ---------- G. Shape per fase: In Possession dan Out of Possession ----------
 // Instruksi tim taktik mobile: u64 A di +0x468 dan B di +0x470. Halaman Shape memakai empat kelompok pilihan tunggal.
-// Pilihan per fase disimpan di bit A yang tidak dipakai game: 40–48 = In, 49–57 = Out; tiap kelompok 0 = ikut Base, selain itu nomor pilihan + 1.
+// Pilihan per fase disimpan di bit A yang tidak dipakai game: 40–48 = In, 49–57 = Out; tiap kelompok 0 = ikut dasar, selain itu nomor pilihan + 1.
+// Sejak v19 halaman hanya punya dua fase: pilihan In ditulis ke instruksi dasar (kode In dikosongkan), pilihan Out ke bit Out.
 enum { SHAPE_BUTTON = 0x6b10, SHAPE_TAB = 0x1050, SHAPE_BITS = 9, SHAPE_AT = 40 };
 static const struct { u8 word, bit, count, bits; u16 id; } SHAPE[4] = {{0, 12, 7, 3, 0x3e9}, {1, 17, 3, 2, 0x3f5}, {1, 14, 3, 2, 0x3f4}, {1, 0, 3, 2, 0x3f6}};
 static u8 shape_phase, shape_keep; static void *shape_page;
@@ -765,34 +772,37 @@ static u64 shape_store(const u64 *base, int p, const u64 *now) {  // A dasar den
 static u64 *shape_words(void) { u8 *t = PTR(g_editing(), 0x50); return t ? (u64 *)(t + 0x7b8) : 0; }
 
 u64 shape_draw(u8 *page, void *a, u64 b, u64 c) {
-    if (page != shape_page || *(u32 *)(page + 8) != SHAPE_TAB) { shape_page = page; if (!shape_keep) shape_phase = BASE; }
+    if (page != shape_page || *(u32 *)(page + 8) != SHAPE_TAB) { shape_page = page; if (!shape_keep) shape_phase = ATTACK; }
     shape_keep = 0;
     u64 *words = shape_words(), base[2], now[2];
-    if (!words || !shape_phase) return g_instructions_draw(page, a, b, c);
+    if (!words || *(u32 *)(page + 8) != SHAPE_TAB) return g_instructions_draw(page, a, b, c);
     base[0] = words[0]; base[1] = words[1]; shape_with(base, shape_phase, now); words[0] = now[0]; words[1] = now[1];
     u64 result = g_instructions_draw(page, a, b, c);
     words[0] = base[0]; words[1] = base[1];
     return result;
 }
 u64 shape_event(u8 *page, u8 *event, u64 id, u64 value) {
-    u64 which = *(u64 *)(event + 0x70) - SHAPE_BUTTON, base[2], now[2];
-    if (id == 0x134 && which <= DEFEND) { shape_phase = which; shape_keep = 1; return 5; }
+    u64 which = *(u64 *)(event + 0x70) - SHAPE_BUTTON, base[2], in[2], out[2];
+    if (id == 0x134 && (which == ATTACK || which == DEFEND)) { shape_phase = which; shape_keep = 1; return 5; }
     u64 *words = shape_words(); int mine = 0;
     for (int i = 0; i < 4; i++) mine |= id == SHAPE[i].id;
-    if (!mine || !shape_phase || !words || *(u32 *)(page + 8) != SHAPE_TAB) return g_instructions_event(page, event, id, value);
-    base[0] = words[0]; base[1] = words[1]; shape_with(base, shape_phase, now); words[0] = now[0]; words[1] = now[1];
+    if (!mine || !words || *(u32 *)(page + 8) != SHAPE_TAB) return g_instructions_event(page, event, id, value);
+    if (shape_phase != DEFEND) shape_phase = ATTACK;
+    base[0] = words[0]; base[1] = words[1]; shape_with(base, ATTACK, in); shape_with(base, DEFEND, out);
+    u64 *edit = shape_phase == DEFEND ? out : in; words[0] = edit[0]; words[1] = edit[1];
     u64 result = g_instructions_event(page, event, id, value);
-    now[0] = words[0]; now[1] = words[1]; words[0] = shape_store(base, shape_phase, now); words[1] = base[1];
+    edit[0] = words[0]; edit[1] = words[1];  // fase yang lain tetap seperti sebelumnya
+    in[0] &= (1ull << SHAPE_AT) - 1; words[0] = shape_store(in, DEFEND, out); words[1] = in[1];
     shape_keep = 1;
     return result;
 }
-void shape_first(u8 *table, int count, void *widths, u8 *page) {  // baris paling atas tabel Shape: tiga pilihan fase, lalu judul Team Mentality seperti asli
-    static const char NAME[2][3][18] = {{"Base", "In Possession", "Out of Possession"}, {"Dasar", "Menguasai Bola", "Tanpa Bola"}}; static const u16 even[3] = {1, 1, 1};
-    int width = to_units(*(s16 *)(table + 0xc)) / 3;
-    g_row_height(table, *(u16 *)(page + 0x680)); g_columns(table, 3, (void *)even);
-    for (int i = 0; i < 3; i++) {
-        str label = 0; g_text(&label, NAME[indonesian()][i], -1); int on = i == shape_phase;
-        g_choice(page, table, i, 0, &label, on ? 0 : 0x134, on ? 0 : SHAPE_BUTTON + i, i == 0 ? 0 : i == 2 ? 2 : 1, on, width, 0, PTR(page, 0x648));
+void shape_first(u8 *table, int count, void *widths, u8 *page) {  // baris paling atas tabel Shape: dua pilihan fase, lalu judul Team Mentality seperti asli
+    static const char NAME[2][2][18] = {{"In Possession", "Out of Possession"}, {"Menguasai Bola", "Tanpa Bola"}}; static const u16 even[2] = {1, 1};
+    int width = to_units(*(s16 *)(table + 0xc)) / 2;
+    g_row_height(table, *(u16 *)(page + 0x680)); g_columns(table, 2, (void *)even);
+    for (int i = 0; i < 2; i++) {
+        str label = 0; g_text(&label, NAME[indonesian()][i], -1); int on = i + ATTACK == shape_phase;
+        g_choice(page, table, i, 0, &label, on ? 0 : 0x134, on ? 0 : SHAPE_BUTTON + ATTACK + i, i * 2, on, width, 0, PTR(page, 0x648));
         g_text_free(&label);
     }
     g_row_height(table, *(u16 *)(page + 0x682)); g_columns(table, count, widths);

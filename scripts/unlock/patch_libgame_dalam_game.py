@@ -46,7 +46,7 @@ GAME = {  # nama di kode C / sambungan → alamat
     'g_team_talk': 0x19A9410, 'g_talk_apply': 0x19B0B2C, 'g_talk_row': 0xF4F1B8, 'g_text_item': 0xBD7618,
     'g_editing': 0x140562C, 'g_instructions_draw': 0x137FDA4, 'g_instructions_event': 0x1385A48, 'g_instructions': 0xB6D638,
     'g_mentality': 0x15A3904, 'g_tactic_prepare': 0x2F4204C, 'g_take_phase': 0x2CE3A80, 'g_commands': 0x2C782AC, 'g_page_refresh': 0xF24B5C,
-    'g_language': 0x19E46EC, 'g_load_names': 0x1A81E3C, 'g_drop_world': 0x144D12C, 'g_load_world': 0x144CE04, 'g_club_names': 0x19F376C, 'g_rules_mode': 0xB4DB14,
+    'g_language': 0x19E46EC, 'g_load_names': 0x1A81E3C, 'g_drop_world': 0x144D12C, 'g_load_world': 0x144CE04, 'g_club_names': 0x19F376C, 'g_rules_mode': 0xB4DB14, 'g_match_info': 0x1406300, 'g_session': 0x140562C, 'g_settings_report': 0x1454914,
     # data: penunjuk di .got dan .rodata
     'g_styles_got': 0x31F9FB0, 'g_colour1_got': 0x31FA510, 'g_colour2_got': 0x31FA380, 'g_no_sound_got': 0x31FA9D0,
     'g_font_left': 0x5A4818, 'g_ige_widths': 0x64CC98,
@@ -91,7 +91,7 @@ CALLS = {  # alamat bl → (fungsi asli, fungsi baru)
     **{at: ('g_option_value', 'hook_option_value') for at in (0x2DB1E30, 0x2DB2914, 0x2DB4A8C)},
     # Match Settings dari menu Options karier, dan pilihan Full Match
     0x13E6BF8: ('g_options_item', 'options_item'), 0x11D1B40: ('g_label', 'settings_label'), 0x11D1C00: ('g_match_option', 'settings_option'),
-    0x11D2BB0: ('g_checkbox', 'settings_checkbox'), 0x11D0F1C: ('g_match_mode', 'settings_mode'), 0x11D287C: ('g_match_page', 'settings_done'),
+    0x11D2BB0: ('g_checkbox', 'settings_checkbox'), 0x11D0F1C: ('g_match_mode', 'settings_mode'), 0x11D287C: ('g_match_page', 'settings_done'), 0x11D2880: ('g_settings_report', 'settings_report'),
     **{at: ('g_replay', 'settings_replay') for at in (0x11D19DC, 0x11D1CC0, 0x11D1F7C, 0x11D206C, 0x11D2334, 0x11D27E0)}, 0x110E048: ('g_frames_left', 'frames_left'),
     **{at: ('g_in_highlight', 'in_highlight') for at in (0xB64DB8, 0xEB16EC, 0xF46454, 0x10C8DE0, 0x10CDEE8, 0x110D870)},
 }
@@ -102,6 +102,7 @@ WORDS = {  # halaman Attack: tiap tombol (0x100, 0x200, 0x300) mengganti pilihan
     0x12EC248: (0x34000068, 0x14000003),  # Settings: Language tidak dikunci saat karier aktif
     0x109A2B4: (0x52800086, 0x528000A6),  # IGE pemain: lima tab
     0x1A7C6CC: (0x3829691F, 0xD503201F),  # pilihan highlight di luar 0/1 dibaca sebagai 0 tanpa ditimpa
+    0x142D120: (0x9A881508, 0x91000508),  # tampilan Piala Dunia: menit timer tambahan waktu dari jam berjalan, bukan dari batas babak (45/90)
 }
 JUMPS = {0x1599F0C: (0x12001C28, 'hook_position'), 0x1395804: (0xAA0003F4, 'hook_talk_pick'), 0xB83710: (0x39401409, 'staff_level')}  # alamat → (instruksi asli, fungsi baru)
 LINKS = {0x2825338: (0x39530408, 'hook_reserve_level')}  # seperti JUMPS, tetapi bl

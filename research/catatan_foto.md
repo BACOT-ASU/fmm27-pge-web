@@ -146,3 +146,9 @@ Manajer: Bayu Hardian, Gresik United, Gold Badge, Indonesia. Kelompok title: Peo
 
 ## Uji v17 (26 Des, karier Gresik United, bahasa Indonesia)
 - 93c59dd1 (Staff Profile Nova Arianto, asisten, 17 Jun 2030; popup "Edit Detail Staf"): Tanggal Lahir 16/12/1981, Kewarganegaraan Indonesia, Gaya Melatih Pemain Muda, Lencana Kepelatihan Emas, Ketangkasan Natural, Current Ability 64, Potential Ability 70, Reputation 10000 (tampil 4 bintang). Label tambahan kita masih Inggris; judul popup hitam di atas gelap. Tombol Batal/Konfirmasi; di belakangnya Tawarkan Pekerjaan, Ikuti Ujian Kepelatihan, Pecat Asisten, Demosi, Edit.
+
+## Uji paket v19 (26 Des, karier Gresik United, bahasa Indonesia)
+- c67a751c (Kompetisi Domestik Indonesia, 17 Jun 2030): BRI Super League Gresik United; Pegadaian Championship Persijap; Liga Nusantara "-"; Piala Indonesia Gresik United; Piala Liga Indonesia Gresik United (tulisan merah); Reserves Group 1 Gresik United Reserves, Group 2 Pesik Reserves, Group 3 Persinga Reserves.
+- 74510379 (Ulasan Musim 2029/30, Pemenang Trofi, 19 Jun 2030; juara/runner-up): Super League Gresik United/Persib; Championship Persijap/Bhayangkara; Liga Nusantara "-"; Piala Indonesia Gresik United/PSS; Piala Liga Gresik United/Persebaya; Premier League (merah) Arsenal/Chelsea; Sky Bet Championship Burnley/Stoke; League One Portsmouth/Swansea; League Two Crewe/Wycombe; National Barrow/Hartlepool; North Forest Green/Oxford City; South Ebbsfleet United/Worthing.
+- 31db236e, af7aba0d (Kompetisi Domestik, 20 Jun 2030): sama seperti foto pertama, Liga Nusantara tetap "-".
+- ec728915 (Piala Dunia, IDN 0–1 ITA): jam 90:00, timer kecil 0:21 +5, sepak pojok Inácio (out-swinging), pergantian 4/5, Overload.
