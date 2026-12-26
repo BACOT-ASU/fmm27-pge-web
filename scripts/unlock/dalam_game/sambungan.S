@@ -336,3 +336,18 @@ hook_talk_count:
     ldp x6, x7, [sp, #0x40]
     ldp x29, x30, [sp], #0x50
     b g_button
+
+.global hook_shape_first            // 0x13809d0: baris pertama tabel Shape; halaman di x19
+hook_shape_first:
+    mov x3, x19
+    b shape_first
+
+.global hook_shape_choice           // pilihan di tabel Shape: satu baris lebih ke bawah
+hook_shape_choice:
+    add w3, w3, #1
+    b g_choice
+
+.global hook_shape_label            // judul kelompok di tabel Shape: satu baris lebih ke bawah
+hook_shape_label:
+    add w2, w2, #1
+    b g_label

@@ -721,3 +721,104 @@ void talk_count(str *text, u64 id) {  // tombol di halaman team talk; id 0x3ed/0
     int kind = id == 0x3ee; talk_sync(g_team_talk(), kind);
     if ((id == 0x3ed || kind) && talks[kind].count > 1) { g_append(text, " (", -1); append_number(text, talks[kind].count); g_append(text, ")", -1); }
 }
+
+// ---------- G. Shape per fase: Base, In Possession, Out of Possession ----------
+// Instruksi tim taktik mobile: u64 A di +0x468 dan B di +0x470. Halaman Shape memakai empat kelompok pilihan tunggal.
+// Pilihan per fase disimpan di bit A yang tidak dipakai game: 40–48 = In, 49–57 = Out; tiap kelompok 0 = ikut Base, selain itu nomor pilihan + 1.
+enum { SHAPE_BUTTON = 0x6b10, SHAPE_TAB = 0x1050, SHAPE_BITS = 9, SHAPE_AT = 40 };
+static const struct { u8 word, bit, count, bits; u16 id; } SHAPE[4] = {{0, 12, 7, 3, 0x3e9}, {1, 17, 3, 2, 0x3f5}, {1, 14, 3, 2, 0x3f4}, {1, 0, 3, 2, 0x3f6}};
+static u8 shape_phase, shape_keep; static void *shape_page;
+extern u8 *g_editing(void); extern u64 g_instructions_draw(u8 *, void *, u64, u64), g_instructions_event(u8 *, u8 *, u64, u64);
+extern void g_row_height(void *, int);
+extern void g_instructions(u64 *, u8 *), g_tactic_prepare(u8 *), g_take_phase(u8 *); extern int g_mentality(u8 *);
+
+static u32 shape_code(u64 a, int p) { return p ? a >> (SHAPE_AT + SHAPE_BITS * (p - 1)) & ((1 << SHAPE_BITS) - 1) : 0; }
+static void shape_with(const u64 *base, int p, u64 *out) {  // instruksi A dan B seperti yang berlaku di fase p
+    u32 code = shape_code(base[0], p);
+    out[0] = base[0]; out[1] = base[1];
+    for (int i = 0; i < 4; code >>= SHAPE[i++].bits) {
+        int pick = code & ((1 << SHAPE[i].bits) - 1);
+        if (pick && pick <= SHAPE[i].count) out[SHAPE[i].word] = (out[SHAPE[i].word] & ~(((1ull << SHAPE[i].count) - 1) << SHAPE[i].bit)) | 1ull << (SHAPE[i].bit + pick - 1);
+    }
+}
+static u64 shape_store(const u64 *base, int p, const u64 *now) {  // A dasar dengan pilihan fase p diisi dari now; sama dengan Base = ikut Base
+    u64 code = 0; int at = 0;
+    for (int i = 0; i < 4; at += SHAPE[i++].bits) {
+        u64 mask = ((1ull << SHAPE[i].count) - 1) << SHAPE[i].bit, pick = now[SHAPE[i].word] & mask;
+        if (pick == (base[SHAPE[i].word] & mask)) continue;
+        for (int k = 0; k < SHAPE[i].count; k++) if (pick == 1ull << (SHAPE[i].bit + k)) code |= (u64)(k + 1) << at;
+    }
+    int shift = SHAPE_AT + SHAPE_BITS * (p - 1);
+    return (base[0] & ~(((1ull << SHAPE_BITS) - 1) << shift)) | code << shift;
+}
+static u64 *shape_words(void) { u8 *t = PTR(g_editing(), 0x50); return t ? (u64 *)(t + 0x7b8) : 0; }
+
+u64 shape_draw(u8 *page, void *a, u64 b, u64 c) {
+    if (page != shape_page || *(u32 *)(page + 8) != SHAPE_TAB) { shape_page = page; if (!shape_keep) shape_phase = BASE; }
+    shape_keep = 0;
+    u64 *words = shape_words(), base[2], now[2];
+    if (!words || !shape_phase) return g_instructions_draw(page, a, b, c);
+    base[0] = words[0]; base[1] = words[1]; shape_with(base, shape_phase, now); words[0] = now[0]; words[1] = now[1];
+    u64 result = g_instructions_draw(page, a, b, c);
+    words[0] = base[0]; words[1] = base[1];
+    return result;
+}
+u64 shape_event(u8 *page, u8 *event, u64 id, u64 value) {
+    u64 which = *(u64 *)(event + 0x70) - SHAPE_BUTTON, base[2], now[2];
+    if (id == 0x134 && which <= DEFEND) { shape_phase = which; shape_keep = 1; return 5; }
+    u64 *words = shape_words(); int mine = 0;
+    for (int i = 0; i < 4; i++) mine |= id == SHAPE[i].id;
+    if (!mine || !shape_phase || !words || *(u32 *)(page + 8) != SHAPE_TAB) return g_instructions_event(page, event, id, value);
+    base[0] = words[0]; base[1] = words[1]; shape_with(base, shape_phase, now); words[0] = now[0]; words[1] = now[1];
+    u64 result = g_instructions_event(page, event, id, value);
+    now[0] = words[0]; now[1] = words[1]; words[0] = shape_store(base, shape_phase, now); words[1] = base[1];
+    shape_keep = 1;
+    return result;
+}
+void shape_first(u8 *table, int count, void *widths, u8 *page) {  // baris paling atas tabel Shape: tiga pilihan fase, lalu judul Team Mentality seperti asli
+    static const char NAME[3][18] = {"Base", "In Possession", "Out of Possession"}; static const u16 even[3] = {1, 1, 1};
+    int width = to_units(*(s16 *)(table + 0xc)) / 3;
+    g_row_height(table, *(u16 *)(page + 0x680)); g_columns(table, 3, (void *)even);
+    for (int i = 0; i < 3; i++) {
+        str label = 0; g_text(&label, NAME[i], -1); int on = i == shape_phase;
+        g_choice(page, table, i, 0, &label, on ? 0 : 0x134, on ? 0 : SHAPE_BUTTON + i, i == 0 ? 0 : i == 2 ? 2 : 1, on, width, 0, PTR(page, 0x648));
+        g_text_free(&label);
+    }
+    g_row_height(table, *(u16 *)(page + 0x682)); g_columns(table, count, widths);
+}
+
+// Mesin pertandingan: taktik tim menyimpan instruksi (+0xe0, 84 bit terpakai) dan mentality (+0x105).
+// Saat konversi, ketiga hasil dicatat dan nomor catatannya dititipkan di bit 116–127 yang kosong; penyalinan taktik membawanya.
+enum { SHAPE_RECORDS = 15, SHAPE_MARK = 0xa5 };
+typedef struct { u64 v[3][2]; u8 mental[3]; } shape_record;
+static shape_record shapes[SHAPE_RECORDS]; static int shape_next;
+void shape_convert(u64 *out, u8 *tactic) {
+    u64 *base = (u64 *)(tactic + 0x468), before[2] = {out[0], out[1] & 0xfffff}; u64 copy[0x478 / 8]; shape_record r;
+    if (!shape_code(base[0], 1) && !shape_code(base[0], 2)) { g_instructions(out, tactic); return; }
+    for (int i = 0; i < (int)(sizeof copy / 8); i++) copy[i] = 0;
+    for (int p = 2; p >= 0; p--) {  // Base terakhir, jadi out berisi hasil Base
+        shape_with(base, p, copy + 0x468 / 8); out[0] = before[0]; out[1] = before[1];
+        g_instructions(out, (u8 *)copy); r.v[p][0] = out[0]; r.v[p][1] = out[1]; r.mental[p] = g_mentality((u8 *)copy);
+    }
+    int at = 0;
+    for (; at < SHAPE_RECORDS; at++) {
+        int same = 1;
+        for (int p = 0; p < 3; p++) same &= shapes[at].v[p][0] == r.v[p][0] && shapes[at].v[p][1] == r.v[p][1] && shapes[at].mental[p] == r.mental[p];
+        if (same) break;
+    }
+    if (at == SHAPE_RECORDS) { at = shape_next; shape_next = (at + 1) % SHAPE_RECORDS; shapes[at] = r; }
+    out[1] |= (u64)(SHAPE_MARK << 4 | (at + 1)) << 52;
+}
+void shape_take_phase(u8 *team) {  // dipanggil mesin tiap kali tim mendapat atau kehilangan bola
+    u8 *tactic = team + 0x1808; u64 *now = (u64 *)(tactic + 0xe0); u32 mark = now[1] >> 52;
+    if (mark >> 4 == SHAPE_MARK && mark & 15) {
+        shape_record *r = shapes + (mark & 15) - 1; int p = *(u32 *)(PTR(team, 0x288) + 0x728) ? DEFEND : ATTACK, changed = 0;
+        for (int i = 0; r->mental[0] && i < 2; i++) {
+            u64 mask = (r->v[0][i] ^ r->v[1][i]) | (r->v[0][i] ^ r->v[2][i]), want = (now[i] & ~mask) | (r->v[p][i] & mask);
+            changed |= want != now[i]; now[i] = want;
+        }
+        if (r->mental[0] && tactic[0x105] != r->mental[p]) { tactic[0x105] = r->mental[p]; changed = 1; }
+        if (changed) g_tactic_prepare(tactic);
+    }
+    g_take_phase(team);
+}

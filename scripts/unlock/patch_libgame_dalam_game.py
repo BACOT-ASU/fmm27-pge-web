@@ -44,6 +44,8 @@ GAME = {  # nama di kode C / sambungan → alamat
     'g_options_item': 0x13E3CE4, 'g_match_settings': 0x11D0DE0, 'g_close_page': 0xF2F188, 'g_match_page': 0xF46430, 'g_match_option': 0x11D2B24,
     'g_replay': 0xB615A4, 'g_in_highlight': 0xB65F24, 'g_frames_left': 0xB66700, 'g_match_mode': 0x1A7C6B4,
     'g_team_talk': 0x19A9410, 'g_talk_apply': 0x19B0B2C, 'g_talk_row': 0xF4F1B8, 'g_text_item': 0xBD7618,
+    'g_editing': 0x140562C, 'g_instructions_draw': 0x137FDA4, 'g_instructions_event': 0x1385A48, 'g_instructions': 0xB6D638,
+    'g_mentality': 0x15A3904, 'g_tactic_prepare': 0x2F4204C, 'g_take_phase': 0x2CE3A80,
     # data: penunjuk di .got dan .rodata
     'g_styles_got': 0x31F9FB0, 'g_colour1_got': 0x31FA510, 'g_colour2_got': 0x31FA380, 'g_no_sound_got': 0x31FA9D0,
     'g_font_left': 0x5A4818, 'g_ige_widths': 0x64CC98,
@@ -51,6 +53,14 @@ GAME = {  # nama di kode C / sambungan → alamat
     'g_scale': 0x3213D18, 'g_match_prefs': 0x3BDE6F0, 'g_viewer': 0x321C868, 'g_screens': 0x36907D0, 'g_screen_now': 0x3320F18,
 }
 CALLS = {  # alamat bl → (fungsi asli, fungsi baru)
+    # Shape per fase: baris pilihan fase paling atas, isi tabel turun satu baris; mesin mengganti instruksi saat bola berpindah
+    0x13809D0: ('g_columns', 'hook_shape_first'),
+    **{at: ('g_choice', 'hook_shape_choice') for at in (
+        0x1380AFC, 0x1380B34, 0x1380BF0, 0x1380C28, 0x1380D10, 0x1380D48, 0x1380E04, 0x1380E3C, 0x1380EF8, 0x1380F30, 0x1380FFC, 0x1381034,
+        0x13810F0, 0x1381128, 0x1381294, 0x13812CC, 0x1381388, 0x13813C0, 0x138147C, 0x13814B4, 0x1381620, 0x1381658, 0x1381714, 0x138174C,
+        0x1381808, 0x1381840, 0x13819AC, 0x13819E4, 0x1381AA0, 0x1381AD8, 0x1381B94, 0x1381BCC)},
+    **{at: ('g_label', 'hook_shape_label') for at in (0x1380A34, 0x13811D8, 0x1381564, 0x13818F0)},
+    0xB6EBCC: ('g_instructions', 'shape_convert'), **{at: ('g_take_phase', 'shape_take_phase') for at in (0x2EA55E4, 0x2EA562C, 0x2EB33F8)},
     # team talk: puji/marahi lebih dari satu pemain
     0x19A12A4: ('g_talk_apply', 'hook_talk_tone'), 0x1395FA8: ('g_talk_row', 'hook_talk_row'), 0x1108AC8: ('g_talk_row', 'hook_talk_card'),
     0x1394E58: ('g_text_item', 'hook_talk_hint'), 0x110886C: ('g_button', 'hook_talk_count'),
@@ -83,6 +93,7 @@ WORDS = {  # halaman Attack: tiap tombol (0x100, 0x200, 0x300) mengganti pilihan
     0x13860CC: (0xCA13010A, 0xAA13012A), 0x13860D0: (0xAA130129, 0xEB0A011F),
     0x13860D4: (0xEA13011F, 0x9A8A0133), 0x13860D8: (0x9A8A0133, 0xD503201F),
     0x143029C: (0x52805F0A, 0x5280598A),  # dasar daftar menu 760 -> 716, layar tingginya 720
+    0x12EC248: (0x34000068, 0x14000003),  # Settings: Language tidak dikunci saat karier aktif
     0x109A2B4: (0x52800086, 0x528000A6),  # IGE pemain: lima tab
     0x1A7C6CC: (0x3829691F, 0xD503201F),  # pilihan highlight di luar 0/1 dibaca sebagai 0 tanpa ditimpa
 }
@@ -93,6 +104,7 @@ TABLE = {  # entri relokasi vtable halaman Tactics, Squad, dan IGE staf: letak d
     0x1B6320: (0x3116E30, 'g_tactics_update', 'hook_tactics_update'),
     0x186AA0: (0x3105530, 'g_squad_draw', 'hook_squad_draw'), 0x186AB8: (0x3105538, 'g_squad_parts', 'hook_squad_parts'),
     0x186B00: (0x3105550, 'g_squad_event', 'squad_event'), 0x186B18: (0x3105558, 'g_squad_update', 'hook_squad_update'),
+    0x1B65D8: (0x3116F30, 'g_instructions_draw', 'shape_draw'), 0x1B6638: (0x3116F50, 'g_instructions_event', 'shape_event'),
     0x18D3E8: (0x3107CA0, 'g_ige_event', 'ige_event'),
     0x18C9F8: (0x3107878, 'g_staff_event', 'staff_event'),
 }
