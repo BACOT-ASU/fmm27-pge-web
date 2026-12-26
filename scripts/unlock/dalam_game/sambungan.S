@@ -235,3 +235,19 @@ hook_option_value:
     fmov s1, #2.5
     fmul s0, s0, s1
 1:  ret
+
+.global hook_reserve_order          // 0x2823ca0 di setup_leagues: urutkan tim reserve; aturan negara di [sp+0x68], jenis tim di [sp+0x78]
+hook_reserve_order:
+    ldr x4, [sp, #0x68]
+    ldr x5, [sp, #0x78]
+    b reserve_order
+
+.global hook_reserve_level          // 0x2825338: ldrb w8, [x0, #0x4c1] = tingkat liga tim utama; tim reserve di x19
+hook_reserve_level:
+    stp x29, x30, [sp, #-0x10]!
+    mov x29, sp
+    mov x1, x19
+    bl reserve_level
+    mov w8, w0
+    ldp x29, x30, [sp], #0x10
+    ret

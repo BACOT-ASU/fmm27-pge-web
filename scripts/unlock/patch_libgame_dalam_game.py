@@ -21,6 +21,8 @@ BSS_START, BSS_MEMSZ = 0x32131A8, 0xA31D30
 INPUT_SHA = '7fad7f95'  # libgame v9
 
 GAME = {  # nama di kode C / sambungan → alamat
+    'g_sort_reserves': 0x2830550, 'g_nation_uid': 0xDC4CBC, 'g_team_uid': 0xDC3F5C, 'g_club': 0xDC4BA0, 'g_club_team': 0xDC740C,
+    'g_division': 0xDC47DC, 'g_comp': 0xDC3DFC, 'g_stage': 0x23BA56C,
     'g_new': 0x30C26B0, 'g_text': 0x22B96E8, 'g_text_free': 0x226AFD4, 'g_font': 0xBCC208, 'g_label': 0xBC7518, 'g_columns': 0xBC2A4C,
     'g_cell': 0xBC77E8, 'g_set_text': 0xBB3EDC, 'g_adjuster': 0xF45F10, 'g_confirm': 0x10A0D4C, 'g_changed': 0x109EFF0,
     'g_ige_page': 0x1099A98, 'g_minus': 0x10A0E3C, 'g_plus': 0x10A1044, 'g_ige_after': 0x109F824,
@@ -47,6 +49,7 @@ GAME = {  # nama di kode C / sambungan → alamat
     'g_scale': 0x3213D18, 'g_match_prefs': 0x3BDE6F0, 'g_viewer': 0x321C868, 'g_screens': 0x36907D0, 'g_screen_now': 0x3320F18,
 }
 CALLS = {  # alamat bl → (fungsi asli, fungsi baru)
+    0x2823CA0: ('g_sort_reserves', 'hook_reserve_order'),
     0xF27D7C: ('g_ige_page', 'ige_new_page'), 0x109E8D0: ('g_columns', 'hook_ige_columns'), 0x109F78C: ('g_minus', 'hook_minus'),
     0x109F318: ('g_plus', 'hook_plus'), 0x109F5D0: ('g_confirm', 'ige_confirm'), 0x109ACF8: ('g_changed', 'ige_changed'),
     **{at: ('g_stars', 'ige_stars') for at in (0x109F9F8, 0x109FA44, 0x109FAE4, 0x109FB0C)}, 0x10A0588: ('g_rating_label', 'hook_rating_label'),
@@ -77,6 +80,7 @@ WORDS = {  # halaman Attack: tiap tombol (0x100, 0x200, 0x300) mengganti pilihan
     0x1A7C6CC: (0x3829691F, 0xD503201F),  # pilihan highlight di luar 0/1 dibaca sebagai 0 tanpa ditimpa
 }
 JUMPS = {0x1599F0C: (0x12001C28, 'hook_position')}  # alamat → (instruksi asli, fungsi baru)
+LINKS = {0x2825338: (0x39530408, 'hook_reserve_level')}  # seperti JUMPS, tetapi bl
 TABLE = {  # entri relokasi vtable halaman Tactics, Squad, dan IGE staf: letak di file → (letak vtable, fungsi asli, fungsi baru)
     0x1B62A8: (0x3116E08, 'g_tactics_draw', 'hook_tactics_draw'), 0x1B6308: (0x3116E28, 'g_tactics_event', 'tactics_event'),
     0x1B6320: (0x3116E30, 'g_tactics_update', 'hook_tactics_update'),
@@ -119,6 +123,9 @@ def patch(data):
     for at, (first, name) in JUMPS.items():
         assert word(at) == first, hex(at)
         struct.pack_into('<I', out, at, bl(at, new[name]) & ~0x80000000)
+    for at, (first, name) in LINKS.items():
+        assert word(at) == first, hex(at)
+        struct.pack_into('<I', out, at, bl(at, new[name]))
     for at, (first, now) in WORDS.items():
         assert word(at) == first, hex(at)
         struct.pack_into('<I', out, at, now)

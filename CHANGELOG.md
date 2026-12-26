@@ -3,6 +3,8 @@
 ## 2026-12-26 — libgame v16: tab Relationships, petak trait, Match Settings, Full Match (belum diuji di game)
 - `patch_libgame_dalam_game.py`: tombol fase berdasar gelap; simbol Overlap + Cross di lapangan; relasi 0–20 di tab IGE sendiri; Edit Staff dua kolom dengan petak trait Basic / Advanced.
 - Menu Options karier punya Match Settings, dan Highlights punya pilihan Full Match.
+- Liga reserve Indonesia: tiga tingkat dengan promosi dan degradasi sendiri (3 naik, 3 turun), tidak lagi mengikuti kasta tim utama.
+- `join_split_zip.py`: arsip yang berisi baris folder tidak lagi gagal.
 
 ## 2026-12-25 — libgame v15: tombol Overlap + Cross di Tactics → Attack (belum diuji di game)
 - `patch_libgame_dalam_game.py`: tombol ketiga di baris Early Crosses / Look For Overlap. Pemain sayap naik dulu, lalu sering crossing dari dekat garis gawang; crossing dari jauh ditahan. Menggantikan cara v14 (dua tombol bersamaan).

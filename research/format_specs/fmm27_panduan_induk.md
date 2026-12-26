@@ -289,7 +289,7 @@ Daftar `registered_teams`/`group_teams` (`crgt`/`gptm`) **hanya berlaku kalau ta
 | `comp_idn_league_three_1439` | Induk: 8 besar 2×4 (27 Feb – 13 Mar), playoff promosi 20 Mar, final 21 Mar |
 | `comp_idn_cup_1438` | Piala Indonesia: tim dari Super League, 2 grup Championship, 3 grup Liga Nusantara, Liga 4 (`mxto` 64). `inac` false. |
 | `nation_idn_comps_1446` | `cmps` (daftar aktif), `dvlv` (`nccc` 2/3), `retm` (Bktm 20/23; grup 7/8/8; Liga 4 = 3) |
-| `nation_idn_reserve_comps` | Liga cadangan per strata tim utama (`rsvl` levl 0/1/2). **Ikut naik-turun bersama klub induk**; belum punya promosi/degradasi sendiri. |
+| `nation_idn_reserve_comps` | Liga cadangan per strata tim utama (`rsvl` levl 0/1/2). **Ikut naik-turun bersama klub induk**; di sicomps belum punya promosi/degradasi sendiri. libgame v16 menggantinya dengan tingkat reserve sendiri, 3 naik 3 turun (log 148, belum diuji di game). |
 
 `comps.txt` (nama, versi): `idn_league_two 241`, `idn_league_two_groups 1`, `idn_league_three 3`, `idn_league_three_group_a 1`, `idn_league_three_groups_bc 1`, `idn_cup 38`, `idn_reserve_comps 17`. Urutan alfabet wajib dijaga.
 

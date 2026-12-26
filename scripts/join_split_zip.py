@@ -40,6 +40,9 @@ def join_and_extract(out_dir, parts):
             raise SystemExit('%s: metode kompresi %d belum didukung' % (name, meth))
         if zlib.crc32(data) != crc or len(data) != us:
             raise SystemExit('%s: CRC/ukuran tidak cocok (bagian rusak?)' % name)
+        if name.endswith('/'):              # baris folder, tanpa isi
+            p = st + cs
+            continue
         target = os.path.join(out_dir, os.path.basename(name))
         open(target, 'wb').write(data)
         done.append((target, len(data)))

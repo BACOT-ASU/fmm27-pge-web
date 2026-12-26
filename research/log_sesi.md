@@ -992,9 +992,17 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Pola yang dipakai untuk Indonesia: seperti Inggris (sesuai poin 44): 3 tingkat liga khusus reserve, naik-turun sendiri, tidak mengikuti kasta tim utama.
 - Yang masih harus dicek di `sicomps.fmf` / `db_archive_2707.fmf`: apakah aturan reserve Inggris di game memang punya promosi/degradasi, dan apakah tim reserve di sana punya record klub sendiri (klub Indonesia tidak punya, poin 57). Belum dikerjakan; menunggu dua file itu.
 
+148. **File dari APK terpasang diterima (26 Des): `sicomps.fmf` = v12 `e9ca6da8…` dan `db_archive_2707.fmf` = v16 `7e0a640f…`, sama persis dengan build kita. Liga reserve bertingkat dibuat lewat libgame (masuk v16); sicomps dan db tidak berubah.**
+- Pola negara lain (dari `comps.dbc`): Belanda punya Dutch U21 Premier/First Division dengan promosi, degradasi, dan playoff, tetapi aturannya bertanda versi 1 dan klubnya punya record sendiri (8 klub). Dari kode (`0x2aff2f0`): versi 2 = mobile saja, 3 = fmc, 4 = PC, 5 = fmc + mobile, 1 = PC + fmc, 6 = mati, kosong = semua. Jadi aturan Belanda LIKELY tidak dipakai di mobile. Korea dan Argentina memakai kompetisi reserve tanpa tanda versi, tetapi isinya mengikuti liga tim utama.
+- Kode (`setup_leagues`, `0x28229c0`): tiap musim tim reserve dikumpulkan, liga reserve lama dihapus, lalu dibuat lagi menurut tingkat liga tim utama.
+- v16: untuk Indonesia (U21/reserve) tingkat itu diganti tingkat reserve sendiri dari klasemen musim lalu. 3 teratas naik, 3 terbawah turun; Group 1 = 18 tim, Group 2 = 20, Group 3 = sisanya. Klub yang turun ke Liga 4 keluar; klub yang naik dari Liga 4 mulai di Group 3; tempat kosong diisi tim berikutnya. Musim pertama karier (belum ada klasemen) mengikuti kasta tim utama. Tim reserve tidak pernah masuk liga tim utama.
+- Karier lama: berlaku mulai pergantian musim berikutnya (LIKELY; aturan dan klasemen reserve ikut tersimpan di save).
+- Emulasi kode asli + tambahan: 12 musim acak, ukuran tetap 18/20/23, tepat 3 naik 3 turun, negara lain tidak berubah: 0 gagal. Belum diuji di game.
+- SHA-256 v16 final `b937822d…49f0`, 52.546.342 byte (menggantikan `fcacc782…` di poin 145). Dikirim sebagai satu zip.
+
 ### Menunggu dari Bacad
-- **`sicomps.fmf` dan `db_archive_2707.fmf` dari APK yang terpasang sekarang** (untuk liga reserve, poin 146).
-- Uji libgame v16 sesudah zip gabungan dikirim: tombol fase gelap, simbol Overlap + Cross, tab Relationships di IGE, petak trait pelatih, Options → Match Settings (buka, Confirm, X), Full Match (jalan utuh, halaman lain masih bisa dibuka, lama pertandingan).
+- Uji liga reserve (v16): sesudah ganti musim, bandingkan Indonesian Reserves Group 1–3 dengan klasemen akhir musim lalu (3 teratas naik, 3 terbawah turun).
+- Uji libgame v16: tombol fase gelap, simbol Overlap + Cross, tab Relationships di IGE, petak trait pelatih, Options → Match Settings (buka, Confirm, X), Full Match (jalan utuh, halaman lain masih bisa dibuka, lama pertandingan).
 - Crossing (v15/v16): nyalakan Overlap + Cross, matikan Work Into Box, lalu lihat letak dan jumlah crossing di pertandingan.
 - ~~Uji isi v13 lewat v15~~: tombol fase, relasi, dan Edit Staff pelatih oke (poin 145). Sisa: Edit Staff untuk scout, physio, manajer.
 - Foto daftar pilihan role di Tactics untuk DC, DR, DMC, dan AMR, untuk memastikan enam nama role bertanda (?).

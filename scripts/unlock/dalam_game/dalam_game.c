@@ -3,6 +3,7 @@
 //     Tab kelima Relationships: petak rekan seklub berwarna seperti garis di lapangan, nilai 0-20.
 //  B. Tactics: tombol Base / In Poss. / Out of Poss. di samping lapangan, pemain bisa digeser per fase; halaman Attack: Overlap + Cross.
 //  C. IGE staf: reputasi, CA/PA, atribut, kepribadian, formasi, dan petak trait yang bisa diajarkan.
+//  E. Liga reserve Indonesia: tiga tingkat dengan promosi dan degradasi sendiri.
 //  D. Match Settings di menu Options karier, dan pilihan Full Match (seluruh pertandingan, bukan hanya highlight).
 typedef unsigned char u8; typedef signed char s8; typedef unsigned short u16; typedef short s16;
 typedef unsigned int u32; typedef unsigned long u64; typedef void *str;  // string game = satu pointer
@@ -596,4 +597,77 @@ void *options_item(void *table, u16 *row, void *handler, str *text, void *image,
         g_options_item(table, row, open_settings, &s, image, index, x); g_text_free(&s);
     }
     return item;
+}
+
+// ---------- E. liga reserve Indonesia ----------
+// setup_leagues (0x28229c0) membuat ulang liga reserve tiap musim menurut kasta tim utama. Di sini kasta itu diganti tingkat reserve sendiri,
+// dihitung dari klasemen musim lalu yang masih ada saat daftar tim diurutkan.
+enum { INDONESIA = 113, U21 = 2, SWAP = 3, MAX_RESERVES = 200, MAX_LEAGUES = 8 };
+static const u8 RESERVE_SIZE[2] = {18, 20};  // sisanya di tingkat 3
+extern void g_sort_reserves(u8 **, u8 **, u64, u64); extern int g_nation_uid(u8 *), g_team_uid(u8 *);
+extern void *g_club(u8 *), *g_club_team(void *, int, int, int, int), *g_division(void *); extern u8 *g_comp(void *), *g_stage(u8 *, void *);
+typedef struct { u8 *team; int key; u8 tier; } reserve;
+static reserve reserves[MAX_RESERVES]; static int reserve_count;
+
+static int senior_level(u8 *team) {
+    void *club = g_club(team), *main = club ? g_club_team(club, 0, 0, 1, 0) : 0, *div = main ? g_division(main) : 0;
+    u8 *comp = div ? g_comp(div) : 0;
+    return comp ? comp[0x4c1] : 0xff;
+}
+static u8 *table_row(u8 *stage, int uid) { return (*(u8 *(**)(u8 *, int))(PTR(stage, 0) + 0x3c8))(stage, uid); }
+
+void reserve_order(u8 **begin, u8 **end, u64 a, u64 b, u8 *rules, u64 type) {
+    g_sort_reserves(begin, end, a, b);
+    reserve_count = 0;
+    u8 *nation = PTR(PTR(rules, 0x1f8), 0x18);
+    if ((u8)type != U21 || rules[0x23e] || !nation || g_nation_uid(nation) != INDONESIA) return;
+    u8 *parent = PTR(PTR(PTR(rules, 0x1f0), 0x40), U21 * 8);
+    if (!parent) return;
+    u8 **leagues = (u8 **)PTR(parent, 0xd8); long n = (u8 **)PTR(parent, 0xe0) - leagues;
+    if (n < 2 || n > MAX_LEAGUES || end - begin > MAX_RESERVES) return;  // karier baru: ikut kasta tim utama
+    u8 *stage[MAX_LEAGUES]; int size[3] = {0, 0, 0}, swap = 1, found = 0;
+    for (int i = 0; i < n; i++) {
+        u8 *c = leagues[i];
+        stage[i] = g_stage(c, 0);
+        if (!stage[i] || !((*(int (**)(u8 *))(PTR(stage[i], 0) + 0x2c8))(stage[i]) & 1)) return;
+        if (!((*(int (**)(u8 *, int, int, int, int, int, int, void *))(PTR(c, 0) + 0x170))(c, 1, 0, 0xff, 1, 1, 0, 0) & 1)) swap = 0;
+    }
+    int m = 0;
+    for (u8 **t = begin; t < end; t++) {  // peringkat musim lalu
+        int uid = g_team_uid(*t), tier = 3, pos = m;
+        for (int i = 0; i < n; i++) {
+            u8 *row = table_row(stage[i], uid);
+            if (!row) continue;
+            u8 *rule = PTR(leagues[i], 0x830); tier = rule ? rule[0xe5] : i; pos = row[0xf7];
+            if (tier > 2) tier = 2;
+            size[tier]++; found++;
+            break;
+        }
+        reserves[m].team = *t; reserves[m].tier = tier; reserves[m++].key = pos;
+    }
+    if (!found) return;
+    for (int i = 0; i < m; i++) {  // urutan seluruh tim: bertahan, promosi dari bawah, degradasi, lalu tingkat berikutnya
+        int tier = reserves[i].tier, rank = 0, key;
+        if (tier < 3) for (int j = 0; j < m; j++) rank += reserves[j].tier == tier && ((reserves[j].key & 0xffff) < (reserves[i].key & 0xffff) || ((reserves[j].key & 0xffff) == (reserves[i].key & 0xffff) && j < i));
+        else rank = i;
+        key = tier * 1000 + rank;
+        if (swap && tier < 3 && size[tier] >= 2 * SWAP) {
+            if (tier > 0 && rank < SWAP) key = (tier - 1) * 1000 + 500 + rank;
+            else if (tier < 2 && rank >= size[tier] - SWAP) key = tier * 1000 + 600 + rank;
+        }
+        reserves[i].key |= key << 16;
+    }
+    int placed = 0;
+    for (int i = 0; i < m; i++) if (senior_level(reserves[i].team) > 2) reserves[i].tier = 0xff; else reserves[i].tier = 0xfe;
+    for (;;) {
+        int best = -1;
+        for (int i = 0; i < m; i++) if (reserves[i].tier == 0xfe && (best < 0 || reserves[i].key < reserves[best].key)) best = i;
+        if (best < 0) break;
+        reserves[best].tier = placed < RESERVE_SIZE[0] ? 0 : placed < RESERVE_SIZE[0] + RESERVE_SIZE[1] ? 1 : 2; placed++;
+    }
+    reserve_count = m;
+}
+int reserve_level(u8 *senior_comp, u8 *team) {
+    for (int i = 0; i < reserve_count; i++) if (reserves[i].team == team && reserves[i].tier != 0xff) return reserves[i].tier;
+    return senior_comp[0x4c1];
 }
