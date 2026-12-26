@@ -1012,6 +1012,10 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Teramati di foto Season Review 2029/30: Liga Nusantara tidak punya juara ("-"). Belum diperiksa.
 151. **Permintaan Bacad (26 Des):** (a) Shape punya setelan terpisah untuk Base dan In/Out Possession; (b) team talk saat jeda babak bisa memarahi atau memuji lebih dari satu pemain.
 
+152. **Bacad (26 Des): isi tim reserve tidak selalu U21, ada yang berumur 30.** Cocok dengan temuan di log 150: di mobile jenis timnya "Reserves" (0) tanpa batas umur; "U21" hanya tulisan di file aturan.
+153. **Permintaan Bacad (26 Des, dengan foto):** ganti bahasa dari Settings saat karier aktif, tanpa keluar karier. Di foto, pilihan Language abu-abu (terkunci).
+154. **Team talk lebih dari satu pemain (v17, belum diuji di game).** VERIFIED dari kode: objek team talk (`0x19a9410`) hanya menyimpan satu pemain dipuji (+0x18) dan satu dimarahi (+0x1c); `0x19a11ec` memberi nada ke tiap pemain (0 puji, 2 marah, selain itu nada tim). v17 menyimpan daftar sendiri (maks. 40). Di halaman pilih pemain (`0x1395a08`) ketuk = tandai/batal dan halaman tetap terbuka; baris yang ditandai disorot oleh game sendiri. Kartu pemain di halaman team talk membuka daftar lagi; tanda silang mengosongkan semuanya. Uji `uji_v17t.py`: lulus.
+
 ### Menunggu dari Bacad
 - Uji liga reserve (v16): sesudah ganti musim, bandingkan Indonesian Reserves Group 1–3 dengan klasemen akhir musim lalu (3 teratas naik, 3 terbawah turun).
 - Uji libgame v16: tombol fase gelap, simbol Overlap + Cross, tab Relationships di IGE, petak trait pelatih, Options → Match Settings (buka, Confirm, X), Full Match (jalan utuh, halaman lain masih bisa dibuka, lama pertandingan).
