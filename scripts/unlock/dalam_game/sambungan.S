@@ -256,3 +256,83 @@ hook_reserve_level:
 hook_menu_rows:
     mov x2, x19
     b menu_row_height
+
+.global hook_talk_tone              // 0x19a12a4: nada untuk satu pemain; objek team talk di x19
+hook_talk_tone:
+    stp x29, x30, [sp, #-0x20]!
+    mov x29, sp
+    stp x0, x2, [sp, #0x10]
+    mov x3, x19
+    bl talk_tone
+    mov w1, w0
+    ldp x0, x2, [sp, #0x10]
+    ldp x29, x30, [sp], #0x20
+    b g_talk_apply
+
+.global hook_talk_pick              // 0x1395804, di dalam pengatur ketukan halaman pilih pemain: tetap di halaman dan gambar ulang
+hook_talk_pick:
+    mov w1, w3
+    bl talk_pick
+    mov w0, #5
+    ldp x20, x19, [sp, #0x10]
+    ldp x29, x30, [sp], #0x20
+    ret
+
+.global hook_talk_row               // 0x1395fa8: baris pemain; w6 = id yang disorot
+hook_talk_row:
+    stp x29, x30, [sp, #-0x50]!
+    mov x29, sp
+    stp x0, x1, [sp, #0x10]
+    stp x2, x3, [sp, #0x20]
+    stp x4, x5, [sp, #0x30]
+    str x7, [sp, #0x40]
+    mov x1, x2
+    bl talk_marked
+    mov w6, w0
+    ldp x0, x1, [sp, #0x10]
+    ldp x2, x3, [sp, #0x20]
+    ldp x4, x5, [sp, #0x30]
+    ldr x7, [sp, #0x40]
+    ldp x29, x30, [sp], #0x50
+    b g_talk_row
+
+.global hook_talk_card              // 0x1108ac8: kartu pemain terpilih; ketuk = buka daftar (0x3eb/0x3ec), bukan menghapus
+hook_talk_card:
+    sub x5, x5, #2
+    b g_talk_row
+
+.global hook_talk_hint              // 0x1394e58: subjudul halaman pilih pemain, x6 = teks
+hook_talk_hint:
+    stp x29, x30, [sp, #-0x50]!
+    mov x29, sp
+    stp x0, x1, [sp, #0x10]
+    stp x2, x3, [sp, #0x20]
+    stp x4, x5, [sp, #0x30]
+    str x6, [sp, #0x40]
+    mov x0, x6
+    bl talk_hint
+    ldp x0, x1, [sp, #0x10]
+    ldp x2, x3, [sp, #0x20]
+    ldp x4, x5, [sp, #0x30]
+    ldr x6, [sp, #0x40]
+    ldp x29, x30, [sp], #0x50
+    b g_text_item
+
+.global hook_talk_count             // 0x110886c: tombol "pilih pemain" di halaman team talk; x6 = teks, id di [sp+8]
+hook_talk_count:
+    ldr x9, [sp, #8]
+    stp x29, x30, [sp, #-0x50]!
+    mov x29, sp
+    stp x0, x1, [sp, #0x10]
+    stp x2, x3, [sp, #0x20]
+    stp x4, x5, [sp, #0x30]
+    stp x6, x7, [sp, #0x40]
+    mov x0, x6
+    mov x1, x9
+    bl talk_count
+    ldp x0, x1, [sp, #0x10]
+    ldp x2, x3, [sp, #0x20]
+    ldp x4, x5, [sp, #0x30]
+    ldp x6, x7, [sp, #0x40]
+    ldp x29, x30, [sp], #0x50
+    b g_button

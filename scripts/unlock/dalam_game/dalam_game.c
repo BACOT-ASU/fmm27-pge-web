@@ -681,3 +681,43 @@ int reserve_level(u8 *senior_comp, u8 *team) {
     for (int i = 0; i < reserve_count; i++) if (reserves[i].team == team && reserves[i].tier != 0xff) return reserves[i].tier;
     return senior_comp[0x4c1];
 }
+
+// ---------- F. Team talk: puji/marahi lebih dari satu pemain ----------
+// Objek team talk hanya menyimpan satu pemain per jenis (+0x18 dipuji, +0x1c dimarahi; -1 = tidak ada).
+// Daftar kita mengikuti isian itu: -1 = daftar kosong; isian yang tidak ada di daftar = daftar mulai baru.
+enum { MAX_TALK = 40 };
+static struct { int count; int who[MAX_TALK]; } talks[2];  // 0 = dipuji, 1 = dimarahi
+extern u8 *g_team_talk(void);
+static int *talk_slot(u8 *talk, int kind) { return (int *)(talk + 0x18) + kind; }
+static int talk_find(int kind, int who) { for (int i = 0; i < talks[kind].count; i++) if (talks[kind].who[i] == who) return i; return -1; }
+static void talk_sync(u8 *talk, int kind) {
+    int now = *talk_slot(talk, kind);
+    if (now == -1) talks[kind].count = 0;
+    else if (talk_find(kind, now) < 0) { talks[kind].count = 1; talks[kind].who[0] = now; }
+}
+static void talk_remove(u8 *talk, int kind, int at) {
+    for (talks[kind].count--; at < talks[kind].count; at++) talks[kind].who[at] = talks[kind].who[at + 1];
+    *talk_slot(talk, kind) = talks[kind].count ? talks[kind].who[talks[kind].count - 1] : -1;
+}
+int talk_tone(int *entry, int tone, int unused, u8 *talk) {  // dipanggil untuk tiap pemain saat team talk dijalankan: 0 puji, 2 marah, selain itu nada tim
+    for (int kind = 0; kind < 2; kind++)
+        if (*talk_slot(talk, kind) != -1 && talk_find(kind, *talk_slot(talk, kind)) >= 0 && talk_find(kind, *entry) >= 0) return kind * 2;
+    return tone;
+}
+void talk_pick(u8 *page, int who) {  // ketuk nama di halaman pilih pemain: tandai atau batalkan; satu pemain hanya di satu daftar
+    u8 *talk = g_team_talk(); int kind = page[0x648] == 1, at;
+    talk_sync(talk, 0); talk_sync(talk, 1);
+    if ((at = talk_find(kind, who)) >= 0) { talk_remove(talk, kind, at); return; }
+    if ((at = talk_find(!kind, who)) >= 0) talk_remove(talk, !kind, at);
+    if (talks[kind].count == MAX_TALK) return;
+    talks[kind].who[talks[kind].count++] = who; *talk_slot(talk, kind) = who;
+}
+u64 talk_marked(u8 *page, int *entry) {  // id yang disorot game pada baris ini
+    int kind = page[0x648] == 1; talk_sync(g_team_talk(), kind);
+    return talk_find(kind, *entry) >= 0 ? (u32)*entry : 0xffffffffu;
+}
+void talk_hint(str *text) { g_text(text, "Tap players to select or deselect, then go back", -1); }
+void talk_count(str *text, u64 id) {  // tombol di halaman team talk; id 0x3ed/0x3ee = sudah ada pemain
+    int kind = id == 0x3ee; talk_sync(g_team_talk(), kind);
+    if ((id == 0x3ed || kind) && talks[kind].count > 1) { g_append(text, " (", -1); append_number(text, talks[kind].count); g_append(text, ")", -1); }
+}
