@@ -169,10 +169,24 @@ hook_staff_label:
 wide_player_level hook_crossing_level, 0x40000   // 0x2f4535c: lebih sering crossing
 wide_player_level hook_crossing_place, 0x200000  // 0x2f4568c: crossing dari dekat garis gawang, bukan dari jauh
 
-.global hook_attack_summary         // 0x1383884: g_text(&teks, "early crosses", -1) di ringkasan Attack; halaman di x19
-hook_attack_summary:
+.global hook_attack_symbol          // 0x138389c: g_overlay(halaman, x, y, &nama) untuk gambar Early Crosses; w26 = jarak dari atas lapangan
+hook_attack_symbol:
+    mov w4, w26
+    b attack_symbol
+
+.global hook_ige_content            // 0x109a81c: g_add_child(layar, tabel isi, 1) di IGE pemain; halaman di x19
+hook_ige_content:
     mov x3, x19
-    b attack_summary
+    b ige_content
+
+.global to_units                    // piksel -> satuan lebar tombol yang dipakai g_choice
+to_units:
+    adrp x9, g_scale
+    ldr s1, [x9, :lo12:g_scale]
+    scvtf s0, w0
+    fdiv s0, s0, s1
+    fcvtzs w0, s0
+    ret
 
 .global hook_option_value           // s0 = g_option_value(pemain x0, …, pilihan aksi x4, …)
 hook_option_value:

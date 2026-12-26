@@ -105,7 +105,7 @@ Manajer: Bayu Hardian, Gresik United, Gold Badge, Indonesia. Kelompok title: Peo
 
 ## Belum ada fotonya
 - Daftar role untuk DC, DR, DMC, dan AMR (enam nama role masih dugaan).
-- Trait staf: Farid Ridwan, Ibnu Abas, Muhammad Yasir, Satria Tama.
+- Trait staf: Farid Ridwan, Ibnu Abas, Satria Tama.
 - Tactics saat bertanding dengan libgame v9, dan layar Tactics sesudah edit formasi/role dari aplikasi.
 
 ## Uji libgame v10 (25 Des, log 139)
@@ -122,3 +122,11 @@ Manajer: Bayu Hardian, Gresik United, Gold Badge, Indonesia. Kelompok title: Peo
 - a94f161d (Tactics, In Poss.): Saihitua FL, Herlian FC, Eriono FC, Agong FC, Feriawan FR; Ayaramatan dan Furqon AMC; Zamorano MC; Anam dan Suharto DC. Tulisan tab putih.
 - 51b01d6c (Tactics, Out of Poss.): kira-kira 4-1-4-1, Eriono AMC, Herlian ML, Agong MR. Tulisan tab merah. Jumlah Relationships 18, di fase lain 20 (ikut fase).
 - e5c6c891 (Tactics, Formation dasar): AF Eriono, IF Herlian/Agong, AP Ayaramatan, RP Furqon, DLP Zamorano, WB Saihitua/Feriawan, BPD Anam/Suharto, SK Hari Yudo. Tombol Relationships (18) dan Gegenpress di lapangan. Tiga titik merah Bacad di jalur hijau kiri = letak tombol yang diminta.
+
+## Uji libgame v15 (26 Des, log 145)
+- 08ac6574 (Tactics - Formation): tombol Base / In Poss. / Out of Poss. di kiri lapangan, dasarnya tembus pandang sehingga kurang jelas.
+- 792719be (Tactics - Attack): Early Crosses, Look For Overlap, Overlap + Cross; Overlap + Cross dan Work Into Box menyala. Simbol Overlap + Cross tidak ada di gambar lapangan; Bacad menggambar panah merah di sisi lapangan.
+- 5ac8f9ff, 375c442f (Edit Staff Details, pelatih Muhammad Yasir): semua baris baru tampil, Player Trait 1–3 dengan − / +.
+- f91736fb (profil Muhammad Yasir): Trainable Player Traits: Marks Opponent Tightly / Defensive / Basic; Dictates Tempo / Playing Style / Basic; Stops Play / Playing Style / Basic. Sama dengan nama di `staffTraits.ts`.
+- 9ca759a6 (profil Eriono): panah merah kecil ke bawah di Dribbling, Passing, Shooting, Tackling, Creativity, Movement.
+- fdd0a8d7 (IGE Eriono, Attributes): baris Relationships dengan nilai 90 dan 99, daftarnya panjang ke bawah.

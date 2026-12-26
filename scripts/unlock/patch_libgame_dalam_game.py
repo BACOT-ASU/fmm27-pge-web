@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""IGE lebih lengkap dan formasi In/Out Possession langsung di dalam game, plus overlap lalu crossing (log 138, 142–144). Untuk libgame.so 27.1.0 versi Netflix.
+"""IGE lebih lengkap dan formasi In/Out Possession langsung di dalam game, plus overlap lalu crossing + Match Settings dan Full Match (log 138, 142–145). Untuk libgame.so 27.1.0 versi Netflix.
 
 Pakai: patch_libgame_dalam_game.py <libgame.so hasil patch_libgame_formasi_oop.py (v9)> <libgame.so keluar>
 Butuh clang, ld.lld, llvm-objcopy, llvm-nm (kodenya di dalam_game/dalam_game.c dan dalam_game/sambungan.S).
@@ -36,10 +36,15 @@ GAME = {  # nama di kode C / sambungan → alamat
     'g_staff_coach': 0x1094690, 'g_staff_scout': 0x1094A80, 'g_staff_physio': 0x1094E40, 'g_staff_manager': 0x1095200,
     'g_nonplayer': 0x1A8C130, 'g_coach': 0x1A8C160, 'g_dropdown': 0xF45BE8, 'g_formation': 0x15B3554, 'g_formation_name': 0x15B3004,
     'g_trait_name': 0x1AF2218, 'g_cross_level': 0x2F06994, 'g_option_value': 0x2E79918, 'g_choice': 0xF44A30,
+    'g_recolour': 0xBAD088, 'g_add_child': 0xBD3248, 'g_relation_colour': 0x183C380, 'g_ige_event': 0x109F0E8, 'g_trait_complex': 0x188FBA8,
+    'g_overlay': 0x1386B60, 'g_image_load': 0xB9E3A4, 'g_image_width': 0xB9B238, 'g_image_height': 0xB964F8, 'g_image_resize': 0xB9FAB0,
+    'g_options_item': 0x13E3CE4, 'g_match_settings': 0x11D0DE0, 'g_close_page': 0xF2F188, 'g_match_page': 0xF46430, 'g_match_option': 0x11D2B24,
+    'g_replay': 0xB615A4, 'g_in_highlight': 0xB65F24, 'g_frames_left': 0xB66700, 'g_match_mode': 0x1A7C6B4,
     # data: penunjuk di .got dan .rodata
     'g_styles_got': 0x31F9FB0, 'g_colour1_got': 0x31FA510, 'g_colour2_got': 0x31FA380, 'g_no_sound_got': 0x31FA9D0,
     'g_font_left': 0x5A4818, 'g_ige_widths': 0x64CC98,
     'g_relations_got': 0x31FBE58, 'g_formations_got': 0x31F9F48, 'g_traits_got': 0x31FA050, 'g_picked_formation': 0x3214D44,
+    'g_scale': 0x3213D18, 'g_match_prefs': 0x3BDE6F0, 'g_viewer': 0x321C868, 'g_screens': 0x36907D0, 'g_screen_now': 0x3320F18,
 }
 CALLS = {  # alamat bl → (fungsi asli, fungsi baru)
     0xF27D7C: ('g_ige_page', 'ige_new_page'), 0x109E8D0: ('g_columns', 'hook_ige_columns'), 0x109F78C: ('g_minus', 'hook_minus'),
@@ -54,13 +59,22 @@ CALLS = {  # alamat bl → (fungsi asli, fungsi baru)
     0x10939B8: ('g_staff_manager', 'staff_manager'), 0x1095EB0: ('g_staff_confirm', 'staff_confirm'), 0x1097CD4: ('g_rating_label', 'hook_staff_label'),
     **{at: ('g_staff_page', 'staff_new_page') for at in (0x10058DC, 0x1013628, 0x123D924)},
     **{at: ('g_staff_stars', 'staff_stars') for at in (0x1096CBC, 0x1096CE4, 0x1096D50, 0x1096D78)},
-    0x1383F3C: ('g_choice', 'attack_early'), 0x1384018: ('g_choice', 'attack_overlap'), 0x1383884: ('g_text', 'hook_attack_summary'),
+    0x1383F3C: ('g_choice', 'attack_early'), 0x1384018: ('g_choice', 'attack_overlap'), 0x138389C: ('g_overlay', 'hook_attack_symbol'),
+    0x1386C2C: ('g_image_load', 'overlay_image'), 0x109A81C: ('g_add_child', 'hook_ige_content'),
+    **{at: ('g_choice', 'ige_tab') for at in (0x109A358, 0x109A3DC, 0x109A478, 0x109A4FC, 0x109A598, 0x109A61C, 0x109A6B8, 0x109A73C)},
     0x2F4535C: ('g_cross_level', 'hook_crossing_level'), 0x2F4568C: ('g_cross_level', 'hook_crossing_place'),
     **{at: ('g_option_value', 'hook_option_value') for at in (0x2DB1E30, 0x2DB2914, 0x2DB4A8C)},
+    # Match Settings dari menu Options karier, dan pilihan Full Match
+    0x13E6BF8: ('g_options_item', 'options_item'), 0x11D1B40: ('g_label', 'settings_label'), 0x11D1C00: ('g_match_option', 'settings_option'),
+    0x11D2BB0: ('g_checkbox', 'settings_checkbox'), 0x11D0F1C: ('g_match_mode', 'settings_mode'), 0x11D287C: ('g_match_page', 'settings_done'),
+    **{at: ('g_replay', 'settings_replay') for at in (0x11D19DC, 0x11D1CC0, 0x11D27E0)}, 0x110E048: ('g_frames_left', 'frames_left'),
+    **{at: ('g_in_highlight', 'in_highlight') for at in (0xB64DB8, 0xEB16EC, 0xF46454, 0x10C8DE0, 0x10CDEE8, 0x110D870)},
 }
 WORDS = {  # halaman Attack: tiap tombol (0x100, 0x200, 0x300) mengganti pilihan lama; tombol yang sudah menyala dimatikan
     0x13860CC: (0xCA13010A, 0xAA13012A), 0x13860D0: (0xAA130129, 0xEB0A011F),
     0x13860D4: (0xEA13011F, 0x9A8A0133), 0x13860D8: (0x9A8A0133, 0xD503201F),
+    0x109A2B4: (0x52800086, 0x528000A6),  # IGE pemain: lima tab
+    0x1A7C6CC: (0x3829691F, 0xD503201F),  # pilihan highlight di luar 0/1 dibaca sebagai 0 tanpa ditimpa
 }
 JUMPS = {0x1599F0C: (0x12001C28, 'hook_position')}  # alamat → (instruksi asli, fungsi baru)
 TABLE = {  # entri relokasi vtable halaman Tactics, Squad, dan IGE staf: letak di file → (letak vtable, fungsi asli, fungsi baru)
@@ -68,6 +82,7 @@ TABLE = {  # entri relokasi vtable halaman Tactics, Squad, dan IGE staf: letak d
     0x1B6320: (0x3116E30, 'g_tactics_update', 'hook_tactics_update'),
     0x186AA0: (0x3105530, 'g_squad_draw', 'hook_squad_draw'), 0x186AB8: (0x3105538, 'g_squad_parts', 'hook_squad_parts'),
     0x186B00: (0x3105550, 'g_squad_event', 'squad_event'), 0x186B18: (0x3105558, 'g_squad_update', 'hook_squad_update'),
+    0x18D3E8: (0x3107CA0, 'g_ige_event', 'ige_event'),
     0x18C9F8: (0x3107878, 'g_staff_event', 'staff_event'),
 }
 

@@ -1,8 +1,9 @@
-// Fitur tambahan di dalam game untuk libgame.so 27.1.0 versi Netflix (log 138, 142). Dirakit oleh ../patch_libgame_dalam_game.py.
-//  A. IGE pemain, tab Attributes: 19 baris tambahan (CA, PA, tinggi, berat, 7 atribut tersembunyi, 8 kepribadian); panah bintang CA/PA memberi nilai pasti.
-//     Di bawahnya: relasi ke rekan seklub dan ke pemain lain yang sudah punya relasi.
-//  B. Tactics: tombol Base / In Poss. / Out of Poss. di samping lapangan, dan pemain bisa digeser per fase.
-//  C. IGE staf: reputasi, CA/PA, atribut, kepribadian, formasi, dan trait yang bisa diajarkan.
+// Fitur tambahan di dalam game untuk libgame.so 27.1.0 versi Netflix (log 138, 142, 145). Dirakit oleh ../patch_libgame_dalam_game.py.
+//  A. IGE pemain: 19 baris tambahan di tab Attributes (CA, PA, tinggi, berat, 7 atribut tersembunyi, 8 kepribadian); panah bintang CA/PA memberi nilai pasti.
+//     Tab kelima Relationships: petak rekan seklub berwarna seperti garis di lapangan, nilai 0-20.
+//  B. Tactics: tombol Base / In Poss. / Out of Poss. di samping lapangan, pemain bisa digeser per fase; halaman Attack: Overlap + Cross.
+//  C. IGE staf: reputasi, CA/PA, atribut, kepribadian, formasi, dan petak trait yang bisa diajarkan.
+//  D. Match Settings di menu Options karier, dan pilihan Full Match (seluruh pertandingan, bukan hanya highlight).
 typedef unsigned char u8; typedef signed char s8; typedef unsigned short u16; typedef short s16;
 typedef unsigned int u32; typedef unsigned long u64; typedef void *str;  // string game = satu pointer
 
@@ -26,9 +27,34 @@ extern s8 g_picked_formation[]; extern void **g_formations_got; extern struct { 
 typedef struct { u32 a, b; s16 value; } relation;
 extern struct { relation **begin, **end, **cap; } *g_relations_got;
 extern void g_append(str *, const char *, int), g_rating_label(void *, str *), g_set_ca(u8 *, int), g_set_pa(u8 *, int);
-extern void *g_styles_got, *g_no_sound_got; extern u32 *g_colour1_got, *g_colour2_got, *g_colour_selected_got; extern const char g_font_left[]; extern const u16 g_ige_widths[];
+extern void *g_styles_got, *g_no_sound_got; extern u32 *g_colour1_got, *g_colour2_got; extern const char g_font_left[]; extern const u16 g_ige_widths[];
+
+extern void *g_choice(u8 *page, u8 *table, int col, int row, str *, u64 id, u64 value, int kind, u8 on, u16 width, u8, void *);
+extern void g_recolour(void *, u32), g_add_child(void *, void *, int); extern u32 g_relation_colour(relation *); extern int to_units(int);
+extern u64 g_ige_event(u8 *, void *, u64, u64); extern int g_trait_complex(u64);
 
 #define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
+
+// ---------- tombol berwarna ----------
+enum { BLUE = 0xff5e9fe8u, DARK = 0xff2a2a2au, WHITE = 0xffffffffu, INK = 0xff101010u };
+static void refresh(u8 *b) { if (b[0x10] & 2) (*(void (**)(void *))(PTR(b, 0) + 0x10))(b); }
+static void paint(u8 *b, u32 fill, u32 text) {  // tombol bergaya tab_horizontal_recolour_selected
+    g_recolour(b + 0x1d0, fill);
+    if (*(u32 *)(b + 0xa8) != text) { refresh(b); *(u32 *)(b + 0xa8) = text; }
+    refresh(b);
+}
+static u8 *tile(u8 *page, void *table, int col, int row, const char *text, str *name, u64 id, int value, int width, u32 fill, u32 ink) {
+    str s = 0;
+    if (!name) g_text(&s, text, -1);
+    u8 *b = g_choice(page, table, col, row, name ? name : &s, id, value, 0, 1, width, 0, page);
+    if (!name) g_text_free(&s);
+    if (b) paint(b, fill, ink);
+    return b;
+}
+static int columns_for(void *table, int size, int lo, int hi) {  // kolom sebanyak yang muat di lebar tabel
+    int n = to_units(*(s16 *)((u8 *)table + 0xc)) / size;
+    return n < lo ? lo : n > hi ? hi : n;
+}
 
 // ---------- A. IGE ----------
 enum { ROWS = 19, FIRST_ID = 0x18, FIRST_ROW = 11, CA = 0, PA = 1, HEIGHT = 2, WEIGHT = 3, FIRST_PERSON = 11 };
@@ -43,9 +69,9 @@ static int high(int i) { return i <= PA ? 200 : i == HEIGHT ? 220 : i == WEIGHT 
 static u8 *slot(u8 *page, int i) { return (i < FIRST_PERSON ? PTR(page, 0x738) : PTR(page, 0x730)) + OFFSET[i]; }
 static s16 *ability(u8 *page, int i) { return (s16 *)(page + 0x7aa) + i; }  // CA/PA yang sedang diedit; dipakai juga oleh tab Personal
 
-// relasi: satu baris per pemain lain
-enum { MAX_RELATIONS = 60 };
-static struct { u32 other[MAX_RELATIONS]; s8 old[MAX_RELATIONS], now[MAX_RELATIONS]; int count, changed; } rel;
+// relasi: satu petak per pemain lain
+enum { MAX_RELATIONS = 60, REL_TAB = 5, REL_PICK = 0x6c01, REL_STEP = 0x6c02, REL_ALL = 0x6c03, TRAIT_PICK = 0x6c04 };
+static struct { u32 other[MAX_RELATIONS]; s8 old[MAX_RELATIONS], now[MAX_RELATIONS]; int count, changed, pick; u8 *title, *cell[MAX_RELATIONS]; } rel;
 u16 ige_checkbox_row;  // baris centang Link Ability; dibaca hook_checkbox
 static const u16 WIDE[3] = {4, 8, 1};  // lebar kolom tab Personal
 
@@ -64,7 +90,7 @@ static void add_other(u32 other) {
 }
 static void load_relations(void) {
     u32 me = index_of(ige.person); int club = *(int *)(ige.person + 0x24);
-    rel.count = rel.changed = 0;
+    rel.count = rel.changed = rel.pick = 0;
     for (u32 i = 0, n = *(u32 *)(g_people + 0xec); club >= 0 && i < n; i++) {
         u8 *p = g_person(g_people, i);
         if (p && i != me && *(int *)(p + 0x24) == club) add_other(i);
@@ -113,22 +139,73 @@ static void show(u8 *page, int i) { show_number(page, i % 2 * 2 + 1, FIRST_ROW +
 
 void ige_new_page(void *page, void *a, int b, u64 c, int d, int e) { ige.page = 0; ige.changed = rel.changed = 0; g_ige_page(page, a, b, c, d, e); }
 
-enum { TITLE_ROW = FIRST_ROW + (ROWS + 1) / 2 };
-static void relation_rows(u8 *page, void *table, void *font) {
-    str s = 0;
-    ige_checkbox_row = TITLE_ROW;
-    if (!rel.count) return;
-    g_columns(table, 3, WIDE);
-    g_text(&s, "Relationships", -1); g_label(table, 0, TITLE_ROW, &s, font); g_text_free(&s);
-    for (int i = 0; i < rel.count; i++) {
-        int row = TITLE_ROW + 1 + i; s = 0;
-        g_person_name(g_person(g_people, rel.other[i]), &s, 5); g_label(table, 0, row, &s, font); g_text_free(&s);  // 5 = nama seperti di lapangan
-        s = 0; number(&s, rel.now[i]);
-        g_adjuster(page, table, 1, row, &s, *g_colour1_got, *g_colour2_got, 2, 0x96, FIRST_ID + ROWS + i, 1, 1, 0xaa, 0x1e, 2, 0x1e, 2);
-        g_text_free(&s);
-    }
-    ige_checkbox_row = TITLE_ROW + 1 + rel.count;
+// tab Relationships
+static int level_of(int v) { return (v + 105) / 10; }   // -100..100 -> 0..20, dibulatkan; 10 = netral
+static void relation_text(int i, str *s, int with_value) {
+    *s = 0; g_person_name(g_person(g_people, rel.other[i]), s, 5);  // 5 = nama seperti di lapangan
+    if (with_value) { g_append(s, " ", -1); append_number(s, level_of(rel.now[i])); }
 }
+static u32 relation_fill(int i) {
+    relation r = {0, 0, rel.now[i]};
+    return rel.now[i] > 25 || rel.now[i] < -25 ? g_relation_colour(&r) : DARK;
+}
+static void relation_paint(int i) {  // petak terpilih biru; lainnya sewarna garis di lapangan
+    u32 fill = i == rel.pick ? BLUE : relation_fill(i);
+    if (rel.cell[i]) paint(rel.cell[i], fill, fill == DARK || fill == BLUE ? WHITE : INK);
+}
+static void relation_show(u8 *page, int i) {
+    str s; relation_text(i, &s, 1);
+    if (rel.cell[i]) g_set_text(rel.cell[i], &s);
+    g_text_free(&s); relation_paint(i);
+    if (i != rel.pick) return;
+    relation_text(i, &s, 0); if (rel.title) g_set_text(rel.title, &s);
+    g_text_free(&s); show_number(page, 1, 0, level_of(rel.now[i]));
+}
+static void relation_grid(u8 *page) {
+    static const u16 TOP[3] = {5, 6, 3};
+    void *table = PTR(page, 0x470); str s;
+    if (!table || !PTR(page, 0x730) || !PTR(page, 0x738)) return;
+    load(page); rel.title = 0;
+    if (!rel.count) return;
+    int width = to_units(*(s16 *)((u8 *)table + 0xc)), n = columns_for(table, 112, 4, 8);
+    g_columns(table, 3, TOP);
+    relation_text(rel.pick, &s, 0); rel.title = tile(page, table, 0, 0, 0, &s, REL_PICK, -1, width * 5 / 14 - 4, BLUE, WHITE); g_text_free(&s);
+    s = 0; number(&s, level_of(rel.now[rel.pick]));
+    g_adjuster(page, table, 1, 0, &s, *g_colour1_got, *g_colour2_got, 2, REL_STEP, 0, 1, 1, 0xaa, 0x1e, 2, 0x1e, 2); g_text_free(&s);
+    tile(page, table, 2, 0, "All 20", 0, REL_ALL, 0, width * 3 / 14 - 4, DARK, WHITE);
+    g_columns(table, n, 0);
+    for (int i = 0; i < rel.count; i++) {
+        relation_text(i, &s, 1);
+        rel.cell[i] = tile(page, table, i % n, 1 + i / n, 0, &s, REL_PICK, i, width / n - 3, DARK, WHITE);
+        g_text_free(&s); relation_paint(i);
+    }
+}
+u64 ige_event(u8 *page, void *widget, u64 id, u64 value) {
+    if (id < REL_PICK || id > REL_ALL) return g_ige_event(page, widget, id, value);
+    if (page[0x6f4] != REL_TAB || ige.page != page || ige.person != PTR(page, 0x730) || !rel.count) return 0;
+    int i = (s16)value, old = rel.pick;
+    if (id == REL_PICK) {
+        if (i < 0 || i >= rel.count || i == old) return 0;
+        rel.pick = i; relation_paint(old); relation_show(page, i);
+    } else if (id == REL_STEP) {
+        int v = level_of(rel.now[old]) + ((g_direction(widget) & 0xff) == 1 ? 1 : -1);
+        if (v < 0 || v > 20) return 0;
+        rel.now[old] = v * 10 - 100; rel.changed = 1; relation_show(page, old);
+    } else for (i = 0; i < rel.count; i++) if (level_of(rel.now[i]) != 20) { rel.now[i] = 100; rel.changed = 1; relation_show(page, i); }
+    return 0;
+}
+// tab IGE: empat tab asli dibuat 4/5 lebarnya, lalu tab kelima
+void *ige_tab(u8 *page, u8 *table, int col, int row, str *text, u64 id, u64 value, int kind, u8 on, u16 width, u8 a, void *b) {
+    width = width * 4 / 5;
+    void *tab = g_choice(page, table, col, row, text, id, value, col == 3 ? 1 : kind, on, width, a, b);
+    if (col != 3) return tab;
+    str s = 0; int open = page[0x6f4] == REL_TAB; g_text(&s, "Relationships", -1);
+    u8 *own = g_choice(page, table, 4, row, &s, open ? 0 : 0x1006, open ? 0 : REL_TAB, 2, open, width, a, b);
+    g_text_free(&s);
+    if (open && own) { refresh(own); *(u32 *)(own + 0xa8) = WHITE; }
+    return tab;
+}
+void ige_content(void *parent, void *table, int flag, u8 *page) { g_add_child(parent, table, flag); if (page[0x6f4] == REL_TAB) relation_grid(page); }
 
 static void ige_rows(u8 *page) {
     void *table = PTR(page, 0x470), *font;
@@ -143,7 +220,7 @@ static void ige_rows(u8 *page) {
         g_adjuster(page, table, col + 1, row, &s, *g_colour1_got, *g_colour2_got, 2, 0x96, FIRST_ID + i, 1, 1, 0x55, 0x1e, 2, 0x1e, 2);
         g_text_free(&s);
     }
-    relation_rows(page, table, font);
+    ige_checkbox_row = FIRST_ROW + (ROWS + 1) / 2;
 }
 
 static int step_to(int v, int step, int size, int lo, int hi) {  // ke kelipatan size berikutnya, tidak keluar batas
@@ -158,14 +235,9 @@ void ige_before_checkbox(void *table, int n, const u16 *widths, u8 *page) { ige_
 // 1 = baris tambahan (sudah ditangani), 0 = atribut asli
 int ige_step(u8 *page, int id, int step) {
     int i = (s8)id - FIRST_ID;
-    if (i < 0 || i >= ROWS + MAX_RELATIONS) return 0;
+    if (i < 0 || i >= ROWS) return 0;
     if (!PTR(page, 0x730) || !PTR(page, 0x738)) return 1;
     load(page);
-    if (i >= ROWS) {
-        i -= ROWS;
-        if (i < rel.count) { rel.now[i] = step_to(rel.now[i], step, 10, -100, 100); rel.changed = 1; show_number(page, 1, TITLE_ROW + 1 + i, rel.now[i]); }
-        return 1;
-    }
     int v = value(page, i) + step;
     if (step > 0 ? v > high(i) : v < low(i)) return 1;  // nilai di luar batas hanya bisa digeser ke arah batas
     if (i > PA) { ige.value[i] = v; ige.changed |= 1u << i; show(page, i); return 1; }
@@ -248,14 +320,13 @@ static int phase_tapped(u8 *event, u64 id) {  // kode balik 5 = gambar ulang pen
 
 // Dipanggil sesudah lapangan digambar penuh: tiga tombol di jalur hijau kiri. x, w = lapangan tanpa jalur; full = lebar dengan jalur.
 void phase_buttons(u8 *page, int x, int y, int w, int h, int full) {
-    static const char STYLE[2][31] = {"middle_tab_horizontal", "middle_tab_horizontal_selected"}, NAME[3][13] = {"Base", "In Poss.", "Out of Poss."};
+    static const char NAME[3][13] = {"Base", "In Poss.", "Out of Poss."};
     static const u8 TOP[3] = {10, 26, 44};
     int margin = (s16)g_margin(full), wide = margin;
     if (margin * 20 >= full) x -= margin; else wide = full / 9;  // layar tanpa jalur: di tepi kiri lapangan
     int pad = wide / 24 + 1, height = h * 8 / 100;
-    for (int i = BASE; i <= DEFEND; i++) {
-        void *style = g_font(g_styles_got, STYLE[i == phase], 0);
-        if (!style) continue;
+    void *style = g_font(g_styles_got, "tab_horizontal_recolour_selected", 0);
+    for (int i = BASE; style && i <= DEFEND; i++) {
         u8 *b = g_new(0x338); str label = 0, none = 0; int top = y + h * TOP[i] / 100, room = wide - 4 * pad;
         g_text(&label, NAME[DEFEND], -1); int width = (s16)text_width(style, &label); g_text_free(&label); label = 0;  // yang terpanjang, supaya ketiganya seukuran
         g_text(&none, "", -1); g_text(&label, NAME[i], -1);
@@ -264,6 +335,7 @@ void phase_buttons(u8 *page, int x, int y, int w, int h, int full) {
         g_text_free(&none); g_text_free(&label);
         *(u32 *)(b + 0xb8) = *(u32 *)(page + 0x2c);  // seperti tombol Relationships
         (*(void (**)(void *, void *, int))(PTR(page, 0) + 0x10))(page, b, 1);
+        paint(b, i == phase ? BLUE : DARK, WHITE);  // dasar gelap, yang aktif biru
     }
 }
 
@@ -319,14 +391,14 @@ int tactics_same(u8 *a, u8 *b) {  // tombol Confirm/tanya simpan juga harus meli
 }
 
 // ---------- C. IGE staf ----------
-enum { S_CA, S_PA, S_REP, S_ATTR, S_PERSON = S_ATTR + 7, S_TRAIT = S_PERSON + 8, S_ROWS = S_TRAIT + 3, S_ID = 0x96 };
-static const char STAFF_LABEL[S_ROWS][18] = {"Current Ability", "Potential Ability", "Reputation", "Financial Control", "Discipline", "Judging Ability", "Judging Potential",
+enum { S_CA, S_PA, S_REP, S_ATTR, S_PERSON = S_ATTR + 7, S_TRAIT = S_PERSON + 8, S_ID = 0x96 };
+static const char STAFF_LABEL[S_TRAIT][18] = {"Current Ability", "Potential Ability", "Reputation", "Financial Control", "Discipline", "Judging Ability", "Judging Potential",
     "People Management", "Motivating", "Tactical Knowl.", "Adaptability", "Ambition", "Determination", "Loyalty", "Pressure", "Professional.", "Sportsmanship",
-    "Temperament", "Player Trait 1", "Player Trait 2", "Player Trait 3"};
+    "Temperament"};
 static const char FORMATION_LABEL[3][20] = {"Preferred Formation", "Attacking Formation", "Defensive Formation"};
 static const u8 STAFF_OFFSET[S_TRAIT] = {4, 6, 8, 0x15, 0x19, 0x1b, 0x1c, 0x1d, 0x1f, 0x23, 0x71, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78};
 static const u8 TRAITS[] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 30, 31, 32, 33, 34, 35, 36, 37, 38, 41, 42, 43, 44, 45, 46, 47};
-static struct { u8 *page, *person, *record; u64 *traits; u32 changed; s16 value[S_ROWS]; s8 row[S_ROWS]; } staff;  // nilai trait = urutan di TRAITS, -1 kosong
+static struct { u8 *page, *person, *record; u64 *traits, mask; u32 changed; s16 value[S_TRAIT]; s8 row[S_TRAIT], col[S_TRAIT]; } staff;  // mask = trait yang sedang dipilih
 
 static int staff_size(int i) { return i <= S_PA ? 2 : i == S_REP ? 2 : 1; }
 static u8 *staff_slot(int i) { return (i < S_PERSON ? staff.record : staff.person) + STAFF_OFFSET[i]; }
@@ -340,29 +412,48 @@ static void staff_load(u8 *page) {
     if (staff.record && page[0x644] != 3) for (int i = 0; i < 3; i++) page[0x64a + i] = staff.record[0x25 + i];  // halaman asli hanya mengisinya untuk manajer
     u8 *coach = g_coach(staff.person);
     if (coach && g_traits_got->mask && *(u32 *)coach < (u32)g_traits_got->count) staff.traits = g_traits_got->mask + *(u32 *)coach;
-    for (int i = S_TRAIT; i < S_ROWS; i++) staff.value[i] = -1;
-    if (staff.traits) for (int k = 0, i = S_TRAIT; k < (int)sizeof TRAITS && i < S_ROWS; k++) if (*staff.traits >> TRAITS[k] & 1) staff.value[i++] = k;
+    staff.mask = staff.traits ? *staff.traits : 0;
 }
 
-static void staff_text(int i, str *s) {
-    int v = staff.value[i]; *s = 0;
-    if (i < S_TRAIT) number(s, v);
-    else if (v < 0 || !(g_trait_name(1ull << TRAITS[v], s, 0) & 1)) g_text(s, "None", -1);
-}
-static void staff_row(u8 *page, void *table, void *font, int row, int i) {
+static void staff_cell(u8 *page, void *table, void *font, int row, int col, int i) {
     str s = 0;
-    staff.row[i] = row;
-    g_text(&s, STAFF_LABEL[i], -1); g_label(table, 0, row, &s, font); g_text_free(&s);
-    staff_text(i, &s);
-    g_adjuster(page, table, 1, row, &s, *g_colour1_got, *g_colour2_got, 2, S_ID, i, 1, 1, 0xaa, 0x1e, 2, 0x1e, 2);
+    staff.row[i] = row; staff.col[i] = col * 2 + 1;
+    g_text(&s, STAFF_LABEL[i], -1); g_label(table, col * 2, row, &s, font); g_text_free(&s); s = 0;
+    number(&s, staff.value[i]);
+    g_adjuster(page, table, col * 2 + 1, row, &s, *g_colour1_got, *g_colour2_got, 2, S_ID, i, 1, 1, 0x55, 0x1e, 2, 0x1e, 2);
     g_text_free(&s);
+}
+static int staff_block(u8 *page, void *table, void *font, int row, int from, int to) {  // dua atribut per baris
+    g_columns(table, 5, g_ige_widths);
+    for (int i = from; i < to; i++) staff_cell(page, table, font, row + (i - from) / 2, (i - from) % 2, i);
+    return row + (to - from + 1) / 2;
+}
+static void trait_paint(u8 *b, int k) { paint(b, staff.mask >> TRAITS[k] & 1 ? BLUE : DARK, WHITE); }
+static int staff_traits(u8 *page, void *table, void *font, int row) {  // petak pilihan: biru = diajarkan; Basic dulu, lalu Advanced
+    static const char TITLE[2][25] = {"Player Traits - Basic", "Player Traits - Advanced"};
+    int n = columns_for(table, 150, 3, 5), width = to_units(*(s16 *)((u8 *)table + 0xc)) / n - 3;
+    for (int hard = 0; hard < 2; hard++) {
+        str s = 0; int col = 0;
+        g_columns(table, 1, 0); g_text(&s, TITLE[hard], -1); g_label(table, 0, row++, &s, font); g_text_free(&s);
+        g_columns(table, n, 0);
+        for (int k = 0; k < (int)sizeof TRAITS; k++) {
+            u64 bit = 1ull << TRAITS[k]; s = 0;
+            if ((g_trait_complex(bit) & 1) != hard || !(g_trait_name(bit, &s, 0) & 1)) continue;
+            u8 *b = tile(page, table, col, row, 0, &s, TRAIT_PICK, k, width, DARK, WHITE);
+            g_text_free(&s); if (b) trait_paint(b, k);
+            if (++col == n) { col = 0; row++; }
+        }
+        if (col) row++;
+    }
+    return row;
 }
 static int staff_rows(u8 *page, int row) {
     void *table = PTR(page, 0x470), *font; int manager = page[0x644] == 3;
     if (!table || !PTR(page, 0x678) || !(font = g_font(g_styles_got, g_font_left, 0))) return row;
     staff_load(page);
     if (staff.record) {
-        if (!manager) for (int i = S_CA; i <= S_REP; i++) staff_row(page, table, font, row++, i);  // manajer sudah punya baris aslinya
+        if (!manager) row = staff_block(page, table, font, row, S_CA, S_ATTR);  // manajer sudah punya baris aslinya
+        if (!manager) g_columns(table, 3, WIDE);
         if (!manager) for (int i = 0; i < 3; i++) {
             str s = 0; int f = g_picked_formation[i * 4];  // hasil pilihan terakhir, -1 = belum memilih
             if (f >= 0) page[0x64a + i] = f;
@@ -372,11 +463,9 @@ static int staff_rows(u8 *page, int row) {
             g_dropdown(page, table, 1, row++, &s, *g_colour1_got, *g_colour2_got, 0x69, i, 1, 0xaa, 3);
             g_text_free(&s);
         }
-        for (int i = S_ATTR; i < S_PERSON; i++) staff_row(page, table, font, row++, i);
     }
-    for (int i = S_PERSON; i < S_TRAIT; i++) staff_row(page, table, font, row++, i);
-    if (staff.traits) for (int i = S_TRAIT; i < S_ROWS; i++) staff_row(page, table, font, row++, i);
-    return row;
+    row = staff_block(page, table, font, row, staff.record ? S_ATTR : S_PERSON, S_TRAIT);
+    return staff.traits ? staff_traits(page, table, font, row) : row;
 }
 void staff_coach(u8 *page) { g_staff_coach(page); staff_rows(page, 6); }
 void staff_scout(u8 *page) { g_staff_scout(page); staff_rows(page, 6); }
@@ -384,35 +473,21 @@ void staff_physio(u8 *page) { g_staff_physio(page); staff_rows(page, 6); }
 void staff_manager(u8 *page) { g_staff_manager(page); staff_rows(page, 10); }
 u64 staff_new_page(void *page, void *a, int person, int mode) { staff.page = 0; staff.changed = 0; return g_staff_page(page, a, person, mode); }
 
-static void staff_show(u8 *page, int i) {
-    void *cell = g_cell(PTR(page, 0x470), 1, staff.row[i]); str s;
-    if (cell) { staff_text(i, &s); g_set_text(cell, &s); g_text_free(&s); }
-}
-static void next_trait(int i, int step) {
-    int v = staff.value[i], n = sizeof TRAITS;
-    for (int tries = 0; tries <= n; tries++) {
-        v += step; if (v >= n) v = -1; else if (v < -1) v = n - 1;
-        int used = 0; str s = 0;
-        if (v < 0) break;
-        for (int k = S_TRAIT; k < S_ROWS; k++) used |= k != i && staff.value[k] == v;
-        if (used || !(g_trait_name(1ull << TRAITS[v], &s, 0) & 1)) continue;
-        g_text_free(&s); break;
-    }
-    staff.value[i] = v;
-}
+static void staff_show(u8 *page, int i) { show_number(page, staff.col[i], staff.row[i], staff.value[i]); }
 u64 staff_event(u8 *page, void *widget, u64 id, u64 value) {
     int i = (s16)value;
-    if (id != S_ID) return g_staff_event(page, widget, id, value);
-    if (!PTR(page, 0x678) || i < 0 || i >= S_ROWS) return 0;
+    if (id != S_ID && id != TRAIT_PICK) return g_staff_event(page, widget, id, value);
+    if (!PTR(page, 0x678) || i < 0 || i >= (id == S_ID ? S_TRAIT : (int)sizeof TRAITS)) return 0;
     staff_load(page);
-    if (i < S_PERSON ? !staff.record : i >= S_TRAIT && !staff.traits) return 0;
-    int step = (g_direction(widget) & 0xff) == 1 ? 1 : -1, v = staff.value[i], next;
-    if (i >= S_TRAIT) next_trait(i, step);
-    else {
-        next = i <= S_PA ? step_to(v, step, 5, 1, 200) : i == S_REP ? step_to(v, step, 250, 1, 10000) : step_to(v, step, 1, 1, 20);
-        staff.value[i] = next;
-        if (i <= S_PA && (i == S_CA ? staff.value[S_PA] < next : staff.value[S_CA] > next)) { staff.value[!i] = next; staff.changed |= 1u << !i; staff_show(page, !i); }
+    if (id == TRAIT_PICK) {
+        if (staff.traits) { staff.mask ^= 1ull << TRAITS[i]; trait_paint(widget, i); }
+        return 0;
     }
+    if (i < S_PERSON && !staff.record) return 0;
+    int step = (g_direction(widget) & 0xff) == 1 ? 1 : -1, v = staff.value[i], next;
+    next = i <= S_PA ? step_to(v, step, 5, 1, 200) : i == S_REP ? step_to(v, step, 250, 1, 10000) : step_to(v, step, 1, 1, 20);
+    staff.value[i] = next;
+    if (i <= S_PA && (i == S_CA ? staff.value[S_PA] < next : staff.value[S_CA] > next)) { staff.value[!i] = next; staff.changed |= 1u << !i; staff_show(page, !i); }
     staff.changed |= 1u << i;
     staff_show(page, i);
     return 0;
@@ -427,12 +502,7 @@ int staff_confirm(u8 *page) {
         else for (int k = 0; k < (i == S_REP ? 3 : 1); k++) ((s16 *)staff_slot(i))[k] = staff.value[i];  // tiga angka reputasi, sama seperti layar asli
     }
     if (staff.record && page[0x644] != 3) for (int i = 0; i < 3; i++) if ((s8)page[0x64a + i] >= 0) staff.record[0x25 + i] = page[0x64a + i];
-    if (staff.traits && staff.changed >> S_TRAIT) {  // bit lain (trait keempat dan seterusnya, bit tanpa nama) dibiarkan
-        u64 mask = *staff.traits;
-        for (int k = 0, n = 0; k < (int)sizeof TRAITS && n < 3; k++) if (mask >> TRAITS[k] & 1) { mask &= ~(1ull << TRAITS[k]); n++; }
-        for (int i = S_TRAIT; i < S_ROWS; i++) if (staff.value[i] >= 0) mask |= 1ull << TRAITS[staff.value[i]];
-        *staff.traits = mask;
-    }
+    if (staff.traits) *staff.traits = staff.mask;  // hanya bit yang diketuk yang berubah
     staff.changed = 0;
     return ok;
 }
@@ -449,7 +519,6 @@ void staff_rating_label(void *label, str *text, u8 *page, int is_pa) {
 
 // ---- halaman Tactics → Attack: tombol ketiga di baris Early Crosses / Look For Overlap ----
 enum { EARLY = 0x100, OVERLAP = 0x200, OVERLAP_CROSS = EARLY | OVERLAP };  // tombol baru = dua bit sekaligus, di game asli tidak pernah terjadi
-extern void *g_choice(u8 *page, u8 *table, int col, int row, str *, u64 id, u64 value, int kind, u8 on, u16 width, u8, void *);
 static u32 attack_choice(u8 *page) { return *(u32 *)(page + 0x670) & OVERLAP_CROSS; }
 static u16 attack_widths[4]; static int attack_columns;
 
@@ -468,4 +537,63 @@ void *attack_overlap(u8 *page, u8 *table, int col, int row, str *text, u64 id, u
     if (attack_columns >= 1 && attack_columns <= 4) g_columns(table, attack_columns, attack_widths);  // baris berikutnya kembali seperti asli
     return button;
 }
-void attack_summary(str *out, const char *text, int n, u8 *page) { g_text(out, attack_choice(page) == OVERLAP_CROSS ? "overlap + cross" : text, n); }
+// Simbol di lapangan halaman Attack = gambar bernama. Dua pilihan sekaligus: gambar overlap, lalu gambar crossing dipendekkan di dekat garis gawang.
+extern void g_overlay(u8 *page, int x, int y, str *name); extern int g_image_load(void *, str *, int, int), g_image_width(void *), g_image_height(void *); extern void g_image_resize(void *, int, int, int);
+static u8 short_image;
+void attack_symbol(u8 *page, int x, int y, str *name, int offset) {
+    if (attack_choice(page) != OVERLAP_CROSS) { g_overlay(page, x, y, name); return; }
+    str s = 0; g_text(&s, "look for overlap", -1); g_overlay(page, x, y, &s); g_text_free(&s);
+    short_image = 1; g_overlay(page, x, y - offset, name); short_image = 0;
+}
+int overlay_image(void *image, str *path, int a, int b) {
+    int ok = g_image_load(image, path, a, b);
+    if (short_image && (ok & 1)) g_image_resize(image, (s16)g_image_width(image), (s16)g_image_height(image) * 45 / 100, 1);
+    return ok;
+}
+
+// ---------- D. Match Settings di menu Options karier, dan Full Match ----------
+enum { MODE = 0x3030, FULL_MATCH = 2, LEFT_PITCH = 0x1760 };  // MODE di g_match_prefs: 1 key moments, 0 lebih banyak, 2 pilihan baru
+extern u8 g_match_prefs[], *g_viewer; extern void *g_screens[], *g_screen_now; extern void *g_options_item(void *, u16 *, void *, str *, void *, u64, u64);
+extern void g_match_settings(void *, void *), g_close_page(void *), g_match_page(void *, int), g_match_option(void *, void *, int, int, void *, int, u64, u64);
+extern int g_replay(void), g_in_highlight(u8 *); extern u64 g_frames_left(u8 *);
+
+static int full_match(u8 *viewer) {  // tidak berlaku untuk pertandingan tersimpan, yang hanya menyimpan cuplikan
+    return g_match_prefs[MODE] == FULL_MATCH && viewer && PTR(viewer, 0x16c0) && !(PTR(viewer, 0x16c0)[0x28] & 0x20);
+}
+int in_highlight(u8 *viewer) {
+    if (!full_match(viewer)) return g_in_highlight(viewer);
+    u8 left = viewer[LEFT_PITCH]; int r = g_in_highlight(viewer);
+    viewer[LEFT_PITCH] = left;  // fungsi asli menghapus tanda "pemakai pindah dari lapangan" di luar highlight
+    return r | 1;
+}
+u64 frames_left(u8 *viewer) { return full_match(viewer) ? 0 : g_frames_left(viewer); }  // 0 = gambar lapangan tidak diredupkan
+
+int settings_mode(void) { int m = g_match_prefs[MODE]; return m <= FULL_MATCH ? m : 0; }
+int settings_replay(void) { return g_viewer ? g_replay() : 0; }  // dari menu karier tidak ada pertandingan
+void settings_done(void *page, int flag) { if (g_viewer) g_match_page(page, flag); else g_close_page(g_screen_now); }
+void *settings_label(void *table, int col, int row, str *s, void *font) {  // baris Highlights: empat kolom supaya muat tiga pilihan
+    static const u16 FOUR[4] = {50, 40, 40, 40};
+    g_columns(table, 4, FOUR); return g_label(table, col, row, s, font);
+}
+void settings_option(void *ctx, void *table, int col, int row, void *text, int on, u64 id, u64 value) {
+    g_match_option(ctx, table, col, row, text, on, id, value);
+    u8 *page = PTR(ctx, 8);
+    g_match_option(ctx, table, 3, row, text, page[0x657] == FULL_MATCH, id, FULL_MATCH);
+}
+void *settings_checkbox(void *table, int col, int row, str *text, void *style, void *sound, u64 id, u64 value, u8 kind) {
+    extern void *g_checkbox(void *, int, int, str *, void *, void *, u64, u64, u8);
+    if (id != 0x67 || value != FULL_MATCH) return g_checkbox(table, col, row, text, style, sound, id, value, kind);
+    str s = 0; g_text(&s, "Full Match", -1);
+    void *b = g_checkbox(table, col, row, &s, style, sound, id, value, kind);
+    g_text_free(&s);
+    return b;
+}
+static u64 open_settings(void) { void *page = g_new(0x678); g_match_settings(page, g_screens[0x460 / 8]); return 0xa; }
+void *options_item(void *table, u16 *row, void *handler, str *text, void *image, u64 index, u64 x) {
+    void *item = g_options_item(table, row, handler, text, image, index, x);
+    if (index == 3) {  // sesudah Preferences
+        str s = 0; g_text(&s, "Match Settings", -1);
+        g_options_item(table, row, open_settings, &s, image, index, x); g_text_free(&s);
+    }
+    return item;
+}

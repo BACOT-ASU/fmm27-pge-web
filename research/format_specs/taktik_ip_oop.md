@@ -69,5 +69,14 @@ Sejak v13 (log 142, belum diuji di game) fase dipilih lewat tiga tombol di jalur
 - Geser: `0x137eb28` → `0x1598910` dan `0x1833014` dibungkus; di fase hanya daftar kedua yang berubah.
 - Di karier layar ini adalah halaman Squad (vtable `0x31054d0`): gambar `0xfe1d5c` dan `0xe83bdc`, sentuh `0xfe4df4`, perbarui `0xff5714`, tab `0xfe4490`, geser `0xfe739c`. Tanda mode Tactics: `0x369a25c`. Posisi → slot (`0x159b9bc`) dan jarak satu garis (`0x15a2ed4`) memakai posisi fase.
 
+## Tampilan pertandingan: highlight dan Full Match (log 145)
+Dari kode (VERIFIED), belum diuji di game:
+- Setelan di 0x3bde6f0: +0x3030 pilihan highlight (1 = key, 0 = lebih banyak; asli menolak ≥ 2; v16: 2 = Full Match), +0x302a Highlight Speed (5–300 ms per frame), +0x302e jeda di luar highlight.
+- `0xb65f24(penampil)` = "sekarang sedang highlight?". v16 menjawab "ya" untuk pertandingan langsung bila pilihannya Full Match; pemanggil 0xb6702c (memangkas frame pertandingan tersimpan) dibiarkan asli.
+- `0xb66700` = sisa frame highlight, dipakai untuk meredupkan lapangan; Full Match selalu 0.
+- Penampil = *0x321c868; kosong di luar pertandingan. Halaman setelan `0x11d0de0` membutuhkannya di 0xb615a4 dan 0xf46430, jadi v16 menjaganya saat dibuka dari menu karier.
+- Penampil +0x1760 = pemakai pindah dari lapangan saat highlight; Full Match tidak menghapus tanda ini supaya halaman lain tetap bisa dibuka.
+- Simbol di halaman Attack: `0x1386b60(halaman, x, y, &nama gambar)`, gambar di `/gui_images/icons/formation/overlays/`.
+
 ## Belum dibuat
 - Instruksi tim per fase dan instruksi selengkap PC: apakah mesin menerima semuanya dari versi mobile = UNKNOWN (pengubah instruksi `0xb6d638`).

@@ -974,14 +974,30 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Saat menyala: pemain sayap memakai tingkat crossing "sering" dan "dari dekat garis gawang" (pengaturan bawaan mesin); nilai pilihan crossing ×2,5 bila jarak ke garis gawang ≤ 17 m dan di luar lebar kotak penalti, ×0,25 bila masih lebih jauh dari 17 m. Angka pengali = perkiraan.
 - SHA-256 v15 `8eb36671…56b6`. Emulasi: tiga tombol, ringkasan, tingkat crossing 3.300 pemain, nilai aksi dua arah serang, dan uji v13 diulang: 0 gagal. Belum diuji di game.
 
+145. **Hasil uji v15 dan libgame v16 (26 Des).** Dari 7 foto Bacad: tiga tombol di kiri lapangan muncul dan jalan; Attack punya tiga tombol (Overlap + Cross menyala); IGE pelatih jalan sampai trait tersimpan; relasi di IGE jalan; tidak ada crash. Statistik crossing belum ada.
+- Permintaan: dasar tombol fase gelap; simbol Overlap + Cross di lapangan; trait pelatih berupa pilihan dan arti Complexity; arti panah bawah di stat pemain; relasi skala 0–20 di tab sendiri, berwarna, tidak banyak gulir; menu setelan pertandingan di Options karier; pilihan seluruh pertandingan.
+- Kesalahan v15: teks yang diganti di 0x1383884 ternyata nama gambar (`/gui_images/icons/formation/overlays/`), jadi simbolnya hilang. v16: dua gambar asli digambar bersama (overlap penuh, crossing dipendekkan 45% di atas).
+- v16: (a) tombol fase gelap, yang aktif biru; (b) IGE pemain dapat tab kelima **Relationships**: petak nama + angka 0–20 (10 netral), warna sama dengan garis di lapangan, ketuk nama lalu − / +, tombol All 20; hanya yang diubah yang ditulis (angka × 10 − 100); (c) Edit Staff dua kolom; trait pelatih jadi petak pilihan, dikelompokkan Basic / Advanced, tanpa batas tiga; (d) **Match Settings** di menu Options karier (halaman yang sama dengan yang di pertandingan); (e) pilihan ketiga **Full Match** di baris Highlights.
+- Complexity (VERIFIED, `0x188fba8`): sifat tetap tiap trait, bukan nilai pelatih; Advanced = bit 4, 11, 13, 14, 20, 21, 23, 31, 32, 36, 42, 44, 45, 47, 50, 60. LIKELY (`0x1880b44`): trait Advanced hanya diberikan game ke pelatih tingkat tinggi.
+- Panah merah di stat: gambarnya `training_down_small/med/large` dan pasangannya `training_up_*` (`0xf366c4`), tiga tingkat. LIKELY: atribut itu sedang turun menurut latihan; panah besar = perubahan besar.
+- Full Match: mesin menyimpan gerak pemain tiap langkah (±4 per detik pertandingan), jadi pertandingan langsung bisa ditampilkan utuh; pertandingan tersimpan hanya punya cuplikan, jadi tetap highlight. Lama pertandingan mengikuti Highlight Speed (HYPOTHESIS: 100 ms ≈ 36 menit, 60 ms ≈ 22 menit). Rincian: `research/format_specs/taktik_ip_oop.md`.
+- SHA-256 v16 `fcacc782…6d89`, 52.545.146 byte. Emulasi semua bagian + uji lama: 0 gagal. Belum diuji di game dan **belum dikirim** (lihat 146).
+
+146. **Permintaan baru Bacad (26 Des): liga reserve Indonesia bisa promosi dan degradasi di 3 level; semua dijadikan satu paket zip supaya sekali pasang.**
+- Keadaan sekarang: tiga grup reserve mengikuti kasta tim utama, tanpa promosi/degradasi sendiri (poin 42–44). Aturannya ada di `sicomps.fmf` (`nation_idn_reserve_comps`); pola pembanding = liga reserve negara lain di file yang sama.
+- Wadah kerja sekarang tidak lagi punya `sicomps.fmf` dan `db_archive_2707.fmf`, jadi belum bisa dianalisa. UNKNOWN: apakah game mengizinkan promosi/degradasi tim reserve yang dibuat otomatis (tidak ada record di club.dat).
+- libgame v16 digabung ke zip yang sama setelah liga reserve selesai.
+
 ### Menunggu dari Bacad
-- Uji libgame v15 (sudah berisi v13; v14 tidak perlu): Attack → foto baris tiga tombol, nyalakan Overlap + Cross, matikan Work Into Box, lalu lihat letak dan jumlah crossing di pertandingan.
-- Uji isi v13 (lewat v15): tiga tombol di kiri lapangan (letak, ukuran tulisan, ketuk); IGE pemain → Attributes → Relationships (ubah, Confirm, cek garis di Tactics); Edit Staff untuk pelatih, scout, physio, dan manajer (baris baru, Confirm, buka lagi).
+- **`sicomps.fmf` dan `db_archive_2707.fmf` dari APK yang terpasang sekarang** (untuk liga reserve, poin 146).
+- Uji libgame v16 sesudah zip gabungan dikirim: tombol fase gelap, simbol Overlap + Cross, tab Relationships di IGE, petak trait pelatih, Options → Match Settings (buka, Confirm, X), Full Match (jalan utuh, halaman lain masih bisa dibuka, lama pertandingan).
+- Crossing (v15/v16): nyalakan Overlap + Cross, matikan Work Into Box, lalu lihat letak dan jumlah crossing di pertandingan.
+- ~~Uji isi v13 lewat v15~~: tombol fase, relasi, dan Edit Staff pelatih oke (poin 145). Sisa: Edit Staff untuk scout, physio, manajer.
 - Foto daftar pilihan role di Tactics untuk DC, DR, DMC, dan AMR, untuk memastikan enam nama role bertanda (?).
 - Uji formasi dasar hasil edit aplikasi: Tactics menampilkan formasi baru, tiap pemain di posisi yang dipilih, dan perannya cocok.
 - ~~Foto halaman Tactics → Shape, Defence, dan Attack~~: diterima (poin 125). Berikutnya: save yang diekspor dengan pilihan yang sama seperti di foto, untuk mencocokkan bit lainnya.
 - ~~Uji libgame v9: Tactics saat bertanding~~: oke (poin 136). Lainnya, kalau sempat: (1) Tactics dan layar sebelum pertandingan menampilkan formasi dasar, (2) pertandingan jalan tanpa crash dan pemain berpindah saat menyerang/bertahan, (3) ekspor save sesudahnya.
-- Uji libgame v5 (garis dua arah) dan trait staf hasil edit; foto Trainable Player Traits milik Farid Ridwan, Ibnu Abas, Muhammad Yasir, Satria Tama untuk mencocokkan nama.
+- Uji libgame v5 (garis dua arah) dan trait staf hasil edit; foto Trainable Player Traits milik Farid Ridwan, Ibnu Abas, Satria Tama untuk mencocokkan nama.
 - Uji pembeda poin 57: karier Persib & Persibo (skuad utama asli?), halaman Staff klub ori, manajer Persib/Persija, bahasa game + nama Inter/Napoli/Atlético, daftar folder logo timnas modder, contoh pemain tanpa wajah.
 - Hasil uji db v7 sesuai `docs/CEKLIST_UJI_27.1.0.md` (termasuk anggaran Persib/Borneo vs pembanding); (angka minimal & target SL sudah diterima, poin 50).
 - ~~Keputusan koefisien~~ dan ~~screenshot reputasi~~: diterima (poin 48).
