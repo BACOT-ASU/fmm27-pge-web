@@ -988,6 +988,10 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 - Wadah kerja sekarang tidak lagi punya `sicomps.fmf` dan `db_archive_2707.fmf`, jadi belum bisa dianalisa. UNKNOWN: apakah game mengizinkan promosi/degradasi tim reserve yang dibuat otomatis (tidak ada record di club.dat).
 - libgame v16 digabung ke zip yang sama setelah liga reserve selesai.
 
+147. **Penjelasan Bacad soal liga reserve (26 Des).** Spanyol: tim reserve bermain di liga umum di bawah tim utamanya, dan tidak bisa naik ke liga yang sama walau juara. Inggris (seingat Bacad): liga khusus reserve yang bertingkat, ada promosi/degradasi, tidak pernah masuk liga tim utama.
+- Pola yang dipakai untuk Indonesia: seperti Inggris (sesuai poin 44): 3 tingkat liga khusus reserve, naik-turun sendiri, tidak mengikuti kasta tim utama.
+- Yang masih harus dicek di `sicomps.fmf` / `db_archive_2707.fmf`: apakah aturan reserve Inggris di game memang punya promosi/degradasi, dan apakah tim reserve di sana punya record klub sendiri (klub Indonesia tidak punya, poin 57). Belum dikerjakan; menunggu dua file itu.
+
 ### Menunggu dari Bacad
 - **`sicomps.fmf` dan `db_archive_2707.fmf` dari APK yang terpasang sekarang** (untuk liga reserve, poin 146).
 - Uji libgame v16 sesudah zip gabungan dikirim: tombol fase gelap, simbol Overlap + Cross, tab Relationships di IGE, petak trait pelatih, Options → Match Settings (buka, Confirm, X), Full Match (jalan utuh, halaman lain masih bisa dibuka, lama pertandingan).
