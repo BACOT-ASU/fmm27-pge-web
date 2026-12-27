@@ -1058,6 +1058,8 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 
 178. **Keputusan token tester (27 Des).** Token berlaku per versi; tester lama mendapat token baru untuk versi baru, dan semua token tercatat di riwayatnya. Alur disetujui: game menampilkan ID HP → tester mengirimnya → Bacad memasukkannya di aplikasi pembuat token → tester menempelkan token lalu Confirm. Bentuk aplikasi diserahkan ke Claude: dipilih halaman web yang bisa dipasang di HP dan jalan offline, dengan cadangan data ke file. Belum dikerjakan; bentuk token ditetapkan sesudah isi APK diperiksa.
 
+179. **Keputusan (27 Des): satu APK untuk semua tester** (tester banyak, file besar, tidak mau sign dan unggah berkali-kali). Usulan paket bernomor per orang di poin 177 batal. Gantinya (usulan, belum disetujui): nomor tester ditaruh di dalam token dan tampil di layar game sesudah token aktif; ID HP memuat merek/tipe HP; token versi baru hanya untuk tester yang memberi laporan. Batasan: file APK saja tidak menunjukkan penjualnya.
+
 ### Menunggu dari Bacad
 - Token tester: `AndroidManifest.xml` dan semua `classes*.dex` dari APK 27.1.0; repo GitHub diubah ke privat.
 - ~~Uji paket v20: Confirm, timer, Shape~~: oke (poin 175). Sisa: juara Liga Nusantara dan Championship sesudah final (pakai save sebelum final, atau akhir musim 2030/31).
