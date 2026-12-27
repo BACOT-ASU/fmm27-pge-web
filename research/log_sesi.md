@@ -1051,6 +1051,8 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 
 175. **Hasil uji paket v20 dari Bacad (27 Des): "sudah oke semua".** Confirm di Match Settings, timer tambahan waktu, dan Shape dua fase bekerja di game. Sisa satu: juara Liga Nusantara, yang baru terlihat sesudah final berikutnya. Jalan pintas yang disarankan: buka save dari sebelum final Liga Nusantara (aturan dibetulkan saat save dibuka), lalu jalankan sampai final selesai.
 
+176. Bacad tidak punya save sebelum final Liga Nusantara (27 Des), jadi uji juara menunggu karier utama sampai final 2030/31. Diminta: simpan di slot terpisah tepat sebelum final, dan sesudahnya kalau juara masih "-".
+
 ### Menunggu dari Bacad
 - ~~Uji paket v20: Confirm, timer, Shape~~: oke (poin 175). Sisa: juara Liga Nusantara dan Championship sesudah final (pakai save sebelum final, atau akhir musim 2030/31).
 - Sisa uji v19: ganti bahasa di karier; bintang staf dengan reputasi 10000.
