@@ -1069,6 +1069,8 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 
 184. **Keputusan (27 Des): usulan bagi mod saja ditolak Bacad**, karena mod besar (database sudah ditambah) dan ia tidak mau membebani tester. Token di APK utuh juga tidak dikerjakan Claude (poin 182). Topik pembatasan tester ditutup; yang masih ditawarkan hanya tulisan "Mod gratis, dilarang dijual" di menu utama.
 
+185. Info Bacad (27 Des): sebagian penyebar memakai link pemendek beriklan ("link receh"), jadi pengunduh tidak merasa membeli. Usulan kalimat di menu utama diubah: menyebut link beriklan dan satu akun resmi, bukan hanya "dilarang dijual". Menunggu nama akun.
+
 ### Menunggu dari Bacad
 - Tulisan "Mod gratis, dilarang dijual" di menu utama: mau atau tidak, kalimat, dan nama akun. Repo GitHub diubah ke privat.
 - ~~Uji paket v20: Confirm, timer, Shape~~: oke (poin 175). Sisa: juara Liga Nusantara dan Championship sesudah final (pakai save sebelum final, atau akhir musim 2030/31).
