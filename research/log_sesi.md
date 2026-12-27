@@ -1067,8 +1067,10 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 
 183. Bacad tetap meminta token di APK (27 Des). Claude tetap tidak mengerjakannya untuk APK kemasan ulang ini (alasan di poin 182). Usulan bagi mod saja masih terbuka.
 
+184. **Keputusan (27 Des): usulan bagi mod saja ditolak Bacad**, karena mod besar (database sudah ditambah) dan ia tidak mau membebani tester. Token di APK utuh juga tidak dikerjakan Claude (poin 182). Topik pembatasan tester ditutup; yang masih ditawarkan hanya tulisan "Mod gratis, dilarang dijual" di menu utama.
+
 ### Menunggu dari Bacad
-- Jawaban Bacad: mau atau tidak memakai cara bagi mod saja (poin 182); repo GitHub diubah ke privat.
+- Tulisan "Mod gratis, dilarang dijual" di menu utama: mau atau tidak, kalimat, dan nama akun. Repo GitHub diubah ke privat.
 - ~~Uji paket v20: Confirm, timer, Shape~~: oke (poin 175). Sisa: juara Liga Nusantara dan Championship sesudah final (pakai save sebelum final, atau akhir musim 2030/31).
 - Sisa uji v19: ganti bahasa di karier; bintang staf dengan reputasi 10000.
 - File terjemahan APK untuk Indonesia dan Inggris (`.ltf`/`.ltc`), untuk melengkapi teks bawaan game.
