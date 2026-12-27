@@ -1073,6 +1073,11 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 
 186. **Ide proyek baru (27 Des, belum diputuskan):** game karier sepak bola buatan sendiri: jadi manajer atau pemain, main sendiri atau otomatis, taktik dan analisis lengkap (heatmap, pergerakan), format liga seperti aslinya, pertandingan dipercepat. Saran Claude: 2D tampak atas, mulai dari purwarupa satu pertandingan, di repo terpisah.
 
+187. **Proyek game baru dipisah dari mod.** Bacad membuat repo privat `football-career-2d` untuk game karier sepak bola 2D
+     (manajer atau pemain). Keputusan Bacad: statistik dan analisis modern lengkap, sport science, karier pemain mulai U15
+     dengan kompetisi usia muda resmi, layar landscape dengan kontrol pemain, dan sasaran "jauh lebih baik dari FMM27".
+     Kode, rencana, dan catatan game itu hanya ada di repo tersebut; repo ini tetap khusus mod FMM27.
+
 ### Menunggu dari Bacad
 - Tulisan "Mod gratis, dilarang dijual" di menu utama: mau atau tidak, kalimat, dan nama akun. Repo GitHub diubah ke privat.
 - ~~Uji paket v20: Confirm, timer, Shape~~: oke (poin 175). Sisa: juara Liga Nusantara dan Championship sesudah final (pakai save sebelum final, atau akhir musim 2030/31).
