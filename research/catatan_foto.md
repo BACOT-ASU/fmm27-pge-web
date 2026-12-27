@@ -152,3 +152,8 @@ Manajer: Bayu Hardian, Gresik United, Gold Badge, Indonesia. Kelompok title: Peo
 - 74510379 (Ulasan Musim 2029/30, Pemenang Trofi, 19 Jun 2030; juara/runner-up): Super League Gresik United/Persib; Championship Persijap/Bhayangkara; Liga Nusantara "-"; Piala Indonesia Gresik United/PSS; Piala Liga Gresik United/Persebaya; Premier League (merah) Arsenal/Chelsea; Sky Bet Championship Burnley/Stoke; League One Portsmouth/Swansea; League Two Crewe/Wycombe; National Barrow/Hartlepool; North Forest Green/Oxford City; South Ebbsfleet United/Worthing.
 - 31db236e, af7aba0d (Kompetisi Domestik, 20 Jun 2030): sama seperti foto pertama, Liga Nusantara tetap "-".
 - ec728915 (Piala Dunia, IDN 0–1 ITA): jam 90:00, timer kecil 0:21 +5, sepak pojok Inácio (out-swinging), pergantian 4/5, Overload.
+
+## Urutan layar saat game pertama dibuka (27 Des, untuk letak layar token)
+- 044191fe: layar pembuka Football Manager 27 Mobile (tanpa tombol).
+- 7f2f7eaa: Settings - Accessibility dengan tombol Confirm; muncul sekali saat pertama dibuka. Colour Blind Mode mati, Flashing Text nyala, Sounds mati, Haptic Feedback/UI Taps/Match Events nyala.
+- 935e96ab: menu utama: New Game, Load Other Game, Settings, Support & Legal, View Match, Achievements, FIFA Women's World Cup 2027 Challenge.

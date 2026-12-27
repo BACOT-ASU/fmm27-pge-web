@@ -1053,6 +1053,9 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 
 176. Bacad tidak punya save sebelum final Liga Nusantara (27 Des), jadi uji juara menunggu karier utama sampai final 2030/31. Diminta: simpan di slot terpisah tepat sebelum final, dan sesudahnya kalau juara masih "-".
 
+177. **Permintaan baru: token tester (27 Des, tahap rancangan, belum dikerjakan).** Alasan: APK uji dijual lagi oleh seorang tester yang memakai banyak akun. Yang diminta Bacad: (a) token offline seperti token listrik, 1 token = 1 HP; (b) aplikasi pembuat token yang mencatat token dan pemakainya; (c) layar token muncul saat game pertama dibuka, sebelum Settings - Accessibility dan menu utama; (d) dari APK yang dijual harus bisa diketahui milik tester mana.
+- Usulan (HYPOTHESIS, belum diuji): kode HP + nomor paket ditandatangani kunci rahasia di HP Bacad, game hanya memuat kunci publik. Tiap tester mendapat paket bernomor tersembunyi, dan token hanya cocok untuk paket itu. Kunci rahasia dan daftar tester tidak boleh masuk repo.
+
 ### Menunggu dari Bacad
 - ~~Uji paket v20: Confirm, timer, Shape~~: oke (poin 175). Sisa: juara Liga Nusantara dan Championship sesudah final (pakai save sebelum final, atau akhir musim 2030/31).
 - Sisa uji v19: ganti bahasa di karier; bintang staf dengan reputasi 10000.
