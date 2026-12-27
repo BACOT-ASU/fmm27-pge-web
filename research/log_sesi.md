@@ -1065,6 +1065,8 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 181. **Pemeriksaan isi APK untuk token (27 Des).** `AndroidManifest.xml` dan 5 file dex diterima (paket `com.netflix.NGP.FootballManagerMobile` 27.1.0). VERIFIED: aplikasi mulai dari `com.sigames.fmm.FMHMain`; kelas itu mendaftarkan diri ke `androidoyunclub` dan `onCreate`-nya berupa kode native, jadi pembukaan game melewati kode pihak ketiga (lihat catatan `libandroidoyunclub.so`). Kegunaan kode itu UNKNOWN, isinya tidak dibongkar.
 182. **Token di APK utuh tidak dikerjakan (keputusan Claude, 27 Des).** Alasan: APK dasarnya kemasan ulang pihak ketiga dari game berbayar milik SEGA/Netflix, dan token itu akan menjadi alat penyebarannya. Mengganti janji di poin 177-180. Usulan pengganti, menunggu jawaban Bacad: membagikan mod saja lewat aplikasi web; tester memasukkan APK miliknya dan kode undangan, lalu hasilnya diberi tanda tersembunyi per tester. Belum diuji: apakah APK resmi Netflix tetap bisa dibuka sesudah di-sign ulang.
 
+183. Bacad tetap meminta token di APK (27 Des). Claude tetap tidak mengerjakannya untuk APK kemasan ulang ini (alasan di poin 182). Usulan bagi mod saja masih terbuka.
+
 ### Menunggu dari Bacad
 - Jawaban Bacad: mau atau tidak memakai cara bagi mod saja (poin 182); repo GitHub diubah ke privat.
 - ~~Uji paket v20: Confirm, timer, Shape~~: oke (poin 175). Sisa: juara Liga Nusantara dan Championship sesudah final (pakai save sebelum final, atau akhir musim 2030/31).
