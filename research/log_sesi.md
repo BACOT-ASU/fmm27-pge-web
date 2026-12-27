@@ -1049,8 +1049,10 @@ Jawaban Bacad: bahasa game English; yang belum berubah hanya AC Milan & Inter; k
 173. **Keputusan Bacad:** Shape hanya dua fase, In Possession dan Out of Possession, tanpa Base. v19: pilihan In ditulis ke instruksi taktik biasa, pilihan Out ke bit Out; mengubah satu fase tidak mengubah fase lain. Pilihan lama dari v17/v18 tetap terbaca. Yang dihapus hanya pilihan Base di halaman Shape; tombol fase formasi di Tactics tidak diubah.
 174. **Paket v20 dikirim:** libgame v19 (`1a0f0d69…`, 52.554.042 byte) + sicomps v13 (tetap) dalam satu zip. Belum diuji di game.
 
+175. **Hasil uji paket v20 dari Bacad (27 Des): "sudah oke semua".** Confirm di Match Settings, timer tambahan waktu, dan Shape dua fase bekerja di game. Sisa satu: juara Liga Nusantara, yang baru terlihat sesudah final berikutnya. Jalan pintas yang disarankan: buka save dari sebelum final Liga Nusantara (aturan dibetulkan saat save dibuka), lalu jalankan sampai final selesai.
+
 ### Menunggu dari Bacad
-- Uji paket v20: (1) Options → Match Settings → Confirm di karier dan saat pertandingan; (2) timer tambahan waktu di pertandingan Piala Dunia; (3) Shape dengan dua fase; (4) akhir musim 2030/31: juara Liga Nusantara dan Championship.
+- ~~Uji paket v20: Confirm, timer, Shape~~: oke (poin 175). Sisa: juara Liga Nusantara dan Championship sesudah final (pakai save sebelum final, atau akhir musim 2030/31).
 - Sisa uji v19: ganti bahasa di karier; bintang staf dengan reputasi 10000.
 - File terjemahan APK untuk Indonesia dan Inggris (`.ltf`/`.ltc`), untuk melengkapi teks bawaan game.
 - Uji sicomps v13 (karier baru): akhir musim, Season Review menampilkan juara Liga Nusantara = pemenang final, dan juara Championship = pemenang Champions Playoff.

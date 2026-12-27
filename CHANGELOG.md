@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026-12-26 — libgame v19: Confirm Match Settings, timer tambahan waktu, Shape dua fase (belum diuji di game)
+## 2026-12-26 — libgame v19: Confirm Match Settings, timer tambahan waktu, Shape dua fase (sudah diuji di game, oke)
 - Confirm di Match Settings tidak lagi crash di karier.
 - Timer tambahan waktu di tampilan Piala Dunia terus maju melewati 1 menit (bug bawaan game).
 - Shape hanya punya In Possession dan Out of Possession.
